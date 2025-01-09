@@ -2,11 +2,18 @@ import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router';
 import { useAppStore } from '@/stores/index';
 import appSetting from '@/app-setting';
 
+import login from '../views/auth/boxed-login.vue';
 import HomeView from '../views/index.vue';
 
 const routes: RouteRecordRaw[] = [
     // dashboard
     { path: '/', name: 'home', component: HomeView },
+    {
+        path: '/auth/login',
+        name: 'login',
+        component: login,
+        meta: { layout: 'auth' },
+    },
 ];
 
 const router = createRouter({
