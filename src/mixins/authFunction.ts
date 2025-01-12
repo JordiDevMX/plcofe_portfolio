@@ -9,7 +9,17 @@ axios.defaults.withCredentials = true;
 export default function authFunctions() {
     const baseURL = ref(import.meta.env.VITE_API_ENDPOINT);
 
-    const solicitudServidor = async ({ method, url = '', data, params, oHeaders }: AxiosRequestConfig & { oHeaders?: RequestHeaders }) => {
+    // Determinar si estamos en un entorno de desarrollo o producción
+    const withCredentials = import.meta.env.VITE_CREDENTIALS_ON === 'true';
+
+    // Función para realizar solicitudes al servidor
+    const solicitudServidor = async ({
+        method,
+        url = '',
+        data,
+        params,
+        oHeaders
+    }: AxiosRequestConfig & { oHeaders?: RequestHeaders }) => {
         const modalStore = useModalStore();
         const authStore = useAuthStore();
         const headers: Record<string, string> = { 'Content-Type': 'application/json;charset=UTF-8' };
@@ -18,24 +28,54 @@ export default function authFunctions() {
             headers[oHeaders.key] = oHeaders.value;
         }
 
+        // Si estamos en desarrollo, usamos fetch. Si estamos en producción, usamos axios.
         try {
-            const response = await axios({
-                method,
-                url,
-                data,
-                params,
-                baseURL: !url.startsWith('http') ? baseURL.value : undefined,
-                headers: Object.keys(headers).length > 0 ? headers : undefined,
-                timeout: 30000,
-                withCredentials: true,
-                withXSRFToken: true,
-            });
+            if (!withCredentials) {
+                // Construir la URL con los parámetros si los hay
+                let fullUrl = `${baseURL.value}${url}`;
+                if (params) {
+                    const queryString = new URLSearchParams(params).toString();
+                    fullUrl += `?${queryString}`;
+                }
+                // Usamos fetch para desarrollo
+                const response = await fetch(fullUrl, {
+                    method,
+                    headers,
+                    body: method === 'POST' || method === 'PUT' ? JSON.stringify(data) : undefined,
+                });
+                // Aseguramos que la respuesta sea correcta
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
 
-            if (response?.data?.newtoken) {
-                // Handle new token
+                const responseData = await response.json();
+                if (responseData?.newtoken) {
+                    // Handle new token
+                }
+
+                return responseData;
+
+            } else {
+                // Usamos axios para producción (para credenciales)
+                const response = await axios({
+                    method,
+                    url,
+                    data,
+                    params,
+                    baseURL: !url.startsWith('http') ? baseURL.value : undefined,
+                    headers: Object.keys(headers).length > 0 ? headers : undefined,
+                    timeout: 30000,
+                    withCredentials: true,
+                    withXSRFToken: true,
+                });
+
+
+                if (response?.data?.newtoken) {
+                    // Handle new token
+                }
+
+                return response.data;
             }
-
-            return response.data;
         } catch (error) {
             const err = error as AxiosError;
             if (err.response?.status === 401 && url !== '/api/user') {

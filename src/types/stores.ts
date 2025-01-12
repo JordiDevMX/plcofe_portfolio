@@ -6,3 +6,7 @@ export interface AuthState {
     isValidated: boolean;
     router: Router | null;
 }
+
+export interface ProductState {
+    products: any[];
+}
