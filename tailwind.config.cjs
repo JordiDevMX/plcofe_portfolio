@@ -53,6 +53,18 @@ module.exports = {
                     light: '#e0e6ed',
                     dark: '#888ea8',
                 },
+                botonNegro:{
+                    DEFAULT:'#0d0f39',
+                    light:'#0d0f39'
+                },
+                botonAzul:{
+                    DEFAULT:'#a5c5dd',
+                    light:'#a5c5dd'
+                },
+                botonCeleste:{
+                    DEFAULT:'#dde4e9',
+                    light:'#dde4e9'
+                }
             },
             fontFamily: {
                 nunito: ['Nunito', 'sans-serif'],

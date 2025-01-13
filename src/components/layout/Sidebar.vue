@@ -5,7 +5,7 @@
                 <div class="flex justify-between items-center px-4 py-3">
                     <router-link to="/" class="main-logo flex items-center shrink-0">
                         <img class="w-8 ml-[5px] flex-none" src="/assets/images/logo.png" alt="" />
-                        <span class="text-2xl ltr:ml-1.5 rtl:mr-1.5 font-semibold align-middle lg:inline dark:text-white-light">Dashboard</span>
+                        <!-- <span class="text-2xl ltr:ml-1.5 rtl:mr-1.5 font-semibold align-middle lg:inline dark:text-white-light">MENU</span> -->
                     </router-link>
                     <a
                         href="javascript:;"
@@ -23,56 +23,22 @@
                     class="h-[calc(100vh-80px)] relative"
                 >
                     <ul class="relative font-semibold space-y-0.5 p-4 py-0">
-                        <li class="menu nav-item">
-                            <button
-                                type="button"
-                                class="nav-link group w-full"
-                                :class="{ active: activeDropdown === 'dashboard' }"
-                                @click="activeDropdown === 'dashboard' ? (activeDropdown = null) : (activeDropdown = 'dashboard')"
-                            >
-                                <div class="flex items-center">
-                                    <icon-menu-dashboard class="group-hover:!text-primary shrink-0" />
-                                    <span class="ltr:pl-3 rtl:pr-3 text-black dark:text-[#506690] dark:group-hover:text-white-dark">
-                                        {{ $t('dashboard') }}
-                                    </span>
-                                </div>
-                                <div :class="{ 'rtl:rotate-90 -rotate-90': activeDropdown !== 'dashboard' }">
-                                    <icon-caret-down />
-                                </div>
-                            </button>
-                            <vue-collapsible :isOpen="activeDropdown === 'dashboard'">
-                                <ul class="sub-menu text-gray-500">
-                                    <li>
-                                        <router-link to="/" @click="toggleMobileMenu">{{ $t('sales') }}</router-link>
-                                    </li>
-                                    <li>
-                                        <router-link to="/analytics" @click="toggleMobileMenu">
-                                            {{ $t('analytics') }}
-                                        </router-link>
-                                    </li>
-                                    <li>
-                                        <router-link to="/finance" @click="toggleMobileMenu">
-                                            {{ $t('finance') }}
-                                        </router-link>
-                                    </li>
-                                </ul>
-                            </vue-collapsible>
-                        </li>
+                      
 
                         <h2 class="py-3 px-7 flex items-center uppercase font-extrabold bg-white-light/30 dark:bg-dark dark:bg-opacity-[0.08] -mx-4 mb-1">
-                            <icon-minus class="w-4 h-5 flex-none hidden" />
+                            <icon-menu-dashboard class="w-4 h-5 flex-none hidden" />
                             <span>Productos</span>
                         </h2>
 
                         <li class="nav-item">
                             <ul>
                                 <li class="nav-item">
-                                    <router-link to="/apps/contacts" class="group" @click="toggleMobileMenu">
+                                    <router-link to="/productos" class="group" @click="toggleMobileMenu">
                                         <div class="flex items-center">
-                                            <icon-menu-contacts class="group-hover:!text-primary shrink-0" />
+                                            <icon-menu-invoice class="group-hover:!text-primary shrink-0" />
 
                                             <span class="ltr:pl-3 rtl:pr-3 text-black dark:text-[#506690] dark:group-hover:text-white-dark">
-                                                {{ $t('contacts') }}
+                                                {{ $t('Productos') }}
                                             </span>
                                         </div>
                                     </router-link>
@@ -88,7 +54,7 @@
                                         <div class="flex items-center">
                                             <icon-menu-invoice class="group-hover:!text-primary shrink-0" />
 
-                                            <span class="ltr:pl-3 rtl:pr-3 text-black dark:text-[#506690] dark:group-hover:text-white-dark">Listado</span>
+                                            <span class="ltr:pl-3 rtl:pr-3 text-black dark:text-[#506690] dark:group-hover:text-white-dark">Ordenes</span>
                                         </div>
                                         <div :class="{ 'rtl:rotate-90 -rotate-90': activeDropdown !== 'invoice' }">
                                             <icon-caret-down />
@@ -97,21 +63,61 @@
                                     <vue-collapsible :isOpen="activeDropdown === 'invoice'">
                                         <ul class="sub-menu text-gray-500">
                                             <li>
-                                                <router-link to="/apps/invoice/list" @click="toggleMobileMenu">Agregar</router-link>
+                                                <router-link to="/Ordenes" @click="toggleMobileMenu">Ordenes/Cotizaciones</router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/apps/invoice/preview" @click="toggleMobileMenu">
-                                                    {{ $t('preview') }}
+                                                <router-link to="/OrdenesEspeciales" @click="toggleMobileMenu">
+                                                    {{ $t('Ordenes Especiales') }}
+                                                </router-link>
+                                            </li>
+                                        </ul>
+                                    </vue-collapsible>
+                                </li>
+
+                                <li class="menu nav-item">
+                                    <button
+                                        type="button"
+                                        class="nav-link group w-full"
+                                        :class="{ active: activeDropdown === 'invoice' }"
+                                        @click="activeDropdown === 'invoice' ? (activeDropdown = null) : (activeDropdown = 'invoice')"
+                                    >
+                                        <div class="flex items-center">
+                                            <icon-menu-invoice class="group-hover:!text-primary shrink-0" />
+
+                                            <span class="ltr:pl-3 rtl:pr-3 text-black dark:text-[#506690] dark:group-hover:text-white-dark">Catálogos</span>
+                                        </div>
+                                        <div :class="{ 'rtl:rotate-90 -rotate-90': activeDropdown !== 'invoice' }">
+                                            <icon-caret-down />
+                                        </div>
+                                    </button>
+                                    <vue-collapsible :isOpen="activeDropdown === 'invoice'">
+                                        <ul class="sub-menu text-gray-500">
+                                            <li>
+                                                <router-link to="/CatalagoCategorias" @click="toggleMobileMenu">Categorías</router-link>
+                                            </li>
+                                            <li>
+                                                <router-link to="/CatalagoCondiciones" @click="toggleMobileMenu">
+                                                    {{ $t('Condiciones') }}
                                                 </router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/apps/invoice/add" @click="toggleMobileMenu">
-                                                    {{ $t('add') }}
+                                                <router-link to="/CatalagoFabricantes" @click="toggleMobileMenu">
+                                                    {{ $t('Fabricantes') }}
                                                 </router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/apps/invoice/edit" @click="toggleMobileMenu">
-                                                    {{ $t('edit') }}
+                                                <router-link to="/CatalagoSeries" @click="toggleMobileMenu">
+                                                    {{ $t('Series') }}
+                                                </router-link>
+                                            </li>
+                                            <li>
+                                                <router-link to="/CatalagoClientes" @click="toggleMobileMenu">
+                                                    {{ $t('Clientes') }}
+                                                </router-link>
+                                            </li>
+                                            <li>
+                                                <router-link to="/CatalagoUsuarios" @click="toggleMobileMenu">
+                                                    {{ $t('Usuarios') }}
                                                 </router-link>
                                             </li>
                                         </ul>
@@ -124,7 +130,7 @@
                                             <icon-menu-calendar class="group-hover:!text-primary shrink-0" />
 
                                             <span class="ltr:pl-3 rtl:pr-3 text-black dark:text-[#506690] dark:group-hover:text-white-dark">
-                                                {{ $t('calendar') }}
+                                                {{ $t('Reportes') }}
                                             </span>
                                         </div>
                                     </router-link>
@@ -179,3 +185,5 @@
         }
     };
 </script>
+
+
