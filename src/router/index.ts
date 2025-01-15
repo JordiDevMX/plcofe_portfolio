@@ -4,15 +4,18 @@ import appSetting from '@/app-setting';
 
 import login from '../views/auth/boxed-login.vue';
 import HomeView from '../views/index.vue';
-import Productos from '@/views/Productos.vue';
-import Ordenes from '@/views/auth/Ordenes.vue';
-import OrdenesEspeciales from '@/views/OrdenesEspeciales.vue';
+import Productos from '@/views/products/Productos.vue';
+import NuevoProducto from '@/views/products/NuevoProducto.vue';
+import ListadoCompras from '@/views/products/ListadoCompras.vue';
+import Ordenes from '@/views/orders/Ordenes.vue';
+import OrdenesEspeciales from '@/views/orders/OrdenesEspeciales.vue';
 import CatalagoCategorias from '@/views/auth/CatalagoCategorias.vue';
 import CatalagoCondiciones from '@/views/auth/CatalagoCondiciones.vue';
 import CatalagoFabricantes from '@/views/auth/CatalagoFabricantes.vue';
-import CatalagoSeries from '@/views/CatalagoSeries.vue';
-import CatalagoClientes from '@/views/CatalagoClientes.vue';
-import CatalagoUsuarios from '@/views/CatalagoUsuarios.vue';
+import CatalagoSeries from '@/views/catalogs/CatalagoSeries.vue';
+import CatalagoClientes from '@/views/catalogs/CatalagoClientes.vue';
+import CatalagoUsuarios from '@/views/catalogs/CatalagoUsuarios.vue';
+
 
 const routes: RouteRecordRaw[] = [
     // dashboard
@@ -28,6 +31,18 @@ const routes: RouteRecordRaw[] = [
         name: "Productos",
    
         component: Productos,
+    },
+    {
+        path: "/NuevoProducto",
+        name: "NuevoProducto",
+   
+        component: NuevoProducto,
+    },
+    {
+        path: "/ListadoCompras",
+        name: "ListadoCompras",
+   
+        component: ListadoCompras,
     },
     {
         path: "/Ordenes",
