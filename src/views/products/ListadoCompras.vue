@@ -119,21 +119,24 @@
           <!-- Contenedor de botones agrupados -->
           <div class="flex flex-col xl:grid xl:grid-cols-3 gap-2 col-span-2 xl:col-span- items-end">
             <div class="flex flex-wrap gap-1 items-end justify-end xl:col-span-4">
-              <router-link to="/ListadoCompras" class="flex items-center">
-                <button type="button" class="btn flex items-center text-white bg-botonNegro rounded-md cursor-pointer p-2 h-10">
-                  Remisión
+                <button 
+                  type="button" 
+                  @click="modalRemision = true"
+                  class="btn flex items-center text-white bg-botonNegro rounded-md cursor-pointer p-2 h-10">
+                    Remisión
                 </button>
-              </router-link>
-              <router-link to="/NuevoProducto" class="flex items-center">
-                <button type="button" class="btn flex items-center text-white bg-botonAzul border-none rounded-md cursor-pointer p-2 h-10">
+                <button 
+                  type="button" 
+                  @click="modalCotizacion = true"
+                  class="btn flex items-center text-white bg-botonAzul border-none rounded-md cursor-pointer p-2 h-10">
                   Cotización
                 </button>
-              </router-link>
-              <router-link to="/NuevoProducto" class="flex items-center">
-                <button type="button" class="btn flex items-center text-white bg-[#9bb9bb] border-none rounded-md cursor-pointer p-2 h-10">
+                <button 
+                  type="button" 
+                  @click="modalEspeciales = true"
+                  class="btn flex items-center text-white bg-[#9bb9bb] border-none rounded-md cursor-pointer p-2 h-10">
                   Especial
                 </button>
-              </router-link>
             </div>
           </div>
 
@@ -160,6 +163,440 @@
         </div>
       </div>
     </div>
+    <!-- Modal Remisión-->
+     <TransitionRoot appear :show="modalRemision" as="template">
+      <Dialog as="div" @close="modalRemision = false" class="relative z-50">
+        <TransitionChild
+          as="template"
+          enter="duration-300 ease-out"
+          enter-from="opacity-0"
+          enter-to="opacity-100"
+          leave="duration-200 ease-in"
+          leave-from="opacity-100"
+          leave-to="opacity-0"
+        >
+          <DialogOverlay class="fixed inset-0 bg-[black]/60" />
+        </TransitionChild>
+        <div class="fixed inset-0 overflow-y-auto">
+          <div class="flex min-h-full items-start justify-center px-4 py-8">
+            <TransitionChild
+              as="template"
+              enter="duration-300 ease-out"
+              enter-from="opacity-0 scale-95"
+              enter-to="opacity-100 scale-100"
+              leave="duration-200 ease-in"
+              leave-from="opacity-100 scale-100"
+              leave-to="opacity-0 scale-95"
+            >
+              <DialogPanel class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-lg text-black dark:text-white-dark">
+                <button
+                  type="button"
+                  class="absolute top-4 ltr:right-4 rtl:left-4 text-gray-400 hover:text-gray-800 dark:hover:text-gray-600 outline-none"
+                  @click="modalRemision = false"
+                >
+                  <svg>...</svg>
+                </button>
+                <div class="my-5 p-5">
+                  <div class="grid gap-3">
+                    <!-- Row 1 -->
+                     <div class="row-span-1">
+                      <div class="border border-[#0d0f39] p-2 text-[#0d0f39] text-center rounded-xl uppercase mb-4">Remisión</div>
+                      <div class="grid grid-cols-3 gap-3">
+                        <div class="mb-5">
+                          <label for="">Empresas</label>
+                          <select class="form-select text-white-dark border-2"></select>
+                        </div>
+                        <div class="mb-5">
+                          <label for="url">Idioma</label>
+                          <select class="form-select text-white-dark border-2"></select>
+                        </div>
+                        <div class="mb-5">
+                          <label for="url">Tipo Cambio</label>
+                          <input type="text" class="form-input border-2" required />
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Row 2 -->
+                    <div class="row-span-1">
+                      <div class="grid grid-cols-2 gap-3">
+                        <div class="mb-5"> 
+                          <label for="">Paquetería</label> 
+                          <select class="form-select text-white-dark border-2"></select>
+                        </div>
+                        <div class="mb-5">
+                          <label for="url">N° Guía</label>
+                          <input type="text" class="form-input border-2" required />
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Row 3 -->
+                    <div class="row-span-1">
+                      <div class="grid grid-cols-2 gap-3">
+                        <div class="mb-5">
+                          <label for="">Tipo Moneda</label>
+                          <div class="grid grid-cols-2">    
+                            <div>
+                              <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="custom_radio2" class="form-radio border-2" checked />
+                                <span class="text-dark">Dólar</span>
+                              </label>
+                            </div>
+                            <div>
+                              <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="custom_radio2" class="form-radio border-2" />
+                                <span class="text-dark">Pesos</span>
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="mb-5 flex justify-center item-center">
+                          <label for="url">IVA</label>
+                          <input type="checkbox" name="custom_radio2"  />
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Row 4 -->
+                    <div class="row-span-1">
+                      <div class="grid grid-cols-3 gap-3">
+                        <div class="mb-5">
+                          <label>Envio</label>
+                          <div class="flex">
+                            <div class="bg-[#eee] flex justify-center items-center ltr:rounded-l-md rtl:rounded-r-md px-3 font-semibold border ltr:border-r-0 rtl:border-l-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                              $
+                            </div>
+                            <input type="text" class="form-input ltr:rounded-l-none rtl:rounded-r-none flex-1 border-2" inputmode="numeric" pattern="[0-9]*" />
+                          </div>
+                        </div>
+                        <div class="mb-5">
+                          <label>Descuento</label>
+                          <div class="flex">
+                            <div class="bg-[#eee] flex justify-center items-center ltr:rounded-l-md rtl:rounded-r-md px-3 font-semibold border ltr:border-r-0 rtl:border-l-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                              %
+                            </div>
+                            <input type="text" class="form-input ltr:rounded-l-none rtl:rounded-r-none flex-1 border-2" inputmode="numeric" pattern="[0-9]*" />
+                          </div>
+                        </div>
+                        <div class="mb-5">
+                          <label for="url">Cuenta Bancaria</label>
+                          <select class="form-select text-white-dark border-2"></select>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Comentarios -->
+                    <div class="row-span-1">
+                      <div class="mb-5">
+                        <label>Comentarios</label>
+                        <textarea id="ctnTextarea" rows="2" class="form-textarea border-2 resize-none overflow-hidden" required></textarea>
+                      </div>
+                    </div>
+                    <!-- Botones -->
+                     <div class="row-span-1">
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="flex md:justify-center md:col-span-2">
+                          <div class="flex justify-center items-center w-full">
+                            <button type="button" class="btn bg-botonNegro shadow-inherit mr-2 text-white border-principalflex items-center">
+                              <IconX class="mr-2"/> Cancelar
+                            </button>
+                            <button type="button" class="btn bg-botonAzul shadow-inherit mr-2 text-white border-principal flex items-center">
+                              <IconSave class="mr-2"/> Guardar 
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </DialogPanel>
+            </TransitionChild>
+          </div>
+        </div>
+      </Dialog>
+    </TransitionRoot>
+    <!-- Modal Cotización-->
+    <TransitionRoot appear :show="modalCotizacion" as="template">
+      <Dialog as="div" @close="modalCotizacion = false" class="relative z-50">
+        <TransitionChild
+          as="template"
+          enter="duration-300 ease-out"
+          enter-from="opacity-0"
+          enter-to="opacity-100"
+          leave="duration-200 ease-in"
+          leave-from="opacity-100"
+          leave-to="opacity-0"
+        >
+          <DialogOverlay class="fixed inset-0 bg-[black]/60" />
+        </TransitionChild>
+        <div class="fixed inset-0 overflow-y-auto">
+          <div class="flex min-h-full items-start justify-center px-4 py-8">
+            <TransitionChild
+              as="template"
+              enter="duration-300 ease-out"
+              enter-from="opacity-0 scale-95"
+              enter-to="opacity-100 scale-100"
+              leave="duration-200 ease-in"
+              leave-from="opacity-100 scale-100"
+              leave-to="opacity-0 scale-95"
+            >
+              <DialogPanel class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-lg text-black dark:text-white-dark">
+                <button
+                  type="button"
+                  class="absolute top-4 ltr:right-4 rtl:left-4 text-gray-400 hover:text-gray-800 dark:hover:text-gray-600 outline-none"
+                  @click="modalCotizacion = false"
+                >
+                  <svg>...</svg>
+                </button>
+                <div class="my-5 p-5">
+                  <div class="grid gap-3">
+                    <!-- Row 1 -->
+                     <div class="row-span-1">
+                      <div class="border border-[#0d0f39] p-2 text-[#0d0f39] text-center rounded-xl uppercase mb-4">Remisión</div>
+                      <div class="grid grid-cols-3 gap-3">
+                        <div class="mb-5">
+                          <label for="">Empresas</label>
+                          <select class="form-select text-white-dark border-2"></select>
+                        </div>
+                        <div class="mb-5">
+                          <label for="url">Idioma</label>
+                          <select class="form-select text-white-dark border-2"></select>
+                        </div>
+                        <div class="mb-5">
+                          <label for="url">Tipo Cambio</label>
+                          <input type="text" class="form-input border-2" required />
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Row 2 -->
+                    <div class="row-span-1">
+                      <div class="grid grid-cols-2 gap-3">
+                        <div class="mb-5"> 
+                          <label for="">Términos de Pago</label> 
+                          <select class="form-select text-white-dark border-2"></select>
+                        </div>
+                        <div class="mb-5">
+                          <label for="url">Términos de Entrega</label>
+                          <input type="text" class="form-input border-2" required />
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Row 3 -->
+                    <div class="row-span-1">
+                      <div class="grid grid-cols-2 gap-3">
+                        <div class="mb-5">
+                          <label for="">Tipo Moneda</label>
+                          <div class="grid grid-cols-2">    
+                            <div>
+                              <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="custom_radio2" class="form-radio border-2" checked />
+                                <span class="text-dark">Dólar</span>
+                              </label>
+                            </div>
+                            <div>
+                              <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="custom_radio2" class="form-radio border-2" />
+                                <span class="text-dark">Pesos</span>
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="mb-5 flex justify-center item-center">
+                          <label for="url">IVA</label>
+                          <input type="checkbox" name="custom_radio2"  />
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Row 4 -->
+                    <div class="row-span-1">
+                      <div class="grid grid-cols-3 gap-3">
+                        <div class="mb-5">
+                          <label>Envio</label>
+                          <div class="flex">
+                            <div class="bg-[#eee] flex justify-center items-center ltr:rounded-l-md rtl:rounded-r-md px-3 font-semibold border ltr:border-r-0 rtl:border-l-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                              $
+                            </div>
+                            <input type="text" class="form-input ltr:rounded-l-none rtl:rounded-r-none flex-1 border-2" inputmode="numeric" pattern="[0-9]*" />
+                          </div>
+                        </div>
+                        <div class="mb-5">
+                          <label>Descuento</label>
+                          <div class="flex">
+                            <div class="bg-[#eee] flex justify-center items-center ltr:rounded-l-md rtl:rounded-r-md px-3 font-semibold border ltr:border-r-0 rtl:border-l-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                              %
+                            </div>
+                            <input type="text" class="form-input ltr:rounded-l-none rtl:rounded-r-none flex-1 border-2" inputmode="numeric" pattern="[0-9]*" />
+                          </div>
+                        </div>
+                        <div class="mb-5">
+                          <label for="url">Cuenta Bancaria</label>
+                          <select class="form-select text-white-dark border-2"></select>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Comentarios -->
+                    <div class="row-span-1">
+                      <div class="mb-5">
+                        <label>Comentarios</label>
+                        <textarea id="ctnTextarea" rows="2" class="form-textarea border-2 resize-none overflow-hidden" required></textarea>
+                      </div>
+                    </div>
+                    <!-- Botones -->
+                     <div class="row-span-1">
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="flex md:justify-center md:col-span-2">
+                          <div class="flex justify-center items-center w-full">
+                            <button type="button" class="btn bg-botonNegro shadow-inherit mr-2 text-white border-principalflex items-center">
+                              <IconX class="mr-2"/> Cancelar
+                            </button>
+                            <button type="button" class="btn bg-botonAzul shadow-inherit mr-2 text-white border-principal flex items-center">
+                              <IconSave class="mr-2"/> Guardar 
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </DialogPanel>
+            </TransitionChild>
+          </div>
+        </div>
+      </Dialog>
+    </TransitionRoot>
+    <!-- Modal Especiales-->
+    <TransitionRoot appear :show="modalEspeciales" as="template">
+      <Dialog as="div" @close="modalEspeciales = false" class="relative z-50">
+        <TransitionChild
+          as="template"
+          enter="duration-300 ease-out"
+          enter-from="opacity-0"
+          enter-to="opacity-100"
+          leave="duration-200 ease-in"
+          leave-from="opacity-100"
+          leave-to="opacity-0"
+        >
+          <DialogOverlay class="fixed inset-0 bg-[black]/60" />
+        </TransitionChild>
+        <div class="fixed inset-0 overflow-y-auto">
+          <div class="flex min-h-full items-start justify-center px-4 py-8">
+            <TransitionChild
+              as="template"
+              enter="duration-300 ease-out"
+              enter-from="opacity-0 scale-95"
+              enter-to="opacity-100 scale-100"
+              leave="duration-200 ease-in"
+              leave-from="opacity-100 scale-100"
+              leave-to="opacity-0 scale-95"
+            >
+              <DialogPanel class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-lg text-black dark:text-white-dark">
+                <button
+                  type="button"
+                  class="absolute top-4 ltr:right-4 rtl:left-4 text-gray-400 hover:text-gray-800 dark:hover:text-gray-600 outline-none"
+                  @click="modalEspeciales = false"
+                >
+                  <svg>...</svg>
+                </button>
+                <div class="my-5 p-5">
+                  <div class="grid gap-3">
+                    <!-- Row 1 -->
+                     <div class="row-span-1">
+                      <div class="border border-[#0d0f39] p-2 text-[#0d0f39] text-center rounded-xl uppercase mb-4">Remisión</div>
+                      <div class="grid grid-cols-3 gap-3">
+                        <div class="mb-5">
+                          <label for="">Empresas</label>
+                          <select class="form-select text-white-dark border-2"></select>
+                        </div>
+                        <div class="mb-5">
+                          <label for="url">Idioma</label>
+                          <select class="form-select text-white-dark border-2"></select>
+                        </div>
+                        <div class="mb-5">
+                          <label for="url">Tipo Cambio</label>
+                          <input type="text" class="form-input border-2" required />
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Row 3 -->
+                    <div class="row-span-1">
+                      <div class="grid grid-cols-2 gap-3">
+                        <div class="mb-5">
+                          <label for="">Tipo Moneda</label>
+                          <div class="grid grid-cols-2">    
+                            <div>
+                              <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="custom_radio2" class="form-radio border-2" checked />
+                                <span class="text-dark">Dólar</span>
+                              </label>
+                            </div>
+                            <div>
+                              <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="custom_radio2" class="form-radio border-2" />
+                                <span class="text-dark">Pesos</span>
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="mb-5 flex justify-center item-center">
+                          <label for="url">IVA</label>
+                          <input type="checkbox" name="custom_radio2"  />
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Row 4 -->
+                    <div class="row-span-1">
+                      <div class="grid grid-cols-3 gap-3">
+                        <div class="mb-5">
+                          <label>Envio</label>
+                          <div class="flex">
+                            <div class="bg-[#eee] flex justify-center items-center ltr:rounded-l-md rtl:rounded-r-md px-3 font-semibold border ltr:border-r-0 rtl:border-l-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                              $
+                            </div>
+                            <input type="text" class="form-input ltr:rounded-l-none rtl:rounded-r-none flex-1 border-2" inputmode="numeric" pattern="[0-9]*" />
+                          </div>
+                        </div>
+                        <div class="mb-5">
+                          <label>Descuento</label>
+                          <div class="flex">
+                            <div class="bg-[#eee] flex justify-center items-center ltr:rounded-l-md rtl:rounded-r-md px-3 font-semibold border ltr:border-r-0 rtl:border-l-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                              %
+                            </div>
+                            <input type="text" class="form-input ltr:rounded-l-none rtl:rounded-r-none flex-1 border-2" inputmode="numeric" pattern="[0-9]*" />
+                          </div>
+                        </div>
+                        <div class="mb-5">
+                          <label for="url">Cuenta Bancaria</label>
+                          <select class="form-select text-white-dark border-2"></select>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Comentarios -->
+                    <div class="row-span-1">
+                      <div class="mb-5">
+                        <label>Comentarios</label>
+                        <textarea id="ctnTextarea" rows="2" class="form-textarea border-2 resize-none overflow-hidden" required></textarea>
+                      </div>
+                    </div>
+                    <!-- Botones -->
+                     <div class="row-span-1">
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="flex md:justify-center md:col-span-2">
+                          <div class="flex justify-center items-center w-full">
+                            <button type="button" class="btn bg-botonNegro shadow-inherit mr-2 text-white border-principalflex items-center">
+                              <IconX class="mr-2"/> Cancelar
+                            </button>
+                            <button type="button" class="btn bg-botonAzul shadow-inherit mr-2 text-white border-principal flex items-center">
+                              <IconSave class="mr-2"/> Guardar 
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </DialogPanel>
+            </TransitionChild>
+          </div>
+        </div>
+      </Dialog>
+    </TransitionRoot>
   </div>
 </template>
 
@@ -171,6 +608,11 @@ import { useMeta } from '@/composables/use-meta';
 import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogOverlay } from '@headlessui/vue';
 import IconTrash from '@/components/icon/icon-trash.vue';
 import IconPlus from '@/components/icon/icon-plus.vue';
+
+//Variables
+const modalRemision = ref(false);
+const modalCotizacion = ref(false);
+const modalEspeciales = ref(false);
 
 useMeta({ title: 'Dropdown' });
 useMeta({ title: 'Basic Table' });
