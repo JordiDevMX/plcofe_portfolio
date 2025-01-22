@@ -78,14 +78,13 @@
                 >
                   <IconPrinter />
                 </button>
-                <router-link to="/NuevoProducto" class="flex items-center">
                   <button
                     type="button"
+                    @click="modalEditar = true"
                     class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
                   >
                     <IconEdit />
                   </button>
-                </router-link>
               </div>
             </template>
           </vue3-datatable>
@@ -142,6 +141,7 @@
           </div>
         </Dialog>
       </TransitionRoot>
+       <!-- Modal Impresión -->
       <TransitionRoot appear :show="modalImpresion" as="template">
         <Dialog as="div" @close="modal1 = false" class="relative z-50">
           <TransitionChild
@@ -191,6 +191,56 @@
           </div>
         </Dialog>
       </TransitionRoot>
+      <!-- Modal Editar -->
+      <TransitionRoot appear :show="modalEditar" as="template">
+        <Dialog as="div" @close="modal1 = false" class="relative z-50">
+          <TransitionChild
+            as="template"
+            enter="duration-300 ease-out"
+            enter-from="opacity-0"
+            enter-to="opacity-100"
+            leave="duration-200 ease-in"
+            leave-from="opacity-100"
+            leave-to="opacity-0"
+          >
+            <DialogOverlay class="fixed inset-0 bg-[black]/60" />
+          </TransitionChild>
+          <div class="fixed inset-0 overflow-y-auto">
+            <div class="flex min-h-full items-start justify-center px-4 py-8">
+              <TransitionChild
+                as="template"
+                enter="duration-300 ease-out"
+                enter-from="opacity-0 scale-95"
+                enter-to="opacity-100 scale-100"
+                leave="duration-200 ease-in"
+                leave-from="opacity-100 scale-100"
+                leave-to="opacity-0 scale-95"
+              >
+                <DialogPanel class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-sm text-black dark:text-white-dark">
+                  <button
+                    type="button"
+                    class="absolute top-4 ltr:right-4 rtl:left-4 text-gray-400 hover:text-gray-800 dark:hover:text-gray-600 outline-none"
+                    @click="modalEditar = false"
+                  >
+                    <svg>...</svg>
+                  </button>
+                  <div class="p-5 text-center">
+                    <p>¿Desea editar la informacion de la orden #002576?</p>
+                    <div class="flex justify-center items-center mt-8">
+                      <button type="button" @click="modalImpresion = false" class="btn bg-[#46ac63] text-white">
+                        Aceptar
+                      </button>
+                      <button type="button" @click="modalEditar = false" class="btn btn-outline-danger ltr:ml-4 rtl:mr-4">
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                </DialogPanel>
+              </TransitionChild>
+            </div>
+          </div>
+        </Dialog>
+      </TransitionRoot>
     </div>
   </template>
   
@@ -221,6 +271,7 @@ import IconPrinter from '@/components/icon/icon-printer.vue';
   const store = useAppStore();
   const modal1 = ref(false);
   const modalImpresion = ref(false);
+  const modalEditar = ref(false);
   
   // Meta
   useMeta({ title: 'Dropdown' });
