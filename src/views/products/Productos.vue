@@ -63,9 +63,9 @@
     <div class="pb-0 mt-8 overflow-x-auto">
       <div class="datatable">
         <vue3-datatable
-          :rows="rows"
+          :rows="productStore.getAllProducts"
           :columns="cols"
-          :totalRows="rows?.length"
+          :totalRows="productStore.getAllProducts?.length"
           :showPageSize="false"
           paginationInfo="Mostrando {0} - {1} de {2} registros"
         >
@@ -97,10 +97,11 @@
                 <IconBookmark />
               </button>
               <div
-                class="w-fit block p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
-              >
-                <IconShoppingCart />
-              </div>
+              class="w-fit block p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
+              @click="productStore.addToCart(data.row)">
+              <IconShoppingCart />
+            </div>
+
             </div>
           </template>
         </vue3-datatable>
@@ -173,9 +174,10 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useMeta } from '@/composables/use-meta';
 import { useAppStore } from '@/stores/index';
+import { useProductsStore } from '@/stores/productStore';
 import Vue3Datatable from '@bhplugin/vue3-datatable';
 import IconShoppingCart from '@/components/icon/icon-shopping-cart.vue';
 import IconPlus from '@/components/icon/icon-plus.vue';
@@ -196,46 +198,54 @@ import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
 // Variables
 const store = useAppStore();
 const modal1 = ref(false);
+const productStore = useProductsStore();
 
 // Meta
 useMeta({ title: 'Dropdown' });
 useMeta({ title: 'Basic Table' });
 
+// OnMounted
+onMounted(async () => {
+	
+	await productStore.readProducts(); // get data
+});
+
+
 // Columnas y filas de la tabla
 const cols = ref([
   { field: 'imagen', title: 'Imagen' },
-  { field: 'numparte', title: 'N° Parte' },
+  { field: 'numero_parte', title: 'N° Parte' },
   { field: 'nombre', title: 'Descripción' },
-  { field: 'cantidad', title: 'Cant.' },
-  { field: 'fabricante', title: 'Fabricante' },
-  { field: 'condicion', title: 'Cond.' },
+  { field: 'inventario', title: 'Cant.' },
+  { field: 'id_fabricante', title: 'Fabricante' },
+  { field: 'id_condicion', title: 'Cond.' },
   { field: 'precio', title: 'Precio' },
   { field: 'ubicacion', title: 'Ubic.' },
   { field: 'acciones', title: 'Acciones' },
 ]);
 
-const rows = ref([
-  {
-    image: 'https://plccompany.com.mx/wp-content/uploads/2025/01/27498_183404.jpg',
-    numparte: 'IV4-500CA',
-    nombre: 'New Keyence Iv4-500ca',
-    cantidad: '1',
-    fabricante: 'KEYENCE',
-    condicion: 'NFO',
-    precio: '$ 3,569.00',
-    ubicacion: 'F1',
-  },
-  {
-    image: 'https://plccompany.com.mx/wp-content/uploads/2020/06/e4d7c17f-eb95-4ccf-adb2-c5e4675a7c40-scaled.jpg',
-    numparte: 'IV3-600CA',
-    nombre: 'Brand New Keyence IV3-600CA Image Recognition Sensor IV3600CA',
-    cantidad: '1',
-    fabricante: 'KEYENCE',
-    condicion: 'NFO',
-    precio: '$ 2,900.00',
-    ubicacion: 'G12',
-  },
-]);
+// const rows = ref([
+//   {
+//     image: 'https://plccompany.com.mx/wp-content/uploads/2025/01/27498_183404.jpg',
+//     numparte: 'IV4-500CA',
+//     nombre: 'New Keyence Iv4-500ca',
+//     cantidad: '1',
+//     fabricante: 'KEYENCE',
+//     condicion: 'NFO',
+//     precio: '$ 3,569.00',
+//     ubicacion: 'F1',
+//   },
+//   {
+//     image: 'https://plccompany.com.mx/wp-content/uploads/2020/06/e4d7c17f-eb95-4ccf-adb2-c5e4675a7c40-scaled.jpg',
+//     numparte: 'IV3-600CA',
+//     nombre: 'Brand New Keyence IV3-600CA Image Recognition Sensor IV3600CA',
+//     cantidad: '1',
+//     fabricante: 'KEYENCE',
+//     condicion: 'NFO',
+//     precio: '$ 2,900.00',
+//     ubicacion: 'G12',
+//   },
+// ]);
 </script>
 
 <style lang="scss" scoped>

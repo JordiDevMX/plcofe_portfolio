@@ -7,6 +7,3 @@ export interface AuthState {
     router: Router | null;
 }
 
-export interface ProductState {
-    products: any[];
-}
