@@ -11,7 +11,7 @@ export const useOrdersStore = defineStore('orders', {
         },
     }),
     getters: {
-        getAllProducts: (state) :any => state.dataOrders?.orders.data,
+        getAllOrders: (state) :any => state.dataOrders?.orders.data,
     },
     actions: {
         //Obtener Listado de Ordenes
@@ -19,7 +19,7 @@ export const useOrdersStore = defineStore('orders', {
             const modalStore = useModalStore();
             const data = await solicitudServidor({ 
                 method: 'get', 
-                url: '/api/', 
+                url: '/api/ordenes', 
                 params: { ...filters },
             });
             modalStore.showHideDialog('hide');

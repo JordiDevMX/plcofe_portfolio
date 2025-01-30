@@ -9,54 +9,58 @@
       <!-- Primera línea: botones y título -->
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-1 mb-6 text-white">
         <!-- Búsqueda -->
-        <form class="flex items-end justify-end xl:col-span-1 mt-2 w-full max-w-md">
-          <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
-            <input
-              type="text"
-              placeholder="Buscar Orden"
-              class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-[#1b2e4b] placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
-            />
-            <button type="submit" class="text-[#9dbabc] bg-white p-2 flex items-center justify-center">
-              <IconSearch />
+        <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
+            <input 
+              type="text" 
+              placeholder="Buscar Orden" 
+              v-model="filters.numero_orden"
+              class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
+              @keyup.enter="handleSelectionFilter(filters.numero_orden, 'numero_orden')" />
+            <button 
+              class="text-blue_plcco p-2 flex items-center justify-center"
+              @click="handleSelectionFilter(filters.numero_orden, 'numero_orden')">
+                <IconSearch />
             </button>
           </div>
-        </form>
          <!-- Búsqueda -->
-         <form class="flex items-end justify-end xl:col-span-1 mt-2 w-full max-w-md">
-          <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
-            <input
-              type="text"
-              placeholder="Buscar Cliente"
-              class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-[#1b2e4b] placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
-            />
-            <button type="submit" class="text-[#9dbabc] bg-white p-2 flex items-center justify-center">
-              <IconSearch />
+         <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
+            <input 
+              type="text" 
+              placeholder="Buscar Cliente" 
+              v-model="filters.cliente"
+              class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
+              @keyup.enter="handleSelectionFilter(filters.cliente, 'cliente')" />
+            <button 
+              class="text-blue_plcco p-2 flex items-center justify-center"
+              @click="handleSelectionFilter(filters.cliente, 'cliente')">
+                <IconSearch />
             </button>
           </div>
-        </form>
   
         <!-- Select Fabricante -->
-        <div class="relative">
-          <select
-            placeholder="Fabricante"
-            class="appearance-none form-select mt-2 text-white-dark border border-white-dark/20 rounded-md bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-[#1b2e4b] focus:outline-none py-2 px-2 w-full"
-          >
-            <option disabled selected>Tipo Orden</option>
-            <option>Helken</option>
-            <option>Otro</option>
+        <div class="relative w-full max-w-md">
+          <select 
+            v-model="filters.tipo_orden" 
+            @change="handleSelectionFilter(filters.tipo_orden, 'tipo_orden')" 
+            class="form-select text-white-dark border-2 w-full">
+              <option value=" ">Selecciona una opción</option>
+              <option 
+                v-for="manufacturer in manufacturer"
+                :key="manufacturer.id_tipo_orden"
+                :value="manufacturer.id_tipo_orden">
+                  {{ manufacturer.nombre }}
+              </option>
           </select>
-        </div>
-
-        
+        </div>  
       </div>
   
       <!-- Tabla -->
       <div class="pb-0 mt-8 overflow-x-auto">
         <div class="datatable">
           <vue3-datatable
-            :rows="rows"
-            :columns="cols"
-            :totalRows="rows?.length"
+          :rows="ordersStore.getAllOrders"
+          :columns="cols"
+          :totalRows="ordersStore.getAllOrders?.length"
             :showPageSize="false"
             paginationInfo="Mostrando {0} - {1} de {2} registros"
           >
@@ -245,15 +249,12 @@
   </template>
   
   <script lang="ts" setup>
-  import { ref } from 'vue';
+  import { computed, onMounted, reactive, ref } from 'vue';
   import { useMeta } from '@/composables/use-meta';
   import { useAppStore } from '@/stores/index';
   import Vue3Datatable from '@bhplugin/vue3-datatable';
-  import IconShoppingCart from '@/components/icon/icon-shopping-cart.vue';
-  import IconPlus from '@/components/icon/icon-plus.vue';
   import IconEdit from '@/components/icon/icon-edit.vue';
   import IconSearch from '@/components/icon/icon-search.vue';
-  import IconBookmark from '@/components/icon/icon-bookmark.vue';
   import {
     TransitionRoot,
     TransitionChild,
@@ -266,12 +267,48 @@
   import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
 import IconEye from '@/components/icon/icon-eye.vue';
 import IconPrinter from '@/components/icon/icon-printer.vue';
+import { useOrdersStore } from '@/stores/orderStore';
+import { useConceptStore } from '@/stores/conceptStore';
   
   // Variables
   const store = useAppStore();
   const modal1 = ref(false);
   const modalImpresion = ref(false);
   const modalEditar = ref(false);
+
+  //Métodos
+  // Computed para obtener categorías desde el store
+const manufacturer = computed(() => conceptStore.getAllTypes);
+const ordersStore = useOrdersStore();
+const conceptStore = useConceptStore();
+  const filters = reactive({
+    numero_orden: '',
+    cliente: '',
+    tipo_orden: '',
+    page: 1
+});
+
+/**
+ * Handle selection change event from a filter component.
+ *
+ * @param {string} value The selected value.
+ * @param {string} property The property name in the filters object that corresponds to the selected value.
+ * @returns {Promise<void>} A promise that resolves when the data has been retrieved.
+ */
+ const handleSelectionFilter = async (value: string, property: string): Promise<void> => {
+	// Set the selected value in the filters
+	filters[property] = value;
+	// Reset the page number
+	filters.page = 1;
+	// Retrieve the data from the server using the filters
+	await ordersStore.readOrders(filters);
+};
+
+// OnMounted
+onMounted(async () => {
+	await ordersStore.readOrders(filters); // get data
+  await conceptStore.readManufacturer(); // get manufacter
+});
   
   // Meta
   useMeta({ title: 'Dropdown' });
@@ -280,32 +317,14 @@ import IconPrinter from '@/components/icon/icon-printer.vue';
   // Columnas y filas de la tabla
   const cols = ref([
     { field: 'fecha', title: 'Fecha' },
-    { field: 'numOrden', title: 'N° Orden' },
-    { field: 'tipo', title: 'Tipo' },
-    { field: 'productos', title: 'Productos Cliente' },
+    { field: 'numero_orden', title: 'N° Orden' },
+    { field: 'id_tipo_orden', title: 'Tipo' },
+    { field: 'cliente', title: 'Cliente' },
     { field: 'moneda', title: 'Moneda' },
     { field: 'total', title: 'Total' },
     { field: 'acciones', title: 'Acciones' },
   ]);
-  
-  const rows = ref([
-    {
-      fecha: '17 Ene 2025',
-      numOrden: '002574',
-      tipo: 'Cotizacion',
-      productos: 'Abisai',
-      moneda: 'Pesos',
-      total: '$ 19,000.80'
-    },
-    {
-      fecha: '17 Ene 2025',
-      numOrden: '002574',
-      tipo: 'Cotizacion',
-      productos: 'Abisai',
-      moneda: 'Pesos',
-      total: '$ 19,000.80'
-    },
-  ]);
+
   </script>
   
   <style lang="scss" scoped>

@@ -8,11 +8,12 @@ const { solicitudServidor } = authFunctions();
 export const useConceptStore = defineStore('conceptos', {
     state: (): ConceptState => ({
         dataConceps: {
-            serie: [],              // Inicializado como array vacío
-            manufacturer: [],       // Inicializado como array vacío
-            category: [],           // Inicializado como array vacío
-            subcategory: [],        // Inicializado como array vacío
-            condition: []           // Inicializado como array vacío
+            serie: [],             
+            manufacturer: [],       
+            category: [],           
+            subcategory: [],        
+            condition: [],
+            type: [],          
         },
     }),
     getters: {
@@ -21,6 +22,7 @@ export const useConceptStore = defineStore('conceptos', {
         getAllCategories: (state) => state.dataConceps.category,
         getAllSubcategories: (state) => state.dataConceps.subcategory,
         getAllConditions: (state) => state.dataConceps.condition,
+        getAllTypes: (state) => state.dataConceps.type,
     },
     actions: {
         async readManufacturer(): Promise<void> {
@@ -37,6 +39,7 @@ export const useConceptStore = defineStore('conceptos', {
                 this.dataConceps.category = data.categorias || [];
                 this.dataConceps.subcategory = data.subcategorias || [];
                 this.dataConceps.condition = data.condiciones || [];
+                this.dataConceps.type = data.tipos_orden || [];
                 console.log("data", data)
 
             } catch (error: any) {

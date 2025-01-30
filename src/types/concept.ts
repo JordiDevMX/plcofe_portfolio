@@ -26,6 +26,11 @@ export interface Condicion {
     descripcion: string;
 }
 
+export interface Tipos {
+    id_tipo_orden: number;
+    nombre: string;
+}
+
 
 export interface ConceptState {
     dataConceps: {
@@ -33,6 +38,7 @@ export interface ConceptState {
         manufacturer: Fabricante[];  
         category: Categoria[];       
         subcategory: Subcategoria[]; 
-        condition: Condicion[];      
+        condition: Condicion[];  
+        type: Tipos[];    
     };
 }
