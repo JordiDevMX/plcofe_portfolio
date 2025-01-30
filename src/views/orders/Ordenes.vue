@@ -1,7 +1,7 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
       <li>
-        <a href="javascript:;" class="text-primary hover:underline">Ordenes / Cotizaciones</a>
+        <a href="javascript:;" class="text-blue_plcco hover:underline">Ordenes / Cotizaciones</a>
       </li>
     </ul>
   
@@ -67,21 +67,21 @@
                 <button
                   type="button"
                   @click="modal1 = true"
-                  class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
+                  class="w-fit p-2 rounded-full border-amarillo text-yellow_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
                 >
                   <IconEye />
                 </button>
                 <button
                   type="button"
                   @click="modalImpresion = true"
-                  class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
+                  class="w-fit p-2 rounded-full border-verde text-green_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
                 >
                   <IconPrinter />
                 </button>
                   <button
                     type="button"
                     @click="modalEditar = true"
-                    class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
+                    class="w-fit p-2 rounded-full border-skyblue_plcco text-[#61A3BA] hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
                   >
                     <IconEdit />
                   </button>

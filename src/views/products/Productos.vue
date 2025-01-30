@@ -1,63 +1,76 @@
 <template>
   <ul class="flex space-x-2 rtl:space-x-reverse">
     <li>
-      <a href="javascript:;" class="text-primary hover:underline">Productos</a>
+      <a href="javascript:;" class="color-blue_plcco hover:underline">Productos</a>
     </li>
   </ul>
 
   <div class="bg-white p-4 my-5 rounded-md shadow-md">
     <!-- Primera línea: botones y título -->
-    <div class="grid grid-cols-1 sm:grid-cols-4 gap-1 mb-6 text-white">
-      <!-- Búsqueda -->
-      <form class="flex items-end justify-end xl:col-span-1 mt-2 w-full max-w-md">
-        <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
-          <input
-            type="text"
-            placeholder="Buscar Producto"
-            class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-[#1b2e4b] placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
-          />
-          <button type="submit" class="text-[#9dbabc] bg-white p-2 flex items-center justify-center">
-            <IconSearch />
-          </button>
+     <div class="grid grid-cols-1 sm:grid-cols-4 gap-1 mb-6 text-white">
+      <!-- Contenedor de los inputs y select -->
+       <div class="flex items-center justify-start sm:col-span-3 gap-2 w-full">
+        <!-- Búsqueda -->
+        <div class="relative w-full max-w-md">
+          <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
+            <input 
+              type="text" 
+              placeholder="Buscar Producto" 
+              v-model="filters.nombre"
+              class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
+              @keyup.enter="handleSelectionFilter(filters.nombre, 'nombre')" />
+            <button 
+              class="text-blue_plcco p-2 flex items-center justify-center"
+              @click="handleSelectionFilter(filters.nombre, 'nombre')">
+                <IconSearch />
+            </button>
+          </div>
         </div>
-      </form>
-
-      <!-- Select Fabricante -->
-      <div class="relative">
-        <select
-          placeholder="Fabricante"
-          class="appearance-none form-select mt-2 text-white-dark border border-white-dark/20 rounded-md bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-[#1b2e4b] focus:outline-none py-2 px-2 w-full"
-        >
-          <option disabled selected>Fabricante</option>
-          <option>Helken</option>
-          <option>Otro</option>
-        </select>
+        <!-- Select de fabricantes -->
+        <div class="relative w-full max-w-md">
+          <select 
+            v-model="filters.id_fabricante" 
+            @change="handleSelectionFilter(filters.id_fabricante, 'id_fabricante')" 
+            class="form-select text-white-dark border-2 w-full">
+              <option value=" ">Selecciona una opción</option>
+              <option 
+                v-for="manufacturer in manufacturer"
+                :key="manufacturer.id_fabricante"
+                :value="manufacturer.id_fabricante">
+                  {{ manufacturer.nombre }}
+              </option>
+          </select>
+        </div>
       </div>
-
-      <!-- Botones agrupados -->
-      <div class="flex flex-col xl:grid xl:grid-cols-4 gap-1 col-span-2 xl:col-span-4 items-end">
-        <div class="flex flex-wrap gap-1 items-end justify-end xl:col-span-4">
+      
+      <!-- Contenedor de los botones -->
+      <div class="flex justify-end sm:col-span-1">
+        <div class="flex gap-3 items-center">
+          <!-- Botón de carrito -->
           <router-link to="/ListadoCompras" class="flex items-center">
-            <button
-              type="button"
-              class="btn flex items-center text-white bg-botonNegro rounded-md cursor-pointer p-2 h-10"
-            >
-              <IconShoppingCart class="text-white" />
-              <span class="p-2">Carrito</span>
-            </button>
+          <button 
+            type="button"
+            class="px-4 py-3 rounded-md bg-blue_plcco dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 relative">
+              <IconShoppingCart />
+              <span
+                v-if="productStore.getCartCount > 0"
+                class="absolute top-[-6px] right-[-4px] h-6 w-6 bg-red-500 text-white text-xs font-bold flex items-center justify-center rounded-full">
+                  {{ productStore.getCartCount }}
+              </span>
+          </button>
           </router-link>
+          <!-- Botón de nuevo producto -->
           <router-link to="/NuevoProducto" class="flex items-center">
-            <button
-              type="button"
-              class="btn flex items-center text-white bg-botonAzul border-none rounded-md cursor-pointer p-2 h-10"
-            >
+          <button
+            type="button"
+            class="px-4 py-3 rounded-md bg-skyblue_plcco dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600">
               <IconPlus class="text-white" />
-              <span class="p-2">Nuevo</span>
-            </button>
+          </button>
           </router-link>
-        </div>
       </div>
     </div>
+  </div>
+
 
     <!-- Tabla -->
     <div class="pb-0 mt-8 overflow-x-auto">
@@ -68,6 +81,7 @@
           :totalRows="productStore.getAllProducts?.length"
           :showPageSize="false"
           paginationInfo="Mostrando {0} - {1} de {2} registros"
+           paginationClass="bg-blue_plcco"
         >
           <!-- Imagen -->
           <template #imagen="data">
@@ -80,11 +94,11 @@
 
           <!-- Acciones -->
           <template #acciones="data">
-            <div class="grid grid-cols-3 gap-2">
+            <div class="grid grid-cols-3 gap-4">
               <router-link to="/NuevoProducto" class="flex items-center">
                 <button
                   type="button"
-                  class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
+                  class="w-fit p-2 rounded-full border-amarillo text-yellow_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
                 >
                   <IconEdit />
                 </button>
@@ -92,16 +106,15 @@
               <button
                 type="button"
                 @click="modal1 = true"
-                class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
+                class="w-fit p-2 rounded-full border-verde text-green_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
               >
                 <IconBookmark />
               </button>
-              <div
-              class="w-fit block p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
-              @click="productStore.addToCart(data.row)">
-              <IconShoppingCart />
-            </div>
-
+              <div 
+                class="w-fit p-2 rounded-full border-skyblue_plcco text-[#61A3BA] hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
+                @click="addToCart(data)">
+                  <IconShoppingCart />
+              </div>
             </div>
           </template>
         </vue3-datatable>
@@ -174,10 +187,12 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, reactive, computed } from 'vue';
 import { useMeta } from '@/composables/use-meta';
 import { useAppStore } from '@/stores/index';
 import { useProductsStore } from '@/stores/productStore';
+import { useConceptStore } from '@/stores/conceptStore';
+import { Fabricante } from '@/types/concept';
 import Vue3Datatable from '@bhplugin/vue3-datatable';
 import IconShoppingCart from '@/components/icon/icon-shopping-cart.vue';
 import IconPlus from '@/components/icon/icon-plus.vue';
@@ -193,59 +208,71 @@ import {
 } from '@headlessui/vue';
 
 import '@bhplugin/vue3-datatable/dist/style.css';
-import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
+
+
+//Métodos
+const productStore = useProductsStore();
+const conceptStore = useConceptStore();
+const selectedManufacturer = ref<Fabricante | null>(null);
+
+
+// Computed para obtener categorías desde el store
+const manufacturer = computed(() => conceptStore.getAllManufacturers);
 
 // Variables
 const store = useAppStore();
 const modal1 = ref(false);
-const productStore = useProductsStore();
+
+const filters = reactive({
+	nombre: '',
+	id_fabricante: '',
+	page: 1
+});
 
 // Meta
 useMeta({ title: 'Dropdown' });
 useMeta({ title: 'Basic Table' });
 
+/**
+ * Handle selection change event from a filter component.
+ *
+ * @param {string} value The selected value.
+ * @param {string} property The property name in the filters object that corresponds to the selected value.
+ * @returns {Promise<void>} A promise that resolves when the data has been retrieved.
+ */
+ const handleSelectionFilter = async (value: string, property: string): Promise<void> => {
+	// Set the selected value in the filters
+	filters[property] = value;
+	// Reset the page number
+	filters.page = 1;
+	// Retrieve the data from the server using the filters
+	await productStore.readProducts(filters);
+};
+
 // OnMounted
 onMounted(async () => {
-	
-	await productStore.readProducts(); // get data
+	await productStore.readProducts(filters); // get data
+  await conceptStore.readManufacturer(); // get manufacter
 });
+
+const addToCart = (data) => {
+  productStore.addToCart(data); // Agregar el producto al carrito
+};
 
 
 // Columnas y filas de la tabla
 const cols = ref([
-  { field: 'imagen', title: 'Imagen' },
+  { field: 'imagenes.imagen_url', title: 'Imagen' },
   { field: 'numero_parte', title: 'N° Parte' },
-  { field: 'nombre', title: 'Descripción' },
+  { field: 'nombre', title: 'Nombre' },
   { field: 'inventario', title: 'Cant.' },
-  { field: 'id_fabricante', title: 'Fabricante' },
-  { field: 'id_condicion', title: 'Cond.' },
+  { field: 'fabricante.nombre', title: 'Fabricante' },
+  { field: 'condicion.nombre', title: 'Cond.' },
   { field: 'precio', title: 'Precio' },
   { field: 'ubicacion', title: 'Ubic.' },
   { field: 'acciones', title: 'Acciones' },
 ]);
 
-// const rows = ref([
-//   {
-//     image: 'https://plccompany.com.mx/wp-content/uploads/2025/01/27498_183404.jpg',
-//     numparte: 'IV4-500CA',
-//     nombre: 'New Keyence Iv4-500ca',
-//     cantidad: '1',
-//     fabricante: 'KEYENCE',
-//     condicion: 'NFO',
-//     precio: '$ 3,569.00',
-//     ubicacion: 'F1',
-//   },
-//   {
-//     image: 'https://plccompany.com.mx/wp-content/uploads/2020/06/e4d7c17f-eb95-4ccf-adb2-c5e4675a7c40-scaled.jpg',
-//     numparte: 'IV3-600CA',
-//     nombre: 'Brand New Keyence IV3-600CA Image Recognition Sensor IV3600CA',
-//     cantidad: '1',
-//     fabricante: 'KEYENCE',
-//     condicion: 'NFO',
-//     precio: '$ 2,900.00',
-//     ubicacion: 'G12',
-//   },
-// ]);
 </script>
 
 <style lang="scss" scoped>

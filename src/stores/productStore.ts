@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import authFunctions from '@/mixins/authFunction';
 import { useModalStore } from './modalStore';
-import { ProductState, Product, productsData } from '@/types/products';
+import { ProductState, Product, productsData,  } from '@/types/products';
 const { solicitudServidor } = authFunctions();
 
 export const useProductsStore = defineStore('products', {
@@ -13,20 +13,54 @@ export const useProductsStore = defineStore('products', {
     }),
     getters: {
         getAllProducts: (state) :any => state.dataProducts?.products.data,
-        getCartProducts: (state) => state.cartProducts,
+        getCartProducts: (state): any => state.cartProducts,
+        getCartCount: (state): any => state.cartProducts.reduce((total, item) => total + item.quantity, 0),
     },
     actions: {
-        async readProducts() {
+        //Obtener Listado de Productos
+        async readProducts(filters = {}): Promise<void> {
             const modalStore = useModalStore();
-            const data = await solicitudServidor({ method: 'get', url: '/api/productos', params: { page: 1, per_page: 10 } });
+            const data = await solicitudServidor({ 
+                method: 'get', 
+                url: '/api/productos', 
+                params: { ...filters },
+            });
             modalStore.showHideDialog('hide');
             this.dataProducts.products = data;
+        },  
+        
+        //Crear nuevo Producto
+        async newProduct(data: any): Promise<any> {
+            console.log("esto llega",data)
+            const response = await solicitudServidor({ 
+                method: 'post', 
+                url: '/api/productos', 
+                data:data,
+            });
+          console.log(response)
         },
-        addToCart(product: Product) {
-            const exists = this.cartProducts.find((item) => item.id === product.id);
-            if (!exists) {
-              this.cartProducts.push(product); // Agregar al carrito si no existe
+
+        // Agregar el producto al carrito
+        addToCart(product) {
+            console.log("Producto a agregar:", product);
+            
+            // Verificar si el producto ya está en el carrito
+            const existingProduct = this.cartProducts.find(item => item.id_producto === product.id_producto);
+            console.log("Producto existente:", existingProduct);
+            
+            if (existingProduct) {
+                // Si el producto ya está en el carrito, incrementamos la cantidad
+                existingProduct.quantity += 1;
+                console.log("Producto actualizado:", existingProduct);
+            } else {
+                // Si el producto no existe, lo agregamos con cantidad 1
+                this.cartProducts.push({ ...product, quantity: 1 });
+                console.log("Producto agregado al carrito:", product);
             }
+        
+            // Mostrar el carrito actualizado en la consola
+            console.log("Carrito actualizado:", this.cartProducts);
         },
+        
     },
 });

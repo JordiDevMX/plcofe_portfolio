@@ -1,5 +1,6 @@
 
 export interface Product {
+    image: string;
     id_producto: number;
     numero_parte: string;
     nombre: string;
@@ -15,14 +16,14 @@ export interface Product {
     comentarios: string;
     inventario: number;
     costo: string;
-    precio: string;
+    precio: number;
     precio_venta: string;
     seriales: string;
     ebay_listing_id: string;
     fecha_alta: string;
     created_at: string;
     updated_at: string;
-
+    quantity: number;
 }
 
 
@@ -43,11 +44,3 @@ export interface ProductState {
     cartProducts: Product[];
 }
 
-export interface Product {
-    id: number;
-    name: string;
-    price: number;
-    image: string;
-    // Agrega otras propiedades según tu modelo de producto
-  }
-  

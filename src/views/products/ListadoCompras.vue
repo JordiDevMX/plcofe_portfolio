@@ -1,7 +1,7 @@
 <template>
   <ul class="flex space-x-2 rtl:space-x-reverse">
     <li>
-      <a href="javascript:;" class="text-primary hover:underline">Producto</a>
+      <a href="/productos" class="text-blue_plcco hover:underline">Producto</a>
     </li>
     <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2">
       <span>Carrito</span>
@@ -29,7 +29,7 @@
                       <th class="p-2 text-center">
                         <button
                           type="button"
-                          class="bg-botonNegro text-white rounded-full px-2 py-2 hover:bg-blue-600 transition"
+                          class="bg-blue_plcco text-white rounded-full px-2 py-2 hover:bg-blue-600 transition"
                           @click="realizarAccion"
                         >
                           <IconPlus />
@@ -122,19 +122,19 @@
                 <button 
                   type="button" 
                   @click="modalRemision = true"
-                  class="btn flex items-center text-white bg-botonNegro rounded-md cursor-pointer p-2 h-10">
+                  class="btn flex items-center text-white bg-blue_plcco rounded-md cursor-pointer p-2 h-10">
                     Remisión
                 </button>
                 <button 
                   type="button" 
                   @click="modalCotizacion = true"
-                  class="btn flex items-center text-white bg-botonAzul border-none rounded-md cursor-pointer p-2 h-10">
+                  class="btn flex items-center text-white bg-blues_plcco border-none rounded-md cursor-pointer p-2 h-10">
                   Cotización
                 </button>
                 <button 
                   type="button" 
                   @click="modalEspeciales = true"
-                  class="btn flex items-center text-white bg-[#9bb9bb] border-none rounded-md cursor-pointer p-2 h-10">
+                  class="btn flex items-center text-white bg-skyblue_plcco border-none rounded-md cursor-pointer p-2 h-10">
                   Especial
                 </button>
             </div>
