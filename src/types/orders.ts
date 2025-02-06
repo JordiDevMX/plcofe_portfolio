@@ -40,5 +40,15 @@ export interface ordersData {
 export interface OrderState {
     dataOrders: {
         orders: ordersData;
-    }
+    },
+    filters: ordersFilters 
+}
+
+export interface ordersFilters{
+    per_page: number,
+    page: number,
+    nombre_cliente: string,
+    id_tipo_orden: string,
+    fecha_inicio: string,
+    fecha_fin: string,
 }
