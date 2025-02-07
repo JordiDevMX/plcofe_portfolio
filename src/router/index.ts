@@ -17,6 +17,7 @@ import CatalagoClientes from '@/views/catalogs/CatalagoClientes.vue';
 import CatalagoUsuarios from '@/views/catalogs/CatalagoUsuarios.vue';
 
 
+
 const routes: RouteRecordRaw[] = [
     // dashboard
     { path: '/', name: 'home', component: HomeView },

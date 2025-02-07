@@ -8,8 +8,7 @@
     <div class="bg-white p-4 my-5 rounded-md shadow-md">
         <!-- Primera línea: botones y título -->
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-1 mb-6 text-white">
-            <!-- FIXME: FILTRADO DE BUSQUEDA -->
-            <!-- Búsqueda -->
+            <!-- BUSCAR CON # DE ORDEN -->
             <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
                 <input
                     type="text"
@@ -22,7 +21,7 @@
                     <IconSearch />
                 </button>
             </div>
-            <!-- Búsqueda -->
+            <!-- BUSCAR CON NOMBRE DEL CLIENTE -->
             <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
                 <input
                     type="text"
@@ -36,7 +35,7 @@
                 </button>
             </div>
 
-            <!-- Select Fabricante -->
+            <!-- BUSCAR CON FABRICANTE -->
             <div class="relative w-full max-w-md">
                 <select v-model="filters.id_tipo_orden" @change="handleSelectionFilter" class="form-select text-white-dark border-2 w-full">
                     <option value=" ">Selecciona una opción</option>
@@ -59,11 +58,9 @@
                     paginationInfo="Mostrando {0} - {1} de {2} registros"
                     :isServerMode="true"
                     :pageSize="ordersStore.getPerPage"
-                    @change="ordersStore.readOrders"
+                    @change="handlePageChange"
+                    :loading="isLoading"
                 >
-                    <!-- FIXME: -->
-                    <!-- EL EVENTO @change EMITE UN OBJETO CON LA PROPIEDAD current_page. ESTE OBJETO SE PASA
-                 DIRECTAMENTE A LA FUNCION readOrders -->
                     <!-- Acciones -->
                     <template #acciones="data">
                         <div class="grid grid-cols-3 gap-2">
@@ -236,7 +233,7 @@
 </template>
 
 <script lang="ts" setup>
-    import { computed, onMounted, reactive, ref, toRaw, toRefs } from 'vue';
+    import { computed, onMounted, ref } from 'vue';
     import { useMeta } from '@/composables/use-meta';
     import { useAppStore } from '@/stores/index';
     import Vue3Datatable from '@bhplugin/vue3-datatable';
@@ -263,14 +260,8 @@
     const manufacturer = computed(() => conceptStore.getAllTypes);
     const ordersStore = useOrdersStore();
     const conceptStore = useConceptStore();
-    // const filters = reactive({
-    //     numero_orden: '',
-    //     cliente: '',
-    //     tipo_orden: '',
-    //     page: 1,
-    // });
+
     const filters = computed(() => ordersStore.getFilters as ordersFilters);
-    console.log(filters);
 
     /**
      * Handle selection change event from a filter component.
@@ -280,13 +271,11 @@
      * @returns {Promise<void>} A promise that resolves when the data has been retrieved.
      */
     const handleSelectionFilter = async (): Promise<void> => {
-        await ordersStore.readOrders();
+        await handlePageChange({ current_page: ordersStore.getCurrentPage });
     };
 
-    // OnMounted
     onMounted(async () => {
-        // TODO: leer los tipos de ordenes
-        await ordersStore.readOrders();
+        await handlePageChange({ current_page: 1 });
         await conceptStore.readManufacturer(); // get manufacter
     });
 
@@ -304,6 +293,27 @@
             { field: 'total', title: 'Total' },
             { field: 'acciones', title: 'Acciones' },
         ]) || [];
+
+    const isLoading = computed(() => ordersStore.getIsLoading);
+
+    /**
+     * EL EVENTO @change DEL PLUGIN vue3-datatable EMITE UN OBJETO CON LA PROPIEDAD "current_page". ESTE OBJETO SE PASA
+     * DIRECTAMENTE A LA FUNCIÓN handlePageChange.
+     *
+     * @param data Un objeto con la propiedad `current_page`, que indica la página actual seleccionada.
+     * @returns void
+     */
+    const handlePageChange = async (data: { current_page: number }): Promise<void> => {
+        try {
+            // Actualizar el número de página en los filtros del store
+            ordersStore.filters.page = data.current_page;
+
+            // Obtener los datos del servidor usando los filtros actualizados
+            await ordersStore.readOrders();
+        } catch (error) {
+            console.error(`Un error ha ocurrido al cambiar de página: ${error}`);
+        }
+    };
 </script>
 
 <style lang="scss" scoped>

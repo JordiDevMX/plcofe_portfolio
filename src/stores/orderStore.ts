@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia';
 import authFunctions from '@/mixins/authFunction';
-import { useModalStore } from './modalStore';
-import { ordersData, ordersFilters, OrderState } from '@/types/orders';
+import { ordersData, OrderState, ordersFilters, Order } from '@/types/orders';
 const { solicitudServidor } = authFunctions();
 
 export const useOrdersStore = defineStore('orders', {
@@ -18,77 +17,32 @@ export const useOrdersStore = defineStore('orders', {
             fecha_inicio: '',
             fecha_fin: '',
         } as ordersFilters,
+        isLoading: true,
     }),
     getters: {
-        getAllOrders: (state): any => state.dataOrders?.orders.data,
+        getAllOrders: (state): Order[] => state.dataOrders?.orders.data,
         getTotalOrders: (state): number => state.dataOrders?.orders.total,
         getCurrentPage: (state): number => state.dataOrders?.orders.current_page,
         getPerPage: (state): number => state.dataOrders?.orders.per_page,
         getFilters: (state): object => state.filters,
+        getIsLoading: (state): boolean => state.isLoading,
     },
     actions: {
         //Obtener Listado de Ordenes
         async readOrders(): Promise<void> {
             try {
-                const modalStore = useModalStore();
+                this.isLoading = true
                 const data = await solicitudServidor({
                     method: 'get',
                     url: '/api/ordenes',
                     params: this.filters,
                 });
-                modalStore.showHideDialog('hide');
                 this.dataOrders.orders = data;
+                this.isLoading = false
             } catch (error) {
                 console.error(`Un error ha ocurrido: ${error}`);
             }
         },
-        // async readOrders(): Promise<void> {
-
-        //     try {
-        //         const modalStore = useModalStore();
-        //         const data = await solicitudServidor({
-        //             method: 'get',
-        //             url: '/api/ordenes',
-        //             params: this.filters
-        //         });
-        //         modalStore.showHideDialog('hide');
-        //         this.dataOrders.orders = data;
-        //     } catch (error) {
-        //         console.error(`Un error ha ocurrido: ${error}`)
-        //     }
-        // },
-        // async readCurrentTableEntries (page: number): Promise<void> {
-        //     const modalStore = useModalStore();
-        //     const oData = await solicitudServidor({
-        //         method: 'get',
-        //         url: '/api/ordenes',
-        //         params: `?/per_page=${this.getPerPage}&page=${page}` ,
-        //     });
-        //     modalStore.showHideDialog('hide');
-        //     this.dataOrders.orders = oData;
-        //     console.log(this.dataOrders.orders);
-        // }
-        // //Obtener Listado de Ordenes
-        // async readOrders(filters = {}): Promise<void> {
-        //     const modalStore = useModalStore();
-        //     const data = await solicitudServidor({
-        //         method: 'get',
-        //         url: '/api/ordenes',
-        //         params: { ...filters },
-        //     });
-        //     modalStore.showHideDialog('hide');
-        //     this.dataOrders.orders = data;
-        // },
-        // async readCurrentTableEntries (page: number): Promise<void> {
-        //     const modalStore = useModalStore();
-        //     const oData = await solicitudServidor({
-        //         method: 'get',
-        //         url: '/api/ordenes',
-        //         params: `?/per_page=${this.getPerPage}&page=${page}` ,
-        //     });
-        //     modalStore.showHideDialog('hide');
-        //     this.dataOrders.orders = oData;
-        //     console.log(this.dataOrders.orders);
-        // }
+        
     },
 });

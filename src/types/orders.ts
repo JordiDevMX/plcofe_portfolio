@@ -40,6 +40,7 @@ export interface OrderState {
         orders: ordersData;
     };
     filters: ordersFilters;
+    isLoading: boolean;
 }
 
 export interface ordersFilters {
