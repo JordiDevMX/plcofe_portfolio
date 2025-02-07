@@ -14,14 +14,11 @@
                 <input
                     type="text"
                     placeholder="Buscar Orden"
-                    v-model="filters"
+                    v-model="filters.numero_orden"
                     class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
-                    @keyup.enter="handleSelectionFilter(ordersStore.filters.id_tipo_orden, 'numero_orden')"
+                    @keyup.enter="handleSelectionFilter"
                 />
-                <button
-                    class="text-blue_plcco p-2 flex items-center justify-center"
-                    @click="handleSelectionFilter(ordersStore.filters.id_tipo_orden, 'numero_orden')"
-                >
+                <button class="text-blue_plcco p-2 flex items-center justify-center" @click="handleSelectionFilter">
                     <IconSearch />
                 </button>
             </div>
@@ -30,25 +27,18 @@
                 <input
                     type="text"
                     placeholder="Buscar Cliente"
-                    v-model="filters"
+                    v-model="filters.nombre_cliente"
                     class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
-                    @keyup.enter="handleSelectionFilter(ordersStore.filters.nombre_cliente, 'cliente')"
+                    @keyup.enter="handleSelectionFilter"
                 />
-                <button
-                    class="text-blue_plcco p-2 flex items-center justify-center"
-                    @click="handleSelectionFilter(ordersStore.filters.nombre_cliente, 'cliente')"
-                >
+                <button class="text-blue_plcco p-2 flex items-center justify-center" @click="handleSelectionFilter">
                     <IconSearch />
                 </button>
             </div>
 
             <!-- Select Fabricante -->
             <div class="relative w-full max-w-md">
-                <select
-                    v-model="filters"
-                    @change="handleSelectionFilter(ordersStore.filters.id_tipo_orden, 'tipo_orden')"
-                    class="form-select text-white-dark border-2 w-full"
-                >
+                <select v-model="filters.id_tipo_orden" @change="handleSelectionFilter" class="form-select text-white-dark border-2 w-full">
                     <option value=" ">Selecciona una opción</option>
                     <option v-for="manufacturer in manufacturer" :key="manufacturer.id_tipo_orden" :value="manufacturer.id_tipo_orden">
                         {{ manufacturer.nombre }}
@@ -260,6 +250,7 @@
     import IconPrinter from '@/components/icon/icon-printer.vue';
     import { useOrdersStore } from '@/stores/orderStore';
     import { useConceptStore } from '@/stores/conceptStore';
+    import { ordersFilters } from '@/types/orders';
 
     // Variables
     const store = useAppStore();
@@ -278,7 +269,7 @@
     //     tipo_orden: '',
     //     page: 1,
     // });
-    const filters = computed(() => ordersStore.getFilters);
+    const filters = computed(() => ordersStore.getFilters as ordersFilters);
     console.log(filters);
 
     /**
@@ -288,29 +279,19 @@
      * @param {string} property The property name in the filters object that corresponds to the selected value.
      * @returns {Promise<void>} A promise that resolves when the data has been retrieved.
      */
-    const handleSelectionFilter = async (value: string, property: string): Promise<void> => {
-        // Set the selected value in the filters
-        // filters[property] = value;
-        // // Reset the page number
-        // filters.page = 1;
-        // Retrieve the data from the server using the filters
-        await ordersStore.readOrders({ current_page: ordersStore.getCurrentPage });
-        console.log(filters);
+    const handleSelectionFilter = async (): Promise<void> => {
+        await ordersStore.readOrders();
     };
 
     // OnMounted
     onMounted(async () => {
-        // FIXME:
-        // EL EVENTO @change DEL PLUGIN vue3-datatable ENVIA UN OBJETO CON LOS CAMBIOS
-        // REALIZADOS, Y DENTRO DE ESE OBJETO ESTA LA PROPIEDAD current_page. AQUI SE ESTA
-        // INDICANDO QUE EMPEZAMOS EN LA PAGINA 1.
-        await ordersStore.readOrders({ current_page: 1 });
+        // TODO: leer los tipos de ordenes
+        await ordersStore.readOrders();
         await conceptStore.readManufacturer(); // get manufacter
     });
 
     // Meta
-    useMeta({ title: 'Dropdown' });
-    useMeta({ title: 'Basic Table' });
+    useMeta({ title: 'Ordenes' });
 
     // Columnas y filas de la tabla
     const cols =

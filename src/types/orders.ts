@@ -1,4 +1,3 @@
-
 export interface Order {
     image: string;
     id_producto: number;
@@ -26,7 +25,6 @@ export interface Order {
     quantity: number;
 }
 
-
 export interface ordersData {
     current_page: number;
     from: number;
@@ -40,15 +38,16 @@ export interface ordersData {
 export interface OrderState {
     dataOrders: {
         orders: ordersData;
-    },
-    filters: ordersFilters 
+    };
+    filters: ordersFilters;
 }
 
-export interface ordersFilters{
-    per_page: number,
-    page: number,
-    nombre_cliente: string,
-    id_tipo_orden: string,
-    fecha_inicio: string,
-    fecha_fin: string,
+export interface ordersFilters {
+    per_page: number;
+    page: number;
+    numero_orden: string;
+    nombre_cliente: string;
+    id_tipo_orden: string;
+    fecha_inicio: string;
+    fecha_fin: string;
 }
