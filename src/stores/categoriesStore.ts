@@ -5,22 +5,18 @@ const { solicitudServidor} = authFunctions()
 
 export const useCategoriesStore = defineStore('catalogs', {
     state: (): categoriesState => ({
-        dataCategories: {
-            categories: {} as categoriesData,
-        },
-        filters: {nombre: ''} as categoriesFilters,
-        // dataConditions: {
-            // conditions: {} as conditionsData
-        // }
-        // dataFabricantes: {
-            // fabricantes: {} as fabricantesData
-        // }
+        categories: {} as categoriesData,
+        filters: {nombre: '',} as categoriesFilters,
         isLoading: true,
     }),
     getters: {
-        getAllCategories: (state): categories[] => state.dataCategories?.categories.data,
+        getAllCategories: (state): categories[] => state.categories?.data,
+        getTotalCategories: (state): number => state.categories?.total,
+        getCurrentPage: (state): number => state.categories?.current_page,
+        getPerPage: (state): number => state.categories?.per_page,
+        getFilters: (state): object => state.filters,
+        getIsLoading: (state): boolean => state.isLoading,
         getCategoryName: (state): string => state.filters?.nombre,
-        getIsLoading: (state): boolean => state.isLoading
     },
     actions: {
         async readCategories(): Promise<void> {
@@ -31,12 +27,44 @@ export const useCategoriesStore = defineStore('catalogs', {
                     url: '/api/conceptos/categorias',
                     params: this.filters,
                 });
-                this.dataCategories.categories = data;
+                this.categories = data;
                 this.isLoading = false
-                console.log(data);
-                console.log(this.dataCategories.categories);
             } catch (error) {
                 console.error(`Un error ha ocurrido: ${error}`);
+            }
+        },
+        async addNewCategory(nombre: string): Promise<void> {
+            console.log(nombre);
+            try {
+                this.isLoading = true;
+        
+                // Llamada a la función solicitudServidor
+                const data = await solicitudServidor({
+                    method: 'POST',
+                    url: '/api/conceptos/categorias', // Endpoint para crear una categoría
+                    data: { "nombre": nombre }, // El cuerpo de la solicitud
+                });
+        
+                console.log('Elemento creado: ', data);
+                this.categories = data; // Actualiza el estado con los datos recibidos
+                this.isLoading = false;
+            } catch (error) {
+                console.error(`Ha ocurrido un error: ${error}`);
+                this.isLoading = false;
+            }
+        },
+        async deleteCategory(): Promise<void> {
+            try {
+                this.isLoading = true
+                const data = await solicitudServidor({
+                    method: 'del',
+                    url: '/api/conceptos/categorias',
+                    params: this.filters,
+                })
+                this.categories = data
+                this.isLoading = false
+            } catch (error) {
+                console.error(`Ah ocurrido un error: ${error}`)
             }
         },
     }

@@ -25,6 +25,11 @@ export interface Order {
     quantity: number;
 }
 
+export interface OrderState {
+    orders: ordersData; 
+    filters: ordersFilters;
+    isLoading: boolean;
+}
 export interface ordersData {
     current_page: number;
     from: number;
@@ -34,15 +39,6 @@ export interface ordersData {
     total: number;
     data: Order[];
 }
-
-export interface OrderState {
-    dataOrders: {
-        orders: ordersData;
-    };
-    filters: ordersFilters;
-    isLoading: boolean;
-}
-
 export interface ordersFilters {
     per_page: number;
     page: number;

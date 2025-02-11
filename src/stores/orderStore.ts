@@ -5,9 +5,9 @@ const { solicitudServidor } = authFunctions();
 
 export const useOrdersStore = defineStore('orders', {
     state: (): OrderState => ({
-        dataOrders: {
+        
             orders: {} as ordersData,
-        },
+        
         filters: {
             per_page: 10,
             page: 1,
@@ -20,10 +20,10 @@ export const useOrdersStore = defineStore('orders', {
         isLoading: true,
     }),
     getters: {
-        getAllOrders: (state): Order[] => state.dataOrders?.orders.data,
-        getTotalOrders: (state): number => state.dataOrders?.orders.total,
-        getCurrentPage: (state): number => state.dataOrders?.orders.current_page,
-        getPerPage: (state): number => state.dataOrders?.orders.per_page,
+        getAllOrders: (state): Order[] => state.orders.data,
+        getTotalOrders: (state): number => state.orders.total,
+        getCurrentPage: (state): number => state.orders.current_page,
+        getPerPage: (state): number => state.orders.per_page,
         getFilters: (state): object => state.filters,
         getIsLoading: (state): boolean => state.isLoading,
     },
@@ -37,7 +37,7 @@ export const useOrdersStore = defineStore('orders', {
                     url: '/api/ordenes',
                     params: this.filters,
                 });
-                this.dataOrders.orders = data;
+                this.orders = data;
                 this.isLoading = false
             } catch (error) {
                 console.error(`Un error ha ocurrido: ${error}`);

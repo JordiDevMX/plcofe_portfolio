@@ -6,37 +6,71 @@
     </ul>
 
     <div class="bg-white p-4 my-5 rounded-md shadow-md">
-        <!-- Primera línea: botones y título -->
-        <div class="flex items-end justify-end mb-6 text-white">
-            <button type="button" @click="modalEditar = true" class="btn flex items-center text-white bg-botonNegro rounded-md cursor-pointer p-2 h-10">
-                <IconPlus class="text-white" />
-                <span class="p-2">Nuevo</span>
-            </button>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 mb-6 text-white px-12">
+            <!-- BUSCAR CON NOMBRE DE CATEGORIA -->
+            <div class="relative border border-white-dark/20 rounded-md flex items-center w-1/2">
+                <input
+                    type="text"
+                    placeholder="Buscar Categoria por Nombre"
+                    class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
+                    v-model="filters.nombre"
+                    @keyup.enter="handleSelectionFilter"
+                />
+                <button class="text-blue_plcco p-2 flex items-center justify-center" @click="handleSelectionFilter">
+                    <IconSearch />
+                </button>
+            </div>
+            <!-- Botón de nueva categoria -->
+            <div class="flex w-full justify-end items-center">
+                <template v-if="bAgregarCategoria">
+                    <div class="relative border border-white-dark/20 rounded-md flex items-center h-11 mr-6">
+                        <input
+                            type="text"
+                            placeholder="Nueva Categoria"
+                            v-model="sNuevaCategoria"
+                            @keyup.enter="handleNewCategory(sNuevaCategoria)"
+                            class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none h-1 w-full py-4"
+                        />
+                    </div>
+                </template>
+                <button
+                    type="button"
+                    class="flex items-center px-4 py-3 rounded-md bg-skyblue_plcco dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600"
+                    @click="bAgregarCategoria = true"
+                >
+                    <p>Agregar Nueva Categoria</p>
+                    <!-- <IconPlus class="text-white" /> -->
+                </button>
+            </div>
         </div>
 
         <!-- Tabla -->
         <div class="pb-0 px-12 mt-8 overflow-x-auto">
             <div class="datatable">
                 <vue3-datatable
-                    :rows="rows"
+                    :rows="categoriesStore.getAllCategories"
                     :columns="cols"
-                    :totalRows="rows?.length"
+                    :totalRows="categoriesStore.getTotalCategories"
                     :showPageSize="false"
                     paginationInfo="Mostrando {0} - {1} de {2} registros"
+                    :isServerMode="true"
+                    :pageSize="categoriesStore.getPerPage"
+                    @change="handlePageChange"
+                    :loading="isLoading"
                 >
                     <!-- Acciones -->
                     <template #acciones="data">
                         <div class="grid grid-cols-3 gap-2">
                             <button
                                 type="button"
-                                @click="modalEditar = true"
+                                @click="showAlert('editar')"
                                 class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
                             >
                                 <IconEdit />
                             </button>
                             <button
                                 type="button"
-                                @click="modalEditar = true"
+                                @click="showAlert('eliminar')"
                                 class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
                             >
                                 <IconTrash />
@@ -46,134 +80,25 @@
                 </vue3-datatable>
             </div>
         </div>
-        <!-- Modal Nuevo -->
-        <TransitionRoot appear :show="modalNuevo" as="template">
-            <Dialog as="div" @close="modalNuevo = false" class="relative z-50">
-                <TransitionChild
-                    as="template"
-                    enter="duration-300 ease-out"
-                    enter-from="opacity-0"
-                    enter-to="opacity-100"
-                    leave="duration-200 ease-in"
-                    leave-from="opacity-100"
-                    leave-to="opacity-0"
-                >
-                    <DialogOverlay class="fixed inset-0 bg-[black]/60" />
-                </TransitionChild>
-                <div class="fixed inset-0 overflow-y-auto">
-                    <div class="flex min-h-full items-start justify-center px-4 py-8">
-                        <TransitionChild
-                            as="template"
-                            enter="duration-300 ease-out"
-                            enter-from="opacity-0 scale-95"
-                            enter-to="opacity-100 scale-100"
-                            leave="duration-200 ease-in"
-                            leave-from="opacity-100 scale-100"
-                            leave-to="opacity-0 scale-95"
-                        >
-                            <DialogPanel class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-sm text-black dark:text-white-dark">
-                                <button
-                                    type="button"
-                                    class="absolute top-4 ltr:right-4 rtl:left-4 text-gray-400 hover:text-gray-800 dark:hover:text-gray-600 outline-none"
-                                    @click="modalNuevo = false"
-                                >
-                                    <svg>...</svg>
-                                </button>
-                                <div class="p-5 text-center">
-                                    <p>Nueva Categoría</p>
-                                    <input
-                                        type="number"
-                                        placeholder="Introduce el número de etiquetas"
-                                        class="form-input w-full mt-2 px-4 py-2 border rounded-md bg-white dark:bg-gray-800 dark:text-white text-gray-900 focus:ring-2 focus:ring-primary-500 focus:outline-none shadow-md dark:focus:ring-primary-300 transition-all"
-                                        min="1"
-                                        max="100"
-                                        step="1"
-                                        required
-                                    />
-                                    <div class="flex justify-center items-center mt-8">
-                                        <button type="button" @click="modalNuevo = false" class="btn bg-[#46ac63] text-white">Aceptar</button>
-                                        <button type="button" @click="modalNuevo = false" class="btn btn-outline-danger ltr:ml-4 rtl:mr-4">Cancelar</button>
-                                    </div>
-                                </div>
-                            </DialogPanel>
-                        </TransitionChild>
-                    </div>
-                </div>
-            </Dialog>
-        </TransitionRoot>
-        <!-- Modal Editar -->
-        <TransitionRoot appear :show="modalEditar" as="template">
-            <Dialog as="div" @close="modalEditar = false" class="relative z-50">
-                <TransitionChild
-                    as="template"
-                    enter="duration-300 ease-out"
-                    enter-from="opacity-0"
-                    enter-to="opacity-100"
-                    leave="duration-200 ease-in"
-                    leave-from="opacity-100"
-                    leave-to="opacity-0"
-                >
-                    <DialogOverlay class="fixed inset-0 bg-[black]/60" />
-                </TransitionChild>
-                <div class="fixed inset-0 overflow-y-auto">
-                    <div class="flex min-h-full items-start justify-center px-4 py-8">
-                        <TransitionChild
-                            as="template"
-                            enter="duration-300 ease-out"
-                            enter-from="opacity-0 scale-95"
-                            enter-to="opacity-100 scale-100"
-                            leave="duration-200 ease-in"
-                            leave-from="opacity-100 scale-100"
-                            leave-to="opacity-0 scale-95"
-                        >
-                            <DialogPanel class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-sm text-black dark:text-white-dark">
-                                <button
-                                    type="button"
-                                    class="absolute top-4 ltr:right-4 rtl:left-4 text-gray-400 hover:text-gray-800 dark:hover:text-gray-600 outline-none"
-                                    @click="modalEditar = false"
-                                >
-                                    <svg>...</svg>
-                                </button>
-                                <div class="p-5 text-center">
-                                    <p>¿Desea editar la informacion de la orden #002576?</p>
-                                    <input
-                                        type="number"
-                                        placeholder="Introduce el número de etiquetas"
-                                        class="form-input w-full mt-2 px-4 py-2 border rounded-md bg-white dark:bg-gray-800 dark:text-white text-gray-900 focus:ring-2 focus:ring-primary-500 focus:outline-none shadow-md dark:focus:ring-primary-300 transition-all"
-                                        min="1"
-                                        max="100"
-                                        step="1"
-                                        required
-                                    />
-                                    <div class="flex justify-center items-center mt-8">
-                                        <button type="button" @click="modalEditar = false" class="btn bg-[#46ac63] text-white">Aceptar</button>
-                                        <button type="button" @click="modalEditar = false" class="btn btn-outline-danger ltr:ml-4 rtl:mr-4">Cancelar</button>
-                                    </div>
-                                </div>
-                            </DialogPanel>
-                        </TransitionChild>
-                    </div>
-                </div>
-            </Dialog>
-        </TransitionRoot>
     </div>
 </template>
 
 <script lang="ts" setup>
-    import { onMounted, ref } from 'vue';
+    import { onMounted, ref, computed } from 'vue';
     import { useMeta } from '@/composables/use-meta';
     import { useAppStore } from '@/stores/index';
     import Vue3Datatable from '@bhplugin/vue3-datatable';
-    import IconShoppingCart from '@/components/icon/icon-shopping-cart.vue';
     import IconEdit from '@/components/icon/icon-edit.vue';
-    import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogOverlay } from '@headlessui/vue';
-
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
     import IconTrash from '@/components/icon/icon-trash.vue';
     import IconFolderPlus from '@/components/icon/icon-folder-plus.vue';
     import IconPlus from '@/components/icon/icon-plus.vue';
     import { useCategoriesStore } from '@/stores/categoriesStore';
+    import { useOrdersStore } from '@/stores/orderStore';
+    import { categoriesFilters } from '@/types/categories';
+    import Swal from 'sweetalert2';
+    import IconSearch from '@/components/icon/icon-search.vue';
 
     // Variables
     const store = useAppStore();
@@ -187,25 +112,81 @@
     useMeta({ title: 'Basic Table' });
 
     // Columnas y filas de la tabla
-    const cols = ref([
-        { field: 'category', title: 'Categoría' },
-        { field: 'subcategory', title: 'Subcategoría' },
-        { field: 'acciones', title: 'Acciones' },
-    ]);
+    const cols =
+        ref([
+            { field: 'nombre', title: 'Categoría' },
 
-    const rows = ref([
-        {
-            category: 'Business & Industrial',
-            subcategory: 'Electrical Equipment & Supplies ',
-        },
-        {
-            category: 'Business & Industrial',
-            subcategory: 'Electrical Equipment & Supplies ',
-        },
-    ]);
+            { field: 'acciones', title: 'Acciones' },
+        ]) || [];
 
-    onMounted(() => categoriesStore.readCategories());
-    console.log('funciona?');
+    onMounted(async () => {
+        await categoriesStore.readCategories();
+    });
+
+    // FILTROS
+
+    /**
+     * Handle selection change event from a filter component.
+     *
+     * @param {string} value The selected value.
+     * @param {string} property The property name in the filters object that corresponds to the selected value.
+     * @returns {Promise<void>} A promise that resolves when the data has been retrieved.
+     */
+    const handleSelectionFilter = async (): Promise<void> => {
+        await handlePageChange({ current_page: categoriesStore.getCurrentPage });
+    };
+
+    const filters = computed(() => categoriesStore.getFilters as categoriesFilters);
+
+    // PAGINACION
+
+    const isLoading = computed(() => categoriesStore.getIsLoading);
+
+    /**
+     * EL EVENTO change DEL PLUGIN vue3-datatable EMITE UN OBJETO CON LA PROPIEDAD "current_page". ESTE OBJETO SE PASA
+     * DIRECTAMENTE A LA FUNCIÓN handlePageChange.
+     *
+     * @param data Un objeto con la propiedad `current_page`, que indica la página actual seleccionada.
+     * @returns void
+     */
+    const handlePageChange = async (data: { current_page: number }): Promise<void> => {
+        try {
+            // Actualizar el número de página en los filtros del store
+            categoriesStore.filters.page = data.current_page;
+
+            // Obtener los datos del servidor usando los filtros actualizados
+            await categoriesStore.readCategories();
+        } catch (error) {
+            console.error(`Un error ha ocurrido al cambiar de página: ${error}`);
+        }
+    };
+
+    // ----> MODALES <----
+
+    // ACCIONES
+    const showAlert = async (accion: string) => {
+        Swal.fire({
+            title: `Quieres ${accion} esta orden?`,
+            showCancelButton: true,
+            confirmButtonText: `Si, ${accion}`,
+            cancelButtonText: 'No, cancelar',
+            padding: '0',
+            customClass: 'sweet-alerts',
+        });
+    };
+
+    // AGREGAR CATEGORIA
+
+    const bAgregarCategoria = ref(false);
+    const sNuevaCategoria = ref('');
+
+    const handleNewCategory = async (nombre: string): Promise<void> => {
+        console.log(nombre);
+        console.log({ nombre });
+        console.log(`Nueva Categoria Agregada: ${nombre}`);
+        await categoriesStore.addNewCategory(nombre);
+        bAgregarCategoria.value = false;
+    };
 </script>
 
 <style lang="scss" scoped>

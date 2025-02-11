@@ -13,8 +13,8 @@
                 <input
                     type="text"
                     placeholder="Buscar Orden"
-                    v-model="filters.numero_orden"
                     class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
+                    v-model="filters.numero_orden"
                     @keyup.enter="handleSelectionFilter"
                 />
                 <button class="text-blue_plcco p-2 flex items-center justify-center" @click="handleSelectionFilter">
@@ -44,6 +44,26 @@
                     </option>
                 </select>
             </div>
+            <!-- BUSQUEDA POR FECHA DE INICIO -->
+            <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
+                <input
+                    type="date"
+                    placeholder="Buscar Por Fecha de Inicio"
+                    v-model="filters.fecha_inicio"
+                    class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
+                    @keyup.enter="handleSelectionFilter"
+                />
+            </div>
+            <!-- BUSQUEDA POR FECHA DE FINALIZACION -->
+            <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
+                <input
+                    type="date"
+                    placeholder="Buscar Por Fecha de Finalizacion"
+                    v-model="filters.fecha_fin"
+                    class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
+                    @keyup.enter="handleSelectionFilter"
+                />
+            </div>
         </div>
 
         <!-- Tabla -->
@@ -66,22 +86,22 @@
                         <div class="grid grid-cols-3 gap-2">
                             <button
                                 type="button"
-                                @click="modal1 = true"
+                                @click="showAlert('ver')"
                                 class="w-fit p-2 rounded-full border-amarillo text-yellow_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
                             >
                                 <IconEye />
                             </button>
                             <button
                                 type="button"
-                                @click="modalImpresion = true"
+                                @click="showAlert('imprimir')"
                                 class="w-fit p-2 rounded-full border-verde text-green_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
                             >
                                 <IconPrinter />
                             </button>
                             <button
                                 type="button"
-                                @click="modalEditar = true"
                                 class="w-fit p-2 rounded-full border-skyblue_plcco text-[#61A3BA] hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
+                                @click="showAlert('editar')"
                             >
                                 <IconEdit />
                             </button>
@@ -90,145 +110,6 @@
                 </vue3-datatable>
             </div>
         </div>
-
-        <!-- Modal -->
-        <TransitionRoot appear :show="modal1" as="template">
-            <Dialog as="div" @close="modal1 = false" class="relative z-50">
-                <TransitionChild
-                    as="template"
-                    enter="duration-300 ease-out"
-                    enter-from="opacity-0"
-                    enter-to="opacity-100"
-                    leave="duration-200 ease-in"
-                    leave-from="opacity-100"
-                    leave-to="opacity-0"
-                >
-                    <DialogOverlay class="fixed inset-0 bg-[black]/60" />
-                </TransitionChild>
-                <div class="fixed inset-0 overflow-y-auto">
-                    <div class="flex min-h-full items-start justify-center px-4 py-8">
-                        <TransitionChild
-                            as="template"
-                            enter="duration-300 ease-out"
-                            enter-from="opacity-0 scale-95"
-                            enter-to="opacity-100 scale-100"
-                            leave="duration-200 ease-in"
-                            leave-from="opacity-100 scale-100"
-                            leave-to="opacity-0 scale-95"
-                        >
-                            <DialogPanel class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-sm text-black dark:text-white-dark">
-                                <button
-                                    type="button"
-                                    class="absolute top-4 ltr:right-4 rtl:left-4 text-gray-400 hover:text-gray-800 dark:hover:text-gray-600 outline-none"
-                                    @click="modal1 = false"
-                                >
-                                    <svg>...</svg>
-                                </button>
-                                <div class="p-5 text-center">
-                                    <p>¿Desea ver la orden?</p>
-                                    <div class="flex justify-center items-center mt-8">
-                                        <button type="button" @click="modal1 = false" class="btn bg-[#46ac63] text-white">Aceptar</button>
-                                        <button type="button" @click="modal1 = false" class="btn btn-outline-danger ltr:ml-4 rtl:mr-4">Cancelar</button>
-                                    </div>
-                                </div>
-                            </DialogPanel>
-                        </TransitionChild>
-                    </div>
-                </div>
-            </Dialog>
-        </TransitionRoot>
-        <!-- Modal Impresión -->
-        <TransitionRoot appear :show="modalImpresion" as="template">
-            <Dialog as="div" @close="modal1 = false" class="relative z-50">
-                <TransitionChild
-                    as="template"
-                    enter="duration-300 ease-out"
-                    enter-from="opacity-0"
-                    enter-to="opacity-100"
-                    leave="duration-200 ease-in"
-                    leave-from="opacity-100"
-                    leave-to="opacity-0"
-                >
-                    <DialogOverlay class="fixed inset-0 bg-[black]/60" />
-                </TransitionChild>
-                <div class="fixed inset-0 overflow-y-auto">
-                    <div class="flex min-h-full items-start justify-center px-4 py-8">
-                        <TransitionChild
-                            as="template"
-                            enter="duration-300 ease-out"
-                            enter-from="opacity-0 scale-95"
-                            enter-to="opacity-100 scale-100"
-                            leave="duration-200 ease-in"
-                            leave-from="opacity-100 scale-100"
-                            leave-to="opacity-0 scale-95"
-                        >
-                            <DialogPanel class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-sm text-black dark:text-white-dark">
-                                <button
-                                    type="button"
-                                    class="absolute top-4 ltr:right-4 rtl:left-4 text-gray-400 hover:text-gray-800 dark:hover:text-gray-600 outline-none"
-                                    @click="modalImpresion = false"
-                                >
-                                    <svg>...</svg>
-                                </button>
-                                <div class="p-5 text-center">
-                                    <p>¿Desea imprimir la orden?</p>
-                                    <div class="flex justify-center items-center mt-8">
-                                        <button type="button" @click="modalImpresion = false" class="btn bg-[#46ac63] text-white">Aceptar</button>
-                                        <button type="button" @click="modalImpresion = false" class="btn btn-outline-danger ltr:ml-4 rtl:mr-4">Cancelar</button>
-                                    </div>
-                                </div>
-                            </DialogPanel>
-                        </TransitionChild>
-                    </div>
-                </div>
-            </Dialog>
-        </TransitionRoot>
-        <!-- Modal Editar -->
-        <TransitionRoot appear :show="modalEditar" as="template">
-            <Dialog as="div" @close="modal1 = false" class="relative z-50">
-                <TransitionChild
-                    as="template"
-                    enter="duration-300 ease-out"
-                    enter-from="opacity-0"
-                    enter-to="opacity-100"
-                    leave="duration-200 ease-in"
-                    leave-from="opacity-100"
-                    leave-to="opacity-0"
-                >
-                    <DialogOverlay class="fixed inset-0 bg-[black]/60" />
-                </TransitionChild>
-                <div class="fixed inset-0 overflow-y-auto">
-                    <div class="flex min-h-full items-start justify-center px-4 py-8">
-                        <TransitionChild
-                            as="template"
-                            enter="duration-300 ease-out"
-                            enter-from="opacity-0 scale-95"
-                            enter-to="opacity-100 scale-100"
-                            leave="duration-200 ease-in"
-                            leave-from="opacity-100 scale-100"
-                            leave-to="opacity-0 scale-95"
-                        >
-                            <DialogPanel class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-sm text-black dark:text-white-dark">
-                                <button
-                                    type="button"
-                                    class="absolute top-4 ltr:right-4 rtl:left-4 text-gray-400 hover:text-gray-800 dark:hover:text-gray-600 outline-none"
-                                    @click="modalEditar = false"
-                                >
-                                    <svg>...</svg>
-                                </button>
-                                <div class="p-5 text-center">
-                                    <p>¿Desea editar la informacion de la orden #002576?</p>
-                                    <div class="flex justify-center items-center mt-8">
-                                        <button type="button" @click="modalImpresion = false" class="btn bg-[#46ac63] text-white">Aceptar</button>
-                                        <button type="button" @click="modalEditar = false" class="btn btn-outline-danger ltr:ml-4 rtl:mr-4">Cancelar</button>
-                                    </div>
-                                </div>
-                            </DialogPanel>
-                        </TransitionChild>
-                    </div>
-                </div>
-            </Dialog>
-        </TransitionRoot>
     </div>
 </template>
 
@@ -239,8 +120,6 @@
     import Vue3Datatable from '@bhplugin/vue3-datatable';
     import IconEdit from '@/components/icon/icon-edit.vue';
     import IconSearch from '@/components/icon/icon-search.vue';
-    import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogOverlay } from '@headlessui/vue';
-
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
     import IconEye from '@/components/icon/icon-eye.vue';
@@ -248,6 +127,9 @@
     import { useOrdersStore } from '@/stores/orderStore';
     import { useConceptStore } from '@/stores/conceptStore';
     import { ordersFilters } from '@/types/orders';
+
+    // SWEET ALERTS
+    import Swal from 'sweetalert2';
 
     // Variables
     const store = useAppStore();
@@ -272,10 +154,11 @@
      */
     const handleSelectionFilter = async (): Promise<void> => {
         await handlePageChange({ current_page: ordersStore.getCurrentPage });
+        console.log(ordersStore.getFilters);
     };
 
     onMounted(async () => {
-        await handlePageChange({ current_page: 1 });
+        await ordersStore.readOrders();
         await conceptStore.readManufacturer(); // get manufacter
     });
 
@@ -297,7 +180,7 @@
     const isLoading = computed(() => ordersStore.getIsLoading);
 
     /**
-     * EL EVENTO @change DEL PLUGIN vue3-datatable EMITE UN OBJETO CON LA PROPIEDAD "current_page". ESTE OBJETO SE PASA
+     * EL EVENTO change DEL PLUGIN vue3-datatable EMITE UN OBJETO CON LA PROPIEDAD "current_page". ESTE OBJETO SE PASA
      * DIRECTAMENTE A LA FUNCIÓN handlePageChange.
      *
      * @param data Un objeto con la propiedad `current_page`, que indica la página actual seleccionada.
@@ -313,6 +196,19 @@
         } catch (error) {
             console.error(`Un error ha ocurrido al cambiar de página: ${error}`);
         }
+    };
+
+    // ----> MODALES <----
+
+    const showAlert = async (accion: string) => {
+        Swal.fire({
+            title: `Quieres ${accion} esta orden?`,
+            showCancelButton: true,
+            confirmButtonText: `Si, ${accion}`,
+            cancelButtonText: 'No, cancelar',
+            padding: '0',
+            customClass: 'sweet-alerts',
+        });
     };
 </script>
 
