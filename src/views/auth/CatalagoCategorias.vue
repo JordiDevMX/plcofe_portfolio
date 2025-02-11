@@ -32,10 +32,19 @@
                             class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none h-1 w-full py-4"
                         />
                     </div>
+                    <button
+                        type="button"
+                        class="flex items-center px-4 py-3 rounded-md bg-primary dark:bg-gray-700 hover:bg-skyblue_plcco dark:hover:bg-gray-600"
+                        @click="handleNewCategory(sNuevaCategoria)"
+                    >
+                        <p>Confirmar Nueva Categoria</p>
+                        <!-- <IconPlus class="text-white" /> -->
+                    </button>
                 </template>
                 <button
+                    v-if="!bAgregarCategoria"
                     type="button"
-                    class="flex items-center px-4 py-3 rounded-md bg-skyblue_plcco dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600"
+                    class="flex items-center px-4 py-3 rounded-md bg-primary dark:bg-gray-700 hover:bg-skyblue_plcco dark:hover:bg-gray-600"
                     @click="bAgregarCategoria = true"
                 >
                     <p>Agregar Nueva Categoria</p>
@@ -63,14 +72,14 @@
                         <div class="grid grid-cols-3 gap-2">
                             <button
                                 type="button"
-                                @click="showAlert('editar')"
+                                @click="showAlert('editar', data)"
                                 class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
                             >
                                 <IconEdit />
                             </button>
                             <button
                                 type="button"
-                                @click="showAlert('eliminar')"
+                                @click="showAlert('eliminar', data)"
                                 class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
                             >
                                 <IconTrash />
@@ -164,15 +173,35 @@
     // ----> MODALES <----
 
     // ACCIONES
-    const showAlert = async (accion: string) => {
+    const showAlert = async (accion: string, data: any) => {
+        console.log(data);
         Swal.fire({
             title: `Quieres ${accion} esta orden?`,
             showCancelButton: true,
             confirmButtonText: `Si, ${accion}`,
             cancelButtonText: 'No, cancelar',
             padding: '0',
-            customClass: 'sweet-alerts',
+            customClass: { popup: 'sweet-alerts' },
+        }).then((result) => {
+            if (result.value) {
+                switch (accion) {
+                    case 'editar':
+                        alert('Editando');
+                        break;
+                    case 'eliminar':
+                        handleDeleteCategory(data);
+                        break;
+                    default:
+                        console.error(`La accion ${accion} no se pudo ejecutar`);
+                        break;
+                }
+            }
         });
+    };
+
+    const handleDeleteCategory = async (data: any) => {
+        const result = await categoriesStore.deleteCategory(data.value.id_categoria);
+        alert(result.message);
     };
 
     // AGREGAR CATEGORIA
@@ -185,7 +214,25 @@
         console.log({ nombre });
         console.log(`Nueva Categoria Agregada: ${nombre}`);
         await categoriesStore.addNewCategory(nombre);
+        showAlertNewCategory(nombre);
         bAgregarCategoria.value = false;
+    };
+
+    const showAlertNewCategory = async (nombre: string) => {
+        const toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            padding: '2em',
+            customClass: { popup: 'sweet-alerts' },
+        });
+        toast.fire({
+            icon: 'success',
+            title: `Categoria ${nombre} agregada`,
+            padding: '2em',
+            customClass: { popup: 'sweet-alerts' },
+        });
     };
 </script>
 

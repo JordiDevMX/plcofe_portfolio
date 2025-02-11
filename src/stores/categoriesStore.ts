@@ -34,35 +34,31 @@ export const useCategoriesStore = defineStore('catalogs', {
             }
         },
         async addNewCategory(nombre: string): Promise<void> {
-            console.log(nombre);
+            
             try {
                 this.isLoading = true;
-        
                 // Llamada a la función solicitudServidor
                 const data = await solicitudServidor({
                     method: 'POST',
                     url: '/api/conceptos/categorias', // Endpoint para crear una categoría
                     data: { "nombre": nombre }, // El cuerpo de la solicitud
                 });
-        
-                console.log('Elemento creado: ', data);
-                this.categories = data; // Actualiza el estado con los datos recibidos
+                console.log('Elemento creado: ', data);      
                 this.isLoading = false;
             } catch (error) {
                 console.error(`Ha ocurrido un error: ${error}`);
                 this.isLoading = false;
             }
         },
-        async deleteCategory(): Promise<void> {
+        async deleteCategory(id: number): Promise<void> {
             try {
-                this.isLoading = true
+                this.isLoading = true;
                 const data = await solicitudServidor({
-                    method: 'del',
-                    url: '/api/conceptos/categorias',
-                    params: this.filters,
-                })
-                this.categories = data
-                this.isLoading = false
+                    method: 'DELETE',
+                    url: `/api/conceptos/categorias/${id}`,        
+                });
+                this.isLoading = false;
+                return data
             } catch (error) {
                 console.error(`Ah ocurrido un error: ${error}`)
             }
