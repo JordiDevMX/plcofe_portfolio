@@ -1,6 +1,9 @@
 /* animation */
 @import 'animate.css';
 
+/* sweetalert */
+@import 'sweetalert.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

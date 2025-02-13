@@ -53,6 +53,51 @@ module.exports = {
                     light: '#e0e6ed',
                     dark: '#888ea8',
                 },
+                blue_plcco:{
+                    DEFAULT:'#0d0f39',
+                    light:'#0d0f39'
+                },
+                blues_plcco:{
+                    DEFAULT:'#487ea7',
+                    light:'#487ea7'
+                },
+                skyblue_plcco:{
+                    DEFAULT:'#a5c5dd',
+                    light:'#a5c5dd'
+                },
+                green_plcco:{
+                    DEFAULT:'#46ac63',
+                    light:'#46ac63'
+                },
+                skygreen_plcco:{
+                    DEFAULT:'#cce9cc',
+                    light:'#cce9cc'
+                },
+                skyyellow_plcco:{
+                    DEFAULT:'#dcde93',
+                    light:'#dcde93'
+                },
+                yellow_plcco:{
+                    DEFAULT:'#afaf1d',
+                    light:'#afaf1d'
+                },
+                amarillo:{
+                    DEFAULT:'#FFF8DE',
+                    light:'#FFF8DE'
+                },
+                verde:{
+                    DEFAULT:'#D0E8C5',
+                    light:'#D0E8C5'
+                },
+                celeste:{
+                    DEFAULT:'#a5c5dd',
+                    light:'#a5c5dd'
+                },
+                hdisable:{
+                    DEFAULT:'#BCCCDC',
+                    light:'#BCCCDC'
+                }
+
             },
             fontFamily: {
                 nunito: ['Nunito', 'sans-serif'],
