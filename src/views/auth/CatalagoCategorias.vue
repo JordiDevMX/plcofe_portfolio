@@ -20,37 +20,51 @@
                     <IconSearch />
                 </button>
             </div>
-            <!-- Botón de nueva categoria -->
+
             <div class="flex w-full justify-end items-center">
-                <template v-if="bAgregarCategoria">
+                <!-- BOTON PARA AGREGAR CATEGORIA EN MODAL -->
+                <button
+                    type="button"
+                    class="flex items-center px-4 py-3 rounded-md bg-primary dark:bg-gray-700 hover:bg-skyblue_plcco dark:hover:bg-gray-600"
+                    @click="handleModalData('agregar')"
+                >
+                    <p>Agregar Nueva Categoria</p>
+                </button>
+            </div>
+
+            <dialog ref="modalWindowCategory" class="modal">
+                <div class="modal-content">
+                    <h2 class="text-lg font-bold mb-4">
+                        {{ oStateModal.modo === 'agregar' ? 'Agregar Nueva Categoria' : 'Editar Categoria' }}
+                    </h2>
                     <div class="relative border border-white-dark/20 rounded-md flex items-center h-11 mr-6">
                         <input
                             type="text"
-                            placeholder="Nueva Categoria"
-                            v-model="sNuevaCategoria"
-                            @keyup.enter="handleNewCategory(sNuevaCategoria)"
+                            placeholder="Nombre Categoria"
+                            v-model="oStateModal.nombreCategoria"
+                            @keyup.enter="handleModalWindow()"
+                            class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none h-1 w-full py-4"
+                        />
+                        <input
+                            type="text"
+                            placeholder="Sub-Categoria"
+                            v-model="oStateModal.nombreSubcategoria"
+                            @keyup.enter="handleModalWindow()"
                             class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none h-1 w-full py-4"
                         />
                     </div>
-                    <button
-                        type="button"
-                        class="flex items-center px-4 py-3 rounded-md bg-primary dark:bg-gray-700 hover:bg-skyblue_plcco dark:hover:bg-gray-600"
-                        @click="handleNewCategory(sNuevaCategoria)"
-                    >
-                        <p>Confirmar Nueva Categoria</p>
-                        <!-- <IconPlus class="text-white" /> -->
-                    </button>
-                </template>
-                <button
-                    v-if="!bAgregarCategoria"
-                    type="button"
-                    class="flex items-center px-4 py-3 rounded-md bg-primary dark:bg-gray-700 hover:bg-skyblue_plcco dark:hover:bg-gray-600"
-                    @click="bAgregarCategoria = true"
-                >
-                    <p>Agregar Nueva Categoria</p>
-                    <!-- <IconPlus class="text-white" /> -->
-                </button>
-            </div>
+                    <div class="flex justify-end mt-4">
+                        <button type="button" class="px-4 py-2 rounded-md bg-gray-300 hover:bg-gray-400 mr-2" @click="closeModal">Cancelar</button>
+                        <button
+                            type="button"
+                            class="px-4 py-2 rounded-md bg-primary dark:bg-gray-700 hover:bg-skyblue_plcco dark:hover:bg-gray-600"
+                            @click="handleModalWindow()"
+                        >
+                            {{ oStateModal.modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}
+                        </button>
+                    </div>
+                </div>
+            </dialog>
         </div>
 
         <!-- Tabla -->
@@ -67,19 +81,20 @@
                     @change="handlePageChange"
                     :loading="isLoading"
                 >
-                    <!-- Acciones -->
                     <template #acciones="data">
                         <div class="grid grid-cols-3 gap-2">
+                            <!-- EDITAR CATEGORIA -->
                             <button
                                 type="button"
-                                @click="showAlert('editar', data)"
+                                @click="handleModalData('editar', data)"
                                 class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
                             >
                                 <IconEdit />
                             </button>
+                            <!-- ELIMINAR CATEGORIA -->
                             <button
                                 type="button"
-                                @click="showAlert('eliminar', data)"
+                                @click="handleDeleteCaregory('eliminar', data)"
                                 class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
                             >
                                 <IconTrash />
@@ -93,7 +108,7 @@
 </template>
 
 <script lang="ts" setup>
-    import { onMounted, ref, computed } from 'vue';
+    import { onMounted, ref, computed, reactive, isProxy, proxyRefs } from 'vue';
     import { useMeta } from '@/composables/use-meta';
     import { useAppStore } from '@/stores/index';
     import Vue3Datatable from '@bhplugin/vue3-datatable';
@@ -108,13 +123,13 @@
     import { categoriesFilters } from '@/types/categories';
     import Swal from 'sweetalert2';
     import IconSearch from '@/components/icon/icon-search.vue';
+    import { customSwal } from '@/mixins/generalfunctions';
+    import messages from '@intlify/vite-plugin-vue-i18n/messages';
 
-    // Variables
-    const store = useAppStore();
-    const modal1 = ref(false);
-    const modalNuevo = ref(false);
-    const modalEditar = ref(false);
+    // VARIABLES
     const categoriesStore = useCategoriesStore();
+    const filters = computed(() => categoriesStore.getFilters as categoriesFilters);
+    const isLoading = computed(() => categoriesStore.getIsLoading);
 
     // Meta
     useMeta({ title: 'Dropdown' });
@@ -124,7 +139,6 @@
     const cols =
         ref([
             { field: 'nombre', title: 'Categoría' },
-
             { field: 'acciones', title: 'Acciones' },
         ]) || [];
 
@@ -145,11 +159,7 @@
         await handlePageChange({ current_page: categoriesStore.getCurrentPage });
     };
 
-    const filters = computed(() => categoriesStore.getFilters as categoriesFilters);
-
     // PAGINACION
-
-    const isLoading = computed(() => categoriesStore.getIsLoading);
 
     /**
      * EL EVENTO change DEL PLUGIN vue3-datatable EMITE UN OBJETO CON LA PROPIEDAD "current_page". ESTE OBJETO SE PASA
@@ -172,72 +182,121 @@
 
     // ----> MODALES <----
 
-    // ACCIONES
-    const showAlert = async (accion: string, data: any) => {
-        console.log(data);
-        Swal.fire({
-            title: `Quieres ${accion} esta orden?`,
-            showCancelButton: true,
-            confirmButtonText: `Si, ${accion}`,
-            cancelButtonText: 'No, cancelar',
-            padding: '0',
-            customClass: { popup: 'sweet-alerts' },
-        }).then((result) => {
-            if (result.value) {
-                switch (accion) {
-                    case 'editar':
-                        alert('Editando');
-                        break;
-                    case 'eliminar':
-                        handleDeleteCategory(data);
-                        break;
-                    default:
-                        console.error(`La accion ${accion} no se pudo ejecutar`);
-                        break;
-                }
+    // 1.- VARIABLE DE OBJECTO REACTIVA PARA MANEJAR EL MODAL
+    const oStateModal = reactive({
+        // VA A MANEJAR EL VALOR DEL NOMBRE DE LA CATEGORIA Y SUB-CATEGORIA
+        nombreCategoria: '',
+        nombreSubcategoria: '',
+        // EL ID DE LA CATEGORIA PARA PODER ACTUALIZAR SI SE NECESITA
+        idCategoria: null,
+        // MODO DEL MODAL: EDITAR O AGREGAR
+        modo: '',
+        // GUARDAR LA MODAL PARA MANIPULACION
+    });
+
+    const oCustomSwalParams = reactive({
+        title: '',
+        icon: 'success',
+        confirmButtonText: 'Aceptar',
+        denyButtonText: 'Cancelar',
+        showDenyButton: false,
+    });
+
+    const oActionTakenModal = reactive({
+        title: '',
+    });
+
+    // MODAL WINDOW QUE CONFIRMA LA ACCION REALIZADA
+    import { showActionTakenModal } from '@/mixins/generalfunctions';
+    // const showActionTakenWindow = (accion: string, data: any) => {
+    //     toast.fire({
+    //         icon: 'success',
+    //         title: `${accion} realizado con exito!`,
+    //         padding: '2em',
+    //         customClass: { popup: 'sweet-alerts' },
+    //     });
+    // };
+
+    const modalWindowCategory = ref(null);
+
+    const openModal = () => {
+        modalWindowCategory.value.showModal();
+    };
+
+    const closeModal = () => {
+        modalWindowCategory.value.close();
+    };
+
+    const cleanModal = () => {
+        oStateModal.nombreCategoria = '';
+        oStateModal.idCategoria = null;
+        oStateModal.nombreSubcategoria = '';
+    };
+
+    // PROPIEDAD QUE INDIQUE QUE ESTA ABIERTA O CERRADA LA MODAL
+    const handleModalData = async (accion: string, data?: any) => {
+        oStateModal.nombreCategoria = data?.value?.nombre || '';
+        oStateModal.idCategoria = data?.value?.id_categoria || '';
+        openModal();
+        oStateModal.modo = accion;
+    };
+
+    const handleDeleteCaregory = async (accion: string, data: any) => {
+        oStateModal.modo = accion;
+        oStateModal.idCategoria = data?.value?.id_categoria || '';
+        oCustomSwalParams.title = `¿Estás seguro de que quieres eliminar esta categoría?`;
+        oCustomSwalParams.icon = 'warning';
+        oCustomSwalParams.showDenyButton = true;
+        oCustomSwalParams.confirmButtonText = 'Si, eliminar';
+        oCustomSwalParams.thenFunction = async (result) => {
+            if (result.isConfirmed) {
+                const response = await categoriesStore.deleteCategory(oStateModal.idCategoria);
+                oActionTakenModal.title = response.message;
+                showActionTakenModal(oActionTakenModal);
+                categoriesStore.readCategories();
             }
-        });
+        };
+        customSwal(oCustomSwalParams);
     };
 
-    const handleDeleteCategory = async (data: any) => {
-        const result = await categoriesStore.deleteCategory(data.value.id_categoria);
-        alert(result.message);
-    };
+    const handleModalWindow = async () => {
+        if (!oStateModal.nombreCategoria) {
+            oCustomSwalParams.title = 'Recuerda ingresar el nombre de la categoria';
+            oCustomSwalParams.icon = 'warning';
+            oCustomSwalParams.thenFunction = (result) => {
+                if (result.isConfirmed) return openModal();
+            };
 
-    // AGREGAR CATEGORIA
-
-    const bAgregarCategoria = ref(false);
-    const sNuevaCategoria = ref('');
-
-    const handleNewCategory = async (nombre: string): Promise<void> => {
-        console.log(nombre);
-        console.log({ nombre });
-        console.log(`Nueva Categoria Agregada: ${nombre}`);
-        await categoriesStore.addNewCategory(nombre);
-        showAlertNewCategory(nombre);
-        bAgregarCategoria.value = false;
-    };
-
-    const showAlertNewCategory = async (nombre: string) => {
-        const toast = Swal.mixin({
-            toast: true,
-            position: 'top-end',
-            showConfirmButton: false,
-            timer: 3000,
-            padding: '2em',
-            customClass: { popup: 'sweet-alerts' },
-        });
-        toast.fire({
-            icon: 'success',
-            title: `Categoria ${nombre} agregada`,
-            padding: '2em',
-            customClass: { popup: 'sweet-alerts' },
-        });
+            closeModal();
+            return customSwal(oCustomSwalParams);
+        }
+        oCustomSwalParams.title = `Categoria ${oStateModal.nombreCategoria} ${oStateModal.modo}`;
+        closeModal();
+        const response =
+            oStateModal.modo === 'editar' ? await categoriesStore.editCategory(oStateModal) : await categoriesStore.addNewCategory(oStateModal.nombreCategoria);
+        categoriesStore.readCategories();
+        oActionTakenModal.title = response.message;
+        showActionTakenModal(oActionTakenModal);
+        cleanModal();
     };
 </script>
 
 <style lang="scss" scoped>
     .card-body {
         color: inherit;
+    }
+
+    .modal {
+        border: none;
+        padding: 20px;
+        background-color: white;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+    }
+
+    .modal-content {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
     }
 </style>

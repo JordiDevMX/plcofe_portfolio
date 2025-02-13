@@ -3,7 +3,7 @@
  * Date: 2023-04-03
  * Time: 08:15 AM
  */
-import Swal from 'sweetalert2';
+import Swal, { SweetAlertPosition } from 'sweetalert2';
 /**
  * Counts the number of decimals in a given number.
  *
@@ -67,7 +67,7 @@ export function formatDate(
         | 'HoraMinuto'
         | 'CorteDia'
         | 'DiaMesNombrAbrev',
-    DateSent: string | null
+    DateSent: string | null,
 ): string {
     if (DateSent === null) {
         return '';
@@ -181,14 +181,14 @@ export function fHoy(): string {
     return `${d.getFullYear()}-${Mes}-${Dia}`;
 }
 /**
- * Displays a custom Swal modal with the provided configuration.
+ * Muestra una ventana modal de Swal personalizada con la configuración proporcionada.
  *
- * @param {object} oConfig - The configuration object for the Swal modal.
- * @param {string} oConfig.title - Title of the modal.
- * @param {string} [oConfig.message] - Content of the modal.
- * @param {'success' | 'error' | 'warning' | 'info' | 'question'} [oConfig.icon] - Icon of the modal.
- * @param {string} [oConfig.confirmButtonText] - Text of the confirm button.
- * @param {string} [oConfig.customClass] - Custom class for styling.
+ * @param {object} oConfig - El objeto de configuración para la ventana modal de Swal.
+ * @param {string} oConfig.title - Título de la ventana modal.
+ * @param {string} [oConfig.message] - Contenido de la ventana modal.
+ * @param {'success' | 'error' | 'warning' | 'info' | 'question'} [oConfig.icon] - Icono de la ventana modal.
+ * @param {string} [oConfig.confirmButtonText] - Texto del botón de confirmación.
+ * @param {string} [oConfig.customClass] - Clase personalizada para el estilo.
  */
 export function customSwal(oConfig: {
     title: string;
@@ -201,17 +201,51 @@ export function customSwal(oConfig: {
     thenFunction?: (result: any) => void;
 }) {
     Swal.fire({
-        title: oConfig.title, // Title of the modal
-        text: oConfig.message, // Content of the modal
-        icon: oConfig.icon, // Icon of the modal
-        confirmButtonText: oConfig?.confirmButtonText || 'Aceptar', // Text of the confirm button
+        title: oConfig.title, // Título de la ventana modal
+        text: oConfig.message, // Contenido de la ventana modal
+        icon: oConfig.icon, // Icono de la ventana modal
+        confirmButtonText: oConfig?.confirmButtonText || 'Aceptar', // Texto del botón de confirmación
         showDenyButton: oConfig?.showDenyButton || false,
         denyButtonText: oConfig?.denyButtonText || `Cancelar`,
-        customClass: oConfig?.customClass || 'sweet-alerts', // Custom class for styling
-        animation: false,
+        customClass: { popup: oConfig?.customClass || 'sweet-alerts' }, // Clase personalizada para el estilo
     }).then((result) => {
         if (oConfig?.thenFunction) {
             oConfig.thenFunction(result);
         }
     });
 }
+
+/**
+Crea una ventana modal de acción tomada con la configuración proporcionada.
+@param {object} oConfig - El objeto de configuración para la ventana modal de acción tomada.
+@param {string} oConfig.title - Título de la ventana modal.
+@param {string} [oConfig.message] - Contenido de la ventana modal.
+@param {'success' | 'error' | 'warning' | 'info' | 'question'} [oConfig.icon] - Icono de la ventana modal.
+@param {string} oConfig.position - Posición de la ventana modal.
+@param {number} oConfig.timer - Tiempo de duración de la ventana modal.
+@param {string} [oConfig.padding] - Relleno de la ventana modal.
+@param {string} [oConfig.customClass] - Clase personalizada para el estilo. */
+export const showActionTakenModal = (oConfig: {
+    title: string;
+    message?: string;
+    icon?: 'success' | 'error' | 'warning' | 'info' | 'question';
+    position: string;
+    timer: number;
+    padding?: string;
+    customClass?: string;
+}) => {
+    const toast = Swal.mixin({
+        toast: true,
+        position: (oConfig.position as SweetAlertPosition) || 'top-end',
+        showConfirmButton: false,
+        timer: oConfig.timer || 3000,
+        padding: oConfig.padding || '2em',
+        customClass: typeof oConfig.customClass === 'string' ? { popup: oConfig.customClass } : oConfig.customClass || { popup: 'sweet-alerts' },
+    });
+    toast.fire({
+        icon: oConfig.icon || 'success',
+        title: oConfig.title || '',
+        padding: oConfig.padding || '2em',
+        customClass: typeof oConfig.customClass === 'string' ? { popup: oConfig.customClass } : oConfig.customClass || { popup: 'sweet-alerts' },
+    });
+};

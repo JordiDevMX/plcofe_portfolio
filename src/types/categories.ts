@@ -20,8 +20,8 @@ export interface categoriesFilters{
     page: number,
     per_page: number
 }
-// LOS DATOS DE LAS CATEGORIAS QUE ME INTERESAN MOSTRAR EN LA TABLA
+// LOS DATOS DE LAS CATEGORIAS QUE ME INTERESA MOSTRAR EN LA TABLA
 export interface categories{
     id_categoria: number;
-    nombre: string
+    nombre: string;
 }

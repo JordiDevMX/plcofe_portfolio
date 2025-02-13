@@ -1,12 +1,12 @@
-import {defineStore} from 'pinia';
+import { defineStore } from 'pinia';
 import authFunctions from '@/mixins/authFunction';
-import {categoriesData, categoriesState, categoriesFilters, categories} from "@/types/categories"
-const { solicitudServidor} = authFunctions()
+import { categoriesData, categoriesState, categoriesFilters, categories } from '@/types/categories';
+const { solicitudServidor } = authFunctions();
 
 export const useCategoriesStore = defineStore('catalogs', {
     state: (): categoriesState => ({
         categories: {} as categoriesData,
-        filters: {nombre: '',} as categoriesFilters,
+        filters: { nombre: '' } as categoriesFilters,
         isLoading: true,
     }),
     getters: {
@@ -21,30 +21,29 @@ export const useCategoriesStore = defineStore('catalogs', {
     actions: {
         async readCategories(): Promise<void> {
             try {
-                this.isLoading = true
+                this.isLoading = true;
                 const data = await solicitudServidor({
-                    method: 'get',
+                    method: 'GET',
                     url: '/api/conceptos/categorias',
                     params: this.filters,
                 });
                 this.categories = data;
-                this.isLoading = false
+                this.isLoading = false;
             } catch (error) {
                 console.error(`Un error ha ocurrido: ${error}`);
             }
         },
         async addNewCategory(nombre: string): Promise<void> {
-            
             try {
                 this.isLoading = true;
                 // Llamada a la función solicitudServidor
                 const data = await solicitudServidor({
                     method: 'POST',
                     url: '/api/conceptos/categorias', // Endpoint para crear una categoría
-                    data: { "nombre": nombre }, // El cuerpo de la solicitud
+                    data: { nombre: nombre }, // El cuerpo de la solicitud
                 });
-                console.log('Elemento creado: ', data);      
                 this.isLoading = false;
+                return data;
             } catch (error) {
                 console.error(`Ha ocurrido un error: ${error}`);
                 this.isLoading = false;
@@ -55,13 +54,27 @@ export const useCategoriesStore = defineStore('catalogs', {
                 this.isLoading = true;
                 const data = await solicitudServidor({
                     method: 'DELETE',
-                    url: `/api/conceptos/categorias/${id}`,        
+                    url: `/api/conceptos/categorias/${id}`,
                 });
                 this.isLoading = false;
-                return data
+                return data;
             } catch (error) {
-                console.error(`Ah ocurrido un error: ${error}`)
+                console.error(`Ah ocurrido un error: ${error}`);
             }
         },
-    }
-})
+        async editCategory(state: object): Promise<void> {
+            try {
+                this.isLoading = true;
+                const data = await solicitudServidor({
+                    method: 'PUT',
+                    url: `/api/conceptos/categorias/${state.idCategoria}`,
+                    data: { nombre: state.nombreCategoria },
+                });
+                this.isLoading = false;
+                return data;
+            } catch (error) {
+                console.error(`Ah ocurrido un error: ${error}`);
+            }
+        },
+    },
+});
