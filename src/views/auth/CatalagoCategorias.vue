@@ -125,6 +125,7 @@
     import IconSearch from '@/components/icon/icon-search.vue';
     import { customSwal } from '@/mixins/generalfunctions';
     import messages from '@intlify/vite-plugin-vue-i18n/messages';
+    import { showActionTakenModal } from '@/mixins/generalfunctions';
 
     // VARIABLES
     const categoriesStore = useCategoriesStore();
@@ -188,26 +189,14 @@
         nombreCategoria: '',
         nombreSubcategoria: '',
         // EL ID DE LA CATEGORIA PARA PODER ACTUALIZAR SI SE NECESITA
-        idCategoria: null,
+        idCategoria: 0,
         // MODO DEL MODAL: EDITAR O AGREGAR
         modo: '',
         // GUARDAR LA MODAL PARA MANIPULACION
     });
 
-    const oCustomSwalParams = reactive({
-        title: '',
-        icon: 'success',
-        confirmButtonText: 'Aceptar',
-        denyButtonText: 'Cancelar',
-        showDenyButton: false,
-    });
-
-    const oActionTakenModal = reactive({
-        title: '',
-    });
-
     // MODAL WINDOW QUE CONFIRMA LA ACCION REALIZADA
-    import { showActionTakenModal } from '@/mixins/generalfunctions';
+
     // const showActionTakenWindow = (accion: string, data: any) => {
     //     toast.fire({
     //         icon: 'success',
@@ -217,19 +206,19 @@
     //     });
     // };
 
-    const modalWindowCategory = ref(null);
+    const modalWindowCategory = ref<HTMLDialogElement | null>(null);
 
     const openModal = () => {
-        modalWindowCategory.value.showModal();
+        modalWindowCategory.value?.showModal();
     };
 
     const closeModal = () => {
-        modalWindowCategory.value.close();
+        modalWindowCategory.value?.close();
     };
 
     const cleanModal = () => {
         oStateModal.nombreCategoria = '';
-        oStateModal.idCategoria = null;
+        oStateModal.idCategoria = 0;
         oStateModal.nombreSubcategoria = '';
     };
 
@@ -243,40 +232,42 @@
 
     const handleDeleteCaregory = async (accion: string, data: any) => {
         oStateModal.modo = accion;
-        oStateModal.idCategoria = data?.value?.id_categoria || '';
-        oCustomSwalParams.title = `¿Estás seguro de que quieres eliminar esta categoría?`;
-        oCustomSwalParams.icon = 'warning';
-        oCustomSwalParams.showDenyButton = true;
-        oCustomSwalParams.confirmButtonText = 'Si, eliminar';
-        oCustomSwalParams.thenFunction = async (result) => {
-            if (result.isConfirmed) {
-                const response = await categoriesStore.deleteCategory(oStateModal.idCategoria);
-                oActionTakenModal.title = response.message;
-                showActionTakenModal(oActionTakenModal);
-                categoriesStore.readCategories();
-            }
-        };
-        customSwal(oCustomSwalParams);
+        oStateModal.idCategoria = data?.value?.id_categoria || 0;
+        customSwal({
+            title: `¿Estás seguro de que quieres eliminar esta categoría?`,
+            icon: 'warning',
+            showDenyButton: true,
+            confirmButtonText: 'Si, eliminar',
+            thenFunction: async (result) => {
+                if (result.isConfirmed) {
+                    if (oStateModal?.idCategoria !== null) {
+                        const response = await categoriesStore.deleteCategory(oStateModal.idCategoria);
+                        showActionTakenModal({ title: response.message });
+                        categoriesStore.readCategories();
+                    }
+                }
+            },
+        });
     };
 
     const handleModalWindow = async () => {
         if (!oStateModal.nombreCategoria) {
-            oCustomSwalParams.title = 'Recuerda ingresar el nombre de la categoria';
-            oCustomSwalParams.icon = 'warning';
-            oCustomSwalParams.thenFunction = (result) => {
-                if (result.isConfirmed) return openModal();
-            };
-
             closeModal();
-            return customSwal(oCustomSwalParams);
+            return customSwal({
+                title: 'Recuerda ingresar el nombre de la categoria',
+                icon: 'warning',
+                thenFunction: (result) => {
+                    if (result.isConfirmed) return openModal();
+                },
+            });
         }
-        oCustomSwalParams.title = `Categoria ${oStateModal.nombreCategoria} ${oStateModal.modo}`;
         closeModal();
         const response =
-            oStateModal.modo === 'editar' ? await categoriesStore.editCategory(oStateModal) : await categoriesStore.addNewCategory(oStateModal.nombreCategoria);
+            oStateModal.modo === 'editar'
+                ? await categoriesStore.editCategory({ idCategoria: oStateModal.idCategoria, nombreCategoria: oStateModal.nombreCategoria })
+                : await categoriesStore.addNewCategory(oStateModal.nombreCategoria);
+        showActionTakenModal({ title: response.message });
         categoriesStore.readCategories();
-        oActionTakenModal.title = response.message;
-        showActionTakenModal(oActionTakenModal);
         cleanModal();
     };
 </script>

@@ -33,7 +33,7 @@ export const useCategoriesStore = defineStore('catalogs', {
                 console.error(`Un error ha ocurrido: ${error}`);
             }
         },
-        async addNewCategory(nombre: string): Promise<void> {
+        async addNewCategory(nombre: string): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
                 // Llamada a la función solicitudServidor
@@ -47,9 +47,10 @@ export const useCategoriesStore = defineStore('catalogs', {
             } catch (error) {
                 console.error(`Ha ocurrido un error: ${error}`);
                 this.isLoading = false;
+                return { message: 'Error al crear la categoría' };
             }
         },
-        async deleteCategory(id: number): Promise<void> {
+        async deleteCategory(id: number): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
                 const data = await solicitudServidor({
@@ -60,9 +61,10 @@ export const useCategoriesStore = defineStore('catalogs', {
                 return data;
             } catch (error) {
                 console.error(`Ah ocurrido un error: ${error}`);
+                return { message: 'Error al eliminar la categoría' }; // Return a default error message
             }
         },
-        async editCategory(state: object): Promise<void> {
+        async editCategory(state: { idCategoria: number; nombreCategoria: string }): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
                 const data = await solicitudServidor({
@@ -74,6 +76,7 @@ export const useCategoriesStore = defineStore('catalogs', {
                 return data;
             } catch (error) {
                 console.error(`Ah ocurrido un error: ${error}`);
+                return { message: 'Error al editar la categoría' };
             }
         },
     },

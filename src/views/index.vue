@@ -10,6 +10,6 @@
     const productStore = useProductsStore();
 
     onMounted(async () => {
-        await productStore.getProducts();
+        await productStore.readProducts();
     });
 </script>

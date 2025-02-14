@@ -130,6 +130,7 @@
 
     // SWEET ALERTS
     import Swal from 'sweetalert2';
+    import { customSwal } from '@/mixins/generalfunctions';
 
     // Variables
     const store = useAppStore();
@@ -201,13 +202,11 @@
     // ----> MODALES <----
 
     const showAlert = async (accion: string) => {
-        Swal.fire({
+        customSwal({
             title: `Quieres ${accion} esta orden?`,
-            showCancelButton: true,
+            showDenyButton: true,
             confirmButtonText: `Si, ${accion}`,
-            cancelButtonText: 'No, cancelar',
-            padding: '0',
-            customClass: 'sweet-alerts',
+            denyButtonText: 'No, cancelar',
         });
     };
 </script>
