@@ -10,7 +10,7 @@ jobs:
         name: Deploy PLCCO APP FE
         runs-on: ubuntu-latest
         env:
-            VITE_API_ENDPOINT: https://api.plccompany.com.mx/
+            VITE_API_ENDPOINT: https://api.plccompany.com.mx
             AUTH_TYPE: session
 
         steps:
