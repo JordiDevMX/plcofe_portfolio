@@ -23,8 +23,6 @@
                     class="h-[calc(100vh-80px)] relative"
                 >
                     <ul class="relative font-semibold space-y-0.5 p-4 py-0">
-                      
-
                         <h2 class="py-3 px-7 flex items-center uppercase font-extrabold bg-white-light/30 dark:bg-dark dark:bg-opacity-[0.08] -mx-4 mb-1">
                             <icon-menu-dashboard class="w-4 h-5 flex-none hidden" />
                             <span>Productos</span>
@@ -93,30 +91,30 @@
                                     <vue-collapsible :isOpen="activeDropdown === 'invoice'">
                                         <ul class="sub-menu text-gray-500">
                                             <li>
-                                                <router-link to="/CatalagoCategorias" @click="toggleMobileMenu">Categorías</router-link>
+                                                <router-link to="/Catalog/Categorias" @click="toggleMobileMenu">Categorías</router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/CatalagoCondiciones" @click="toggleMobileMenu">
+                                                <router-link to="/Catalog/Conditions" @click="toggleMobileMenu">
                                                     {{ $t('Condiciones') }}
                                                 </router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/CatalagoFabricantes" @click="toggleMobileMenu">
+                                                <router-link to="/Catalog/Manufacturer" @click="toggleMobileMenu">
                                                     {{ $t('Fabricantes') }}
                                                 </router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/CatalagoSeries" @click="toggleMobileMenu">
+                                                <router-link to="/Catalog/Series" @click="toggleMobileMenu">
                                                     {{ $t('Series') }}
                                                 </router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/CatalagoClientes" @click="toggleMobileMenu">
+                                                <router-link to="/Catalog/Clients" @click="toggleMobileMenu">
                                                     {{ $t('Clientes') }}
                                                 </router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/CatalagoUsuarios" @click="toggleMobileMenu">
+                                                <router-link to="/Catalog/Users" @click="toggleMobileMenu">
                                                     {{ $t('Usuarios') }}
                                                 </router-link>
                                             </li>
@@ -185,5 +183,3 @@
         }
     };
 </script>
-
-

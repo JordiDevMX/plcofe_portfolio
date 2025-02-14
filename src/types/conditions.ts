@@ -4,7 +4,6 @@ export interface conditionsState {
     filters: conditionsFilters;
     isLoading: boolean;
 }
-
 // LOS DATOS QUE RECIBO DE LA API
 export interface conditionsData {
     total: number;
@@ -16,14 +15,14 @@ export interface conditionsData {
     data: conditions[];
 }
 // LOS DATOS QUE MANDO A LA API
-export interface conditionsFilters{
-    nombre: string,
-    descripcion: string,
-    page: number,
-    perPage: number,
+export interface conditionsFilters {
+    nombre: string;
+    descripcion: string;
+    page: number;
+    perPage: number;
 }
 // LOS DATOS DE LAS CONDICIONES QUE ME INTERESA MOSTRAR EN LA TABLA
-export interface conditions{
+export interface conditions {
     id_condicion: number;
     nombre: string;
     abreviacion: string;

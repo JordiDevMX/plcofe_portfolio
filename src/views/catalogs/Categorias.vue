@@ -1,7 +1,7 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <a href="javascript:;" class="text-primary hover:underline">Ordenes / Cotizaciones</a>
+            <a href="javascript:;" class="text-primary hover:underline">Catálogo / Categorias</a>
         </li>
     </ul>
 
@@ -71,9 +71,9 @@
         <div class="pb-0 px-12 mt-8 overflow-x-auto">
             <div class="datatable">
                 <vue3-datatable
-                    :rows="categoriesStore.getAllCategories"
+                    :rows="categoriesStore.getAll"
                     :columns="cols"
-                    :totalRows="categoriesStore.getTotalCategories"
+                    :totalRows="categoriesStore.getTotal"
                     :showPageSize="false"
                     paginationInfo="Mostrando {0} - {1} de {2} registros"
                     :isServerMode="true"
@@ -94,7 +94,7 @@
                             <!-- ELIMINAR CATEGORIA -->
                             <button
                                 type="button"
-                                @click="handleDeleteCaregory('eliminar', data)"
+                                @click="handleDeleteCategory('eliminar', data)"
                                 class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
                             >
                                 <IconTrash />
@@ -108,24 +108,17 @@
 </template>
 
 <script lang="ts" setup>
-    import { onMounted, ref, computed, reactive, isProxy, proxyRefs } from 'vue';
-    import { useMeta } from '@/composables/use-meta';
-    import { useAppStore } from '@/stores/index';
-    import Vue3Datatable from '@bhplugin/vue3-datatable';
     import IconEdit from '@/components/icon/icon-edit.vue';
+    import IconSearch from '@/components/icon/icon-search.vue';
+    import IconTrash from '@/components/icon/icon-trash.vue';
+    import { useMeta } from '@/composables/use-meta';
+    import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
+    import { useCategoriesStore } from '@/stores/categoriesStore';
+    import { categoriesFilters } from '@/types/categories';
+    import Vue3Datatable from '@bhplugin/vue3-datatable';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
-    import IconTrash from '@/components/icon/icon-trash.vue';
-    import IconFolderPlus from '@/components/icon/icon-folder-plus.vue';
-    import IconPlus from '@/components/icon/icon-plus.vue';
-    import { useCategoriesStore } from '@/stores/categoriesStore';
-    import { useOrdersStore } from '@/stores/orderStore';
-    import { categoriesFilters } from '@/types/categories';
-    import Swal from 'sweetalert2';
-    import IconSearch from '@/components/icon/icon-search.vue';
-    import { customSwal } from '@/mixins/generalfunctions';
-    import messages from '@intlify/vite-plugin-vue-i18n/messages';
-    import { showActionTakenModal } from '@/mixins/generalfunctions';
+    import { computed, onMounted, reactive, ref } from 'vue';
 
     // VARIABLES
     const categoriesStore = useCategoriesStore();
@@ -197,15 +190,6 @@
 
     // MODAL WINDOW QUE CONFIRMA LA ACCION REALIZADA
 
-    // const showActionTakenWindow = (accion: string, data: any) => {
-    //     toast.fire({
-    //         icon: 'success',
-    //         title: `${accion} realizado con exito!`,
-    //         padding: '2em',
-    //         customClass: { popup: 'sweet-alerts' },
-    //     });
-    // };
-
     const modalWindowCategory = ref<HTMLDialogElement | null>(null);
 
     const openModal = () => {
@@ -230,7 +214,7 @@
         oStateModal.modo = accion;
     };
 
-    const handleDeleteCaregory = async (accion: string, data: any) => {
+    const handleDeleteCategory = async (accion: string, data: any) => {
         oStateModal.modo = accion;
         oStateModal.idCategoria = data?.value?.id_categoria || 0;
         customSwal({
@@ -239,12 +223,10 @@
             showDenyButton: true,
             confirmButtonText: 'Si, eliminar',
             thenFunction: async (result) => {
-                if (result.isConfirmed) {
-                    if (oStateModal?.idCategoria !== null) {
-                        const response = await categoriesStore.deleteCategory(oStateModal.idCategoria);
-                        showActionTakenModal({ title: response.message });
-                        categoriesStore.readCategories();
-                    }
+                if (result.isConfirmed && oStateModal?.idCategoria !== null) {
+                    const response = await categoriesStore.deleteCategory(oStateModal.idCategoria);
+                    showActionTakenModal({ title: response.message });
+                    categoriesStore.readCategories();
                 }
             },
         });

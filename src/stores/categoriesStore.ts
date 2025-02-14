@@ -3,20 +3,19 @@ import authFunctions from '@/mixins/authFunction';
 import { categoriesData, categoriesState, categoriesFilters, categories } from '@/types/categories';
 const { solicitudServidor } = authFunctions();
 
-export const useCategoriesStore = defineStore('catalogs', {
+export const useCategoriesStore = defineStore('categories', {
     state: (): categoriesState => ({
         categories: {} as categoriesData,
         filters: { nombre: '' } as categoriesFilters,
         isLoading: true,
     }),
     getters: {
-        getAllCategories: (state): categories[] => state.categories?.data,
-        getTotalCategories: (state): number => state.categories?.total,
+        getAll: (state): categories[] => state.categories?.data,
+        getTotal: (state): number => state.categories?.total,
         getCurrentPage: (state): number => state.categories?.current_page,
         getPerPage: (state): number => state.categories?.per_page,
         getFilters: (state): object => state.filters,
         getIsLoading: (state): boolean => state.isLoading,
-        getCategoryName: (state): string => state.filters?.nombre,
     },
     actions: {
         async readCategories(): Promise<void> {

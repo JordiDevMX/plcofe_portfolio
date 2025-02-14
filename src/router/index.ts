@@ -9,14 +9,12 @@ import NuevoProducto from '@/views/products/NuevoProducto.vue';
 import ListadoCompras from '@/views/products/ListadoCompras.vue';
 import Ordenes from '@/views/orders/Ordenes.vue';
 import OrdenesEspeciales from '@/views/orders/OrdenesEspeciales.vue';
-import CatalagoCategorias from '@/views/auth/CatalagoCategorias.vue';
-import CatalagoCondiciones from '@/views/auth/CatalagoCondiciones.vue';
-import CatalagoFabricantes from '@/views/auth/CatalagoFabricantes.vue';
-import CatalagoSeries from '@/views/catalogs/CatalagoSeries.vue';
-import CatalagoClientes from '@/views/catalogs/CatalagoClientes.vue';
-import CatalagoUsuarios from '@/views/catalogs/CatalagoUsuarios.vue';
-
-
+import Categorias from '@/views/catalogs/Categorias.vue';
+import Condiciones from '@/views/catalogs/Condiciones.vue';
+import Fabricantes from '@/views/catalogs/Fabricantes.vue';
+import Series from '@/views/catalogs/Series.vue';
+import Clientes from '@/views/catalogs/Clientes.vue';
+import Usuarios from '@/views/catalogs/Usuarios.vue';
 
 const routes: RouteRecordRaw[] = [
     // dashboard
@@ -28,71 +26,71 @@ const routes: RouteRecordRaw[] = [
         meta: { layout: 'auth' },
     },
     {
-        path: "/Productos",
-        name: "Productos",
-   
+        path: '/Productos',
+        name: 'Productos',
+
         component: Productos,
     },
     {
-        path: "/NuevoProducto",
-        name: "NuevoProducto",
-   
+        path: '/NuevoProducto',
+        name: 'NuevoProducto',
+
         component: NuevoProducto,
     },
     {
-        path: "/ListadoCompras",
-        name: "ListadoCompras",
-   
+        path: '/ListadoCompras',
+        name: 'ListadoCompras',
+
         component: ListadoCompras,
     },
     {
-        path: "/Ordenes",
-        name: "Ordenes",
-   
+        path: '/Ordenes',
+        name: 'Ordenes',
+
         component: Ordenes,
     },
     {
-        path: "/OrdenesEspeciales",
-        name: "OrdenesEspeciales",
-   
+        path: '/OrdenesEspeciales',
+        name: 'OrdenesEspeciales',
+
         component: OrdenesEspeciales,
     },
     {
-        path: "/CatalagoCategorias",
-        name: "CatalagoCategorias",
-   
-        component: CatalagoCategorias,
+        path: '/Catalog/Categorias',
+        name: 'Categorias',
+
+        component: Categorias,
     },
     {
-        path: "/CatalagoCondiciones",
-        name: "CatalagoCondiciones",
-   
-        component: CatalagoCondiciones,
+        path: '/Catalog/Conditions',
+        name: 'Conditions',
+
+        component: Condiciones,
     },
     {
-        path: "/CatalagoFabricantes",
-        name: "CatalagoFabricantes",
-   
-        component: CatalagoFabricantes,
+        path: '/Catalog/Manufacturer',
+        name: 'Manufacturer',
+
+        component: Fabricantes,
     },
     {
-        path: "/CatalagoSeries",
-        name: "CatalagoSeries",
-   
-        component: CatalagoSeries,
+        path: '/Catalog/Series',
+        name: 'Series',
+
+        component: Series,
     },
     {
-        path: "/CatalagoClientes",
-        name: "CatalagoClientes",
-   
-        component: CatalagoClientes,
+        path: '/Catalog/Clients',
+        name: 'Clients',
+
+        component: Clientes,
     },
     {
-        path: "/CatalagoUsuarios",
-        name: "CatalagoUsuarios",
-   
-        component: CatalagoUsuarios,
-    }
+        path: '/Catalog/Users',
+        name: 'Users',
+
+        component: Usuarios,
+    },
 ];
 
 const router = createRouter({
