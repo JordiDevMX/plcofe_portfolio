@@ -1,0 +1,62 @@
+name: Deploy to cPanel
+
+on:
+    push:
+        branches:
+            - master
+
+jobs:
+    deploy:
+        name: Deploy PLCCO APP FE
+        runs-on: ubuntu-latest
+        env:
+            VITE_API_ENDPOINT: https://api.plccompany.com.mx
+            AUTH_TYPE: session
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Install Node.js
+              uses: actions/setup-node@v2
+              with:
+                  node-version: '20'
+
+            - name: Install dependencies
+              run: npm install
+
+            - name: Build project
+              run: npm run build
+
+            - name: Clear previous files in cPanel folder
+              uses: appleboy/ssh-action@master
+              with:
+                  host: ${{ secrets.HOST }}
+                  username: ${{ secrets.USERNAME }}
+                  password: ${{ secrets.PASSWORD }}
+                  port: ${{ secrets.PORT }}
+                  script: |
+                      cd admin.plccompany.com.mx
+                      rm -rf *
+
+            - name: Deploy to cPanel
+              uses: appleboy/scp-action@v0.1.7
+              with:
+                  host: ${{ secrets.HOST }}
+                  username: ${{ secrets.USERNAME }}
+                  password: ${{ secrets.PASSWORD }}
+                  port: ${{ secrets.PORT }}
+                  source: dist/*
+                  target: admin.plccompany.com.mx/
+
+            - name: Extract files from dist folder
+              uses: appleboy/ssh-action@master
+              with:
+                  host: ${{ secrets.HOST }}
+                  username: ${{ secrets.USERNAME }}
+                  password: ${{ secrets.PASSWORD }}
+                  port: ${{ secrets.PORT }}
+                  script: |
+                      cd admin.plccompany.com.mx
+                      mv dist/* .
+                      rm -rf dist

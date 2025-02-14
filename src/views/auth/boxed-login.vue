@@ -1,14 +1,14 @@
 <template>
     <div class="pruebas">
         <div
-            class="relative flex min-h-screen items-center justify-center bg-[url(@/assets/images/auth/login/10.jpg)] backdrop-blur-lg bg-cover bg-center bg-no-repeat px-6 py-10 dark:bg-[#060818] sm:px-16"
+            class="relative flex min-h-screen items-center justify-center backdrop-blur-lg bg-cover bg-center bg-no-repeat px-6 py-10 dark:bg-[#060818] sm:px-16"
         >
             <div
                 class="relative w-full max-w-[870px] rounded-md bg-[linear-gradient(45deg,#fff9f9_0%,rgba(255,255,255,0)_25%,rgba(255,255,255,0)_75%,_#fff9f9_100%)] p-2 dark:bg-[linear-gradient(52.22deg,#0E1726_0%,rgba(14,23,38,0)_18.66%,rgba(14,23,38,0)_51.04%,rgba(14,23,38,0)_80.07%,#0E1726_100%)]"
             >
                 <div class="relative flex flex-col justify-center rounded-md bg-white/60 backdrop-blur-lg dark:bg-black/50 px-6 lg:min-h-[550px] pt-5 pb-5">
                     <div class="mx-auto w-full max-w-[440px] mb-14 md:mb-[60px]">
-                        <img class="flex-none mx-auto" src="/assets/images/logo-10.png" alt="" />
+                        <img class="flex-none mx-auto" src="@/assets/images/logo.png" alt="logo empresa" />
                         <div class="mb-10">
                             <p class="text-base font-bold leading-normal text-center text-gray mt-4">INICIO DE SESIÓN</p>
                         </div>
@@ -66,7 +66,7 @@
     import { useMeta } from '@/composables/use-meta';
     import { useAuthStore } from '@/stores/authStore';
     import Swal from 'sweetalert2';
-    import { validEmail } from '@/mixins/generalfunctions';
+    import { customSwal, validEmail } from '@/mixins/generalfunctions';
 
     import IconMail from '@/components/icon/icon-mail.vue';
     import IconLockDots from '@/components/icon/icon-lock-dots.vue';
@@ -82,29 +82,26 @@
 
     const validateSubmit = async () => {
         if (oForm.value.email === '') {
-            Swal.fire({
+            customSwal({
                 title: 'Ingresa tu correo electronico.',
                 icon: 'warning',
                 confirmButtonText: 'Aceptar',
-                customClass: 'sweet-alerts',
             });
             return;
         }
         if (!validEmail(oForm.value.email)) {
-            Swal.fire({
+            customSwal({
                 title: 'Ingresa tu correo electronico valido.',
                 icon: 'warning',
                 confirmButtonText: 'Aceptar',
-                customClass: 'sweet-alerts',
             });
             return;
         }
         if (oForm.value.password == '') {
-            Swal.fire({
+            customSwal({
                 title: 'Ingresa tu contraseña.',
                 icon: 'warning',
                 confirmButtonText: 'Aceptar',
-                customClass: 'sweet-alerts',
             });
             return;
         }

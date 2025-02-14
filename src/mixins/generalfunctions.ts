@@ -229,8 +229,8 @@ export const showActionTakenModal = (oConfig: {
     title: string;
     message?: string;
     icon?: 'success' | 'error' | 'warning' | 'info' | 'question';
-    position: string;
-    timer: number;
+    position?: string;
+    timer?: number;
     padding?: string;
     customClass?: string;
 }) => {
