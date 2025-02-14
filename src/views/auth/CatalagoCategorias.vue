@@ -208,15 +208,6 @@
 
     // MODAL WINDOW QUE CONFIRMA LA ACCION REALIZADA
     import { showActionTakenModal } from '@/mixins/generalfunctions';
-    // const showActionTakenWindow = (accion: string, data: any) => {
-    //     toast.fire({
-    //         icon: 'success',
-    //         title: `${accion} realizado con exito!`,
-    //         padding: '2em',
-    //         customClass: { popup: 'sweet-alerts' },
-    //     });
-    // };
-
     const modalWindowCategory = ref(null);
 
     const openModal = () => {
