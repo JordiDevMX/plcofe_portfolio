@@ -6,6 +6,7 @@
     </ul>
 
     <div class="bg-white p-4 my-5 rounded-md shadow-md">
+        <!-- Primera línea: botones y título -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 mb-6 text-white px-12">
             <!-- BUSCAR CON NOMBRE DE CATEGORIA -->
             <div class="relative border border-white-dark/20 rounded-md flex items-center w-1/2">

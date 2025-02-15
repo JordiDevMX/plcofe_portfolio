@@ -8,6 +8,7 @@ export const useConditionsStore = defineStore('conditions', {
         conditions: {} as conditionsData,
         filters: {
             nombre: '',
+            abreviacion: '',
             descripcion: '',
             page: 1,
             perPage: 10,
@@ -29,7 +30,7 @@ export const useConditionsStore = defineStore('conditions', {
                 this.isLoading = true;
                 const data = await solicitudServidor({
                     method: 'GET',
-                    url: '/api/conceptos/categorias',
+                    url: '/api/conceptos/condiciones',
                     params: this.filters,
                 });
                 this.conditions = data;
@@ -38,21 +39,25 @@ export const useConditionsStore = defineStore('conditions', {
                 console.error(`Un error ha ocurrido: ${error}`);
             }
         },
-        async addNewCategory(nombre: string): Promise<{ message: string }> {
+        async addNewCategory(nombre: string, abreviacion: string, descripcion: string): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
                 // Llamada a la función solicitudServidor
                 const data = await solicitudServidor({
                     method: 'POST',
-                    url: '/api/conceptos/categorias', // Endpoint para crear una categoría
-                    data: { nombre: nombre }, // El cuerpo de la solicitud
+                    url: '/api/conceptos/condiciones', // Endpoint para crear una categoría
+                    data: {
+                        nombre: nombre,
+                        abreviacion: abreviacion,
+                        descripcion: descripcion,
+                    }, // El cuerpo de la solicitud
                 });
                 this.isLoading = false;
                 return data;
             } catch (error) {
                 console.error(`Ha ocurrido un error: ${error}`);
                 this.isLoading = false;
-                return { message: 'Error al crear la categoría' };
+                return { message: 'Error al crear la condicion' };
             }
         },
         async deleteCategory(id: number): Promise<{ message: string }> {
@@ -60,28 +65,32 @@ export const useConditionsStore = defineStore('conditions', {
                 this.isLoading = true;
                 const data = await solicitudServidor({
                     method: 'DELETE',
-                    url: `/api/conceptos/categorias/${id}`,
+                    url: `/api/conceptos/condiciones/${id}`,
                 });
                 this.isLoading = false;
                 return data;
             } catch (error) {
                 console.error(`Ah ocurrido un error: ${error}`);
-                return { message: 'Error al eliminar la categoría' }; // Return a default error message
+                return { message: 'Error al eliminar la condicion' }; // Return a default error message
             }
         },
-        async editCategory(state: { idCategoria: number; nombreCategoria: string }): Promise<{ message: string }> {
+        async editCategory(state: { idCondicion: number; nombreCondicion: string; abreviacion: string; descripcion: string }): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
                 const data = await solicitudServidor({
                     method: 'PUT',
-                    url: `/api/conceptos/categorias/${state.idCategoria}`,
-                    data: { nombre: state.nombreCategoria },
+                    url: `/api/conceptos/condiciones/${state.idCondicion}`,
+                    data: {
+                        nombre: state.nombreCondicion,
+                        abreviacion: state.abreviacion,
+                        descripcion: state.descripcion,
+                    },
                 });
                 this.isLoading = false;
                 return data;
             } catch (error) {
                 console.error(`Ah ocurrido un error: ${error}`);
-                return { message: 'Error al editar la categoría' };
+                return { message: 'Error al editar la condicion' };
             }
         },
     },

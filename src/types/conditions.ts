@@ -17,6 +17,7 @@ export interface conditionsData {
 // LOS DATOS QUE MANDO A LA API
 export interface conditionsFilters {
     nombre: string;
+    abreviacion: string;
     descripcion: string;
     page: number;
     perPage: number;
