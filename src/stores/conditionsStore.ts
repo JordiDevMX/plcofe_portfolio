@@ -22,10 +22,9 @@ export const useConditionsStore = defineStore('conditions', {
         getPerPage: (state): number => state.conditions?.perPage,
         getFilters: (state): object => state.filters,
         getIsLoading: (state): boolean => state.isLoading,
-        getCategoryName: (state): string => state.filters?.nombre,
     },
     actions: {
-        async readCategories(): Promise<void> {
+        async readConditions(): Promise<void> {
             try {
                 this.isLoading = true;
                 const data = await solicitudServidor({
@@ -39,18 +38,17 @@ export const useConditionsStore = defineStore('conditions', {
                 console.error(`Un error ha ocurrido: ${error}`);
             }
         },
-        async addNewCategory(nombre: string, abreviacion: string, descripcion: string): Promise<{ message: string }> {
+        async addNewCondition(nombre: string, abreviacion: string, descripcion: string): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
-                // Llamada a la función solicitudServidor
                 const data = await solicitudServidor({
                     method: 'POST',
-                    url: '/api/conceptos/condiciones', // Endpoint para crear una categoría
+                    url: '/api/conceptos/condiciones',
                     data: {
                         nombre: nombre,
                         abreviacion: abreviacion,
                         descripcion: descripcion,
-                    }, // El cuerpo de la solicitud
+                    },
                 });
                 this.isLoading = false;
                 return data;
@@ -60,7 +58,7 @@ export const useConditionsStore = defineStore('conditions', {
                 return { message: 'Error al crear la condicion' };
             }
         },
-        async deleteCategory(id: number): Promise<{ message: string }> {
+        async deleteCondition(id: number): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
                 const data = await solicitudServidor({
@@ -71,10 +69,10 @@ export const useConditionsStore = defineStore('conditions', {
                 return data;
             } catch (error) {
                 console.error(`Ah ocurrido un error: ${error}`);
-                return { message: 'Error al eliminar la condicion' }; // Return a default error message
+                return { message: 'Error al eliminar la condicion' }; // Returns a default error message
             }
         },
-        async editCategory(state: { idCondicion: number; nombreCondicion: string; abreviacion: string; descripcion: string }): Promise<{ message: string }> {
+        async editCondition(state: { idCondicion: number; nombreCondicion: string; abreviacion: string; descripcion: string }): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
                 const data = await solicitudServidor({

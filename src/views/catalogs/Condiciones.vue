@@ -12,7 +12,7 @@
             <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
                 <input
                     type="text"
-                    placeholder="Buscar condicion por nombre"
+                    placeholder="Buscar por nombre de condicion"
                     class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
                     v-model="filters.nombre"
                     @keyup.enter="handleSelectionFilter"
@@ -25,7 +25,7 @@
             <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
                 <input
                     type="text"
-                    placeholder="Buscar condicion por abreviación"
+                    placeholder="Buscar abreviación de condicion"
                     class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
                     v-model="filters.abreviacion"
                     @keyup.enter="handleSelectionFilter"
@@ -38,7 +38,7 @@
             <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
                 <input
                     type="text"
-                    placeholder="Buscar condicion por descripción"
+                    placeholder="Buscar por descripción de condicion"
                     class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
                     v-model="filters.descripcion"
                     @keyup.enter="handleSelectionFilter"
@@ -173,7 +173,7 @@
         ]) || [];
 
     onMounted(async () => {
-        await conditionsStore.readCategories();
+        await conditionsStore.readConditions();
     });
 
     // FILTROS
@@ -204,7 +204,7 @@
             conditionsStore.filters.page = data.current_page;
 
             // Obtener los datos del servidor usando los filtros actualizados
-            await conditionsStore.readCategories();
+            await conditionsStore.readConditions();
         } catch (error) {
             console.error(`Un error ha ocurrido al cambiar de página: ${error}`);
         }
@@ -259,9 +259,9 @@
             confirmButtonText: 'Si, eliminar',
             thenFunction: async (result) => {
                 if (result.isConfirmed && oStateModal?.idCondicion !== null) {
-                    const response = await conditionsStore.deleteCategory(oStateModal.idCondicion);
+                    const response = await conditionsStore.deleteCondition(oStateModal.idCondicion);
                     showActionTakenModal({ title: response.message });
-                    conditionsStore.readCategories();
+                    conditionsStore.readConditions();
                 }
             },
         });
@@ -299,15 +299,15 @@
         closeModal();
         const response =
             oStateModal.modo === 'editar'
-                ? await conditionsStore.editCategory({
+                ? await conditionsStore.editCondition({
                       idCondicion: oStateModal.idCondicion,
                       nombreCondicion: oStateModal.nombreCondicion,
                       abreviacion: oStateModal.abreviacion,
                       descripcion: oStateModal.descripcion,
                   })
-                : await conditionsStore.addNewCategory(oStateModal.nombreCondicion, oStateModal.abreviacion, oStateModal.descripcion);
+                : await conditionsStore.addNewCondition(oStateModal.nombreCondicion, oStateModal.abreviacion, oStateModal.descripcion);
         showActionTakenModal({ title: response.message });
-        conditionsStore.readCategories();
+        conditionsStore.readConditions();
         cleanModal();
     };
 </script>
