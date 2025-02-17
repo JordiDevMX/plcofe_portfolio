@@ -128,7 +128,7 @@
                             <!-- ELIMINAR CONDICION -->
                             <button
                                 type="button"
-                                @click="handleDeleteCategory('eliminar', data)"
+                                @click="handleDeleteCondicion('eliminar', data)"
                                 class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
                             >
                                 <IconTrash />
@@ -249,7 +249,7 @@
         oStateModal.modo = accion;
     };
 
-    const handleDeleteCategory = async (accion: string, data: any) => {
+    const handleDeleteCondicion = async (accion: string, data: any) => {
         oStateModal.modo = accion;
         oStateModal.idCondicion = data?.value?.id_condicion || 0;
         customSwal({

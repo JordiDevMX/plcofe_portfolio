@@ -60,7 +60,7 @@ export const useCategoriesStore = defineStore('categories', {
                 return data;
             } catch (error) {
                 console.error(`Ah ocurrido un error: ${error}`);
-                return { message: 'Error al eliminar la categoría' }; // Return a default error message
+                return { message: 'Error al eliminar la categoría' }; // Returns a default error message
             }
         },
         async editCategory(state: { idCategoria: number; nombreCategoria: string }): Promise<{ message: string }> {
