@@ -35,7 +35,7 @@
             <dialog ref="modalWindowCategory" class="modal">
                 <div class="modal-content">
                     <h2 class="text-lg font-bold mb-4">
-                        {{ oStateModal.modo === 'agregar' ? 'Agregar Nueva Fabricante' : 'Editar Fabricante' }}
+                        {{ oStateModal.modo === 'agregar' ? 'Agregar Nuevo Fabricante' : 'Editar Fabricante' }}
                     </h2>
                     <div class="relative border border-white-dark/20 rounded-md flex items-center h-11 mr-6">
                         <input

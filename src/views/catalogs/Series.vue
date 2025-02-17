@@ -1,17 +1,17 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <a href="javascript:;" class="text-primary hover:underline">Catálogo / Series</a>
+            <a href="javascript:;" class="text-primary hover:underline">Catálogo / Fabricantes</a>
         </li>
     </ul>
 
     <div class="bg-white p-4 my-5 rounded-md shadow-md">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 mb-6 text-white px-12">
-            <!-- BUSCAR CON NOMBRE DE CATEGORIA -->
+            <!-- BUSCAR CON NOMBRE DE SERIE -->
             <div class="relative border border-white-dark/20 rounded-md flex items-center w-1/2">
                 <input
                     type="text"
-                    placeholder="Buscar Categoria por Nombre"
+                    placeholder="Buscar por nombre de Serie"
                     class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
                     v-model="filters.nombre"
                     @keyup.enter="handleSelectionFilter"
@@ -22,33 +22,26 @@
             </div>
 
             <div class="flex w-full justify-end items-center">
-                <!-- BOTON PARA AGREGAR CATEGORIA EN MODAL -->
+                <!-- BOTON PARA AGREGAR SERIE EN MODAL -->
                 <button
                     type="button"
                     class="flex items-center px-4 py-3 rounded-md bg-primary dark:bg-gray-700 hover:bg-skyblue_plcco dark:hover:bg-gray-600"
                     @click="handleModalData('agregar')"
                 >
-                    <p>Agregar Nueva Categoria</p>
+                    <p>Agregar Nueva Serie</p>
                 </button>
             </div>
 
             <dialog ref="modalWindowCategory" class="modal">
                 <div class="modal-content">
                     <h2 class="text-lg font-bold mb-4">
-                        {{ oStateModal.modo === 'agregar' ? 'Agregar Nueva Categoria' : 'Editar Categoria' }}
+                        {{ oStateModal.modo === 'agregar' ? 'Agregar Nueva Serie' : 'Editar Serie' }}
                     </h2>
                     <div class="relative border border-white-dark/20 rounded-md flex items-center h-11 mr-6">
                         <input
                             type="text"
-                            placeholder="Nombre Categoria"
-                            v-model="oStateModal.nombreCategoria"
-                            @keyup.enter="handleModalWindow()"
-                            class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none h-1 w-full py-4"
-                        />
-                        <input
-                            type="text"
-                            placeholder="Sub-Categoria"
-                            v-model="oStateModal.nombreSubcategoria"
+                            placeholder="Nombre Serie"
+                            v-model="oStateModal.nombreSerie"
                             @keyup.enter="handleModalWindow()"
                             class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none h-1 w-full py-4"
                         />
@@ -71,19 +64,19 @@
         <div class="pb-0 px-12 mt-8 overflow-x-auto">
             <div class="datatable">
                 <vue3-datatable
-                    :rows="categoriesStore.getAllCategories"
+                    :rows="seriesStore.getAll"
                     :columns="cols"
-                    :totalRows="categoriesStore.getTotalCategories"
+                    :totalRows="seriesStore.getTotal"
                     :showPageSize="false"
                     paginationInfo="Mostrando {0} - {1} de {2} registros"
                     :isServerMode="true"
-                    :pageSize="categoriesStore.getPerPage"
+                    :pageSize="seriesStore.getPerPage"
                     @change="handlePageChange"
                     :loading="isLoading"
                 >
                     <template #acciones="data">
                         <div class="grid grid-cols-3 gap-2">
-                            <!-- EDITAR CATEGORIA -->
+                            <!-- EDITAR SERIE -->
                             <button
                                 type="button"
                                 @click="handleModalData('editar', data)"
@@ -91,10 +84,10 @@
                             >
                                 <IconEdit />
                             </button>
-                            <!-- ELIMINAR CATEGORIA -->
+                            <!-- ELIMINAR SERIE -->
                             <button
                                 type="button"
-                                @click="handleDeleteCategory('eliminar', data)"
+                                @click="handleDeleteSerie('eliminar', data)"
                                 class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
                             >
                                 <IconTrash />
@@ -113,17 +106,17 @@
     import IconTrash from '@/components/icon/icon-trash.vue';
     import { useMeta } from '@/composables/use-meta';
     import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
-    import { useCategoriesStore } from '@/stores/categoriesStore';
-    import { categoriesFilters } from '@/types/categories';
+    import { useSeriesStore } from '@/stores/seriesStore';
+    import { seriesFilters } from '@/types/series';
     import Vue3Datatable from '@bhplugin/vue3-datatable';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
     import { computed, onMounted, reactive, ref } from 'vue';
 
     // VARIABLES
-    const categoriesStore = useCategoriesStore();
-    const filters = computed(() => categoriesStore.getFilters as categoriesFilters);
-    const isLoading = computed(() => categoriesStore.getIsLoading);
+    const seriesStore = useSeriesStore();
+    const filters = computed(() => seriesStore.getFilters as seriesFilters);
+    const isLoading = computed(() => seriesStore.getIsLoading);
 
     // Meta
     useMeta({ title: 'Dropdown' });
@@ -132,12 +125,12 @@
     // Columnas y filas de la tabla
     const cols =
         ref([
-            { field: 'nombre', title: 'Categoría' },
+            { field: 'nombre', title: 'Serie' },
             { field: 'acciones', title: 'Acciones' },
         ]) || [];
 
     onMounted(async () => {
-        await categoriesStore.readCategories();
+        await seriesStore.readSeries();
     });
 
     // FILTROS
@@ -150,10 +143,10 @@
      * @returns {Promise<void>} A promise that resolves when the data has been retrieved.
      */
     const handleSelectionFilter = async (): Promise<void> => {
-        await handlePageChange({ current_page: categoriesStore.getCurrentPage });
+        await handlePageChange({ current_page: 1 });
     };
 
-    // PAGINACION
+    // ----> PAGINACION <----
 
     /**
      * EL EVENTO change DEL PLUGIN vue3-datatable EMITE UN OBJETO CON LA PROPIEDAD "current_page". ESTE OBJETO SE PASA
@@ -165,10 +158,10 @@
     const handlePageChange = async (data: { current_page: number }): Promise<void> => {
         try {
             // Actualizar el número de página en los filtros del store
-            categoriesStore.filters.page = data.current_page;
+            seriesStore.filters.page = data.current_page;
 
             // Obtener los datos del servidor usando los filtros actualizados
-            await categoriesStore.readCategories();
+            await seriesStore.readSeries();
         } catch (error) {
             console.error(`Un error ha ocurrido al cambiar de página: ${error}`);
         }
@@ -178,17 +171,13 @@
 
     // 1.- VARIABLE DE OBJECTO REACTIVA PARA MANEJAR EL MODAL
     const oStateModal = reactive({
-        // VA A MANEJAR EL VALOR DEL NOMBRE DE LA CATEGORIA Y SUB-CATEGORIA
-        nombreCategoria: '',
-        nombreSubcategoria: '',
-        // EL ID DE LA CATEGORIA PARA PODER ACTUALIZAR SI SE NECESITA
-        idCategoria: 0,
+        // VA A MANEJAR EL VALOR DEL NOMBRE DEl SERIE
+        nombreSerie: '',
+        // EL ID DEL SERIE PARA PODER ACTUALIZAR SI SE NECESITA
+        idSerie: 0,
         // MODO DEL MODAL: EDITAR O AGREGAR
         modo: '',
-        // GUARDAR LA MODAL PARA MANIPULACION
     });
-
-    // MODAL WINDOW QUE CONFIRMA LA ACCION REALIZADA
 
     const modalWindowCategory = ref<HTMLDialogElement | null>(null);
 
@@ -201,42 +190,41 @@
     };
 
     const cleanModal = () => {
-        oStateModal.nombreCategoria = '';
-        oStateModal.idCategoria = 0;
-        oStateModal.nombreSubcategoria = '';
+        oStateModal.nombreSerie = '';
+        oStateModal.idSerie = 0;
     };
 
     // PROPIEDAD QUE INDIQUE QUE ESTA ABIERTA O CERRADA LA MODAL
     const handleModalData = async (accion: string, data?: any) => {
-        oStateModal.nombreCategoria = data?.value?.nombre || '';
-        oStateModal.idCategoria = data?.value?.id_categoria || '';
+        oStateModal.nombreSerie = data?.value?.nombre || '';
+        oStateModal.idSerie = data?.value?.id_serie || '';
         openModal();
         oStateModal.modo = accion;
     };
 
-    const handleDeleteCategory = async (accion: string, data: any) => {
+    const handleDeleteSerie = async (accion: string, data: any) => {
         oStateModal.modo = accion;
-        oStateModal.idCategoria = data?.value?.id_categoria || 0;
+        oStateModal.idSerie = data?.value?.id_serie || 0;
         customSwal({
-            title: `¿Estás seguro de que quieres eliminar esta categoría?`,
+            title: `¿Estás seguro de que quieres eliminar este Serie?`,
             icon: 'warning',
             showDenyButton: true,
             confirmButtonText: 'Si, eliminar',
             thenFunction: async (result) => {
-                if (result.isConfirmed && oStateModal?.idCategoria !== null) {
-                    const response = await categoriesStore.deleteCategory(oStateModal.idCategoria);
+                if (result.isConfirmed && oStateModal?.idSerie !== null) {
+                    const response = await seriesStore.deleteSerie(oStateModal.idSerie);
                     showActionTakenModal({ title: response.message });
-                    categoriesStore.readCategories();
+                    seriesStore.readSeries();
                 }
             },
         });
     };
 
     const handleModalWindow = async () => {
-        if (!oStateModal.nombreCategoria) {
+        if (!oStateModal.nombreSerie) {
             closeModal();
             return customSwal({
-                title: 'Recuerda ingresar el nombre de la categoria',
+                title: 'Recuerda ingresar el nombre de la Serie',
                 icon: 'warning',
                 thenFunction: (result) => {
                     if (result.isConfirmed) return openModal();
@@ -246,10 +234,10 @@
         closeModal();
         const response =
             oStateModal.modo === 'editar'
-                ? await categoriesStore.editCategory({ idCategoria: oStateModal.idCategoria, nombreCategoria: oStateModal.nombreCategoria })
-                : await categoriesStore.addNewCategory(oStateModal.nombreCategoria);
+                ? await seriesStore.editSeries({ idSerie: oStateModal.idSerie, nombreSerie: oStateModal.nombreSerie })
+                : await seriesStore.addNewSerie(oStateModal.nombreSerie);
         showActionTakenModal({ title: response.message });
-        categoriesStore.readCategories();
+        seriesStore.readSeries();
         cleanModal();
     };
 </script>
