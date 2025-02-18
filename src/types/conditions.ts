@@ -3,6 +3,7 @@ export interface conditionsState {
     conditions: conditionsData;
     filters: conditionsFilters;
     isLoading: boolean;
+    url: string;
 }
 // LOS DATOS QUE RECIBO DE LA API
 export interface conditionsData {

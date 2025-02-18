@@ -1,7 +1,7 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <a href="javascript:;" class="text-primary hover:underline">Catálogo / Fabricantes</a>
+            <a href="javascript:;" class="text-primary hover:underline">Catálogo / Series</a>
         </li>
     </ul>
 
@@ -106,7 +106,7 @@
     import IconTrash from '@/components/icon/icon-trash.vue';
     import { useMeta } from '@/composables/use-meta';
     import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
-    import { useSeriesStore } from '@/stores/seriesStore';
+    import { useSeriesStore } from '@/stores/serieStore';
     import { seriesFilters } from '@/types/series';
     import Vue3Datatable from '@bhplugin/vue3-datatable';
     import '@bhplugin/vue3-datatable/dist/style.css';
@@ -130,7 +130,7 @@
         ]) || [];
 
     onMounted(async () => {
-        await seriesStore.readSeries();
+        await seriesStore.read();
     });
 
     // FILTROS
@@ -161,7 +161,7 @@
             seriesStore.filters.page = data.current_page;
 
             // Obtener los datos del servidor usando los filtros actualizados
-            await seriesStore.readSeries();
+            await seriesStore.read();
         } catch (error) {
             console.error(`Un error ha ocurrido al cambiar de página: ${error}`);
         }
@@ -212,9 +212,9 @@
             confirmButtonText: 'Si, eliminar',
             thenFunction: async (result) => {
                 if (result.isConfirmed && oStateModal?.idSerie !== null) {
-                    const response = await seriesStore.deleteSerie(oStateModal.idSerie);
+                    const response = await seriesStore.delete(oStateModal.idSerie);
                     showActionTakenModal({ title: response.message });
-                    seriesStore.readSeries();
+                    seriesStore.read();
                 }
             },
         });
@@ -234,10 +234,10 @@
         closeModal();
         const response =
             oStateModal.modo === 'editar'
-                ? await seriesStore.editSeries({ idSerie: oStateModal.idSerie, nombreSerie: oStateModal.nombreSerie })
-                : await seriesStore.addNewSerie(oStateModal.nombreSerie);
+                ? await seriesStore.edit({ idSerie: oStateModal.idSerie, nombreSerie: oStateModal.nombreSerie })
+                : await seriesStore.addNew(oStateModal.nombreSerie);
         showActionTakenModal({ title: response.message });
-        seriesStore.readSeries();
+        seriesStore.read();
         cleanModal();
     };
 </script>

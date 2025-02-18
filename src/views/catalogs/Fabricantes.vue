@@ -106,7 +106,7 @@
     import IconTrash from '@/components/icon/icon-trash.vue';
     import { useMeta } from '@/composables/use-meta';
     import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
-    import { useManufacturersStore } from '@/stores/manufacturersStore';
+    import { useManufacturersStore } from '@/stores/manufacturerStore';
     import { manufacturersFilters } from '@/types/manufacturers';
     import Vue3Datatable from '@bhplugin/vue3-datatable';
     import '@bhplugin/vue3-datatable/dist/style.css';
@@ -130,7 +130,7 @@
         ]) || [];
 
     onMounted(async () => {
-        await manufacturersStore.readManufacturers();
+        await manufacturersStore.read();
     });
 
     // FILTROS
@@ -161,7 +161,7 @@
             manufacturersStore.filters.page = data.current_page;
 
             // Obtener los datos del servidor usando los filtros actualizados
-            await manufacturersStore.readManufacturers();
+            await manufacturersStore.read();
         } catch (error) {
             console.error(`Un error ha ocurrido al cambiar de página: ${error}`);
         }
@@ -212,9 +212,9 @@
             confirmButtonText: 'Si, eliminar',
             thenFunction: async (result) => {
                 if (result.isConfirmed && oStateModal?.idFabricante !== null) {
-                    const response = await manufacturersStore.deleteManufacturer(oStateModal.idFabricante);
+                    const response = await manufacturersStore.delete(oStateModal.idFabricante);
                     showActionTakenModal({ title: response.message });
-                    manufacturersStore.readManufacturers();
+                    manufacturersStore.read();
                 }
             },
         });
@@ -234,10 +234,10 @@
         closeModal();
         const response =
             oStateModal.modo === 'editar'
-                ? await manufacturersStore.editManufacturers({ idManufacturer: oStateModal.idFabricante, nombreFabricante: oStateModal.nombreFabricante })
-                : await manufacturersStore.addNewManufacturer(oStateModal.nombreFabricante);
+                ? await manufacturersStore.edit({ idManufacturer: oStateModal.idFabricante, nombreFabricante: oStateModal.nombreFabricante })
+                : await manufacturersStore.addNew(oStateModal.nombreFabricante);
         showActionTakenModal({ title: response.message });
-        manufacturersStore.readManufacturers();
+        manufacturersStore.read();
         cleanModal();
     };
 </script>

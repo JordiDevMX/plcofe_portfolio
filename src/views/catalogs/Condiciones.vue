@@ -147,7 +147,7 @@
     import IconTrash from '@/components/icon/icon-trash.vue';
     import { useMeta } from '@/composables/use-meta';
     import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
-    import { useConditionsStore } from '@/stores/conditionsStore';
+    import { useConditionsStore } from '@/stores/conditionStore';
     import { conditionsFilters } from '@/types/conditions';
     import Vue3Datatable from '@bhplugin/vue3-datatable';
     import '@bhplugin/vue3-datatable/dist/style.css';
@@ -173,7 +173,7 @@
         ]) || [];
 
     onMounted(async () => {
-        await conditionsStore.readConditions();
+        await conditionsStore.read();
     });
 
     // FILTROS
@@ -204,7 +204,7 @@
             conditionsStore.filters.page = data.current_page;
 
             // Obtener los datos del servidor usando los filtros actualizados
-            await conditionsStore.readConditions();
+            await conditionsStore.read();
         } catch (error) {
             console.error(`Un error ha ocurrido al cambiar de página: ${error}`);
         }
@@ -259,9 +259,9 @@
             confirmButtonText: 'Si, eliminar',
             thenFunction: async (result) => {
                 if (result.isConfirmed && oStateModal?.idCondicion !== null) {
-                    const response = await conditionsStore.deleteCondition(oStateModal.idCondicion);
+                    const response = await conditionsStore.delete(oStateModal.idCondicion);
                     showActionTakenModal({ title: response.message });
-                    conditionsStore.readConditions();
+                    conditionsStore.read();
                 }
             },
         });
@@ -299,15 +299,15 @@
         closeModal();
         const response =
             oStateModal.modo === 'editar'
-                ? await conditionsStore.editCondition({
+                ? await conditionsStore.edit({
                       idCondicion: oStateModal.idCondicion,
                       nombreCondicion: oStateModal.nombreCondicion,
                       abreviacion: oStateModal.abreviacion,
                       descripcion: oStateModal.descripcion,
                   })
-                : await conditionsStore.addNewCondition(oStateModal.nombreCondicion, oStateModal.abreviacion, oStateModal.descripcion);
+                : await conditionsStore.addNew(oStateModal.nombreCondicion, oStateModal.abreviacion, oStateModal.descripcion);
         showActionTakenModal({ title: response.message });
-        conditionsStore.readConditions();
+        conditionsStore.read();
         cleanModal();
     };
 </script>

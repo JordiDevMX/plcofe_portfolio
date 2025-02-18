@@ -18,7 +18,7 @@ export const useSeriesStore = defineStore('series', {
         getIsLoading: (state): boolean => state.isLoading,
     },
     actions: {
-        async readSeries(): Promise<void> {
+        async read(): Promise<void> {
             try {
                 this.isLoading = true;
                 const data = await solicitudServidor({
@@ -32,7 +32,7 @@ export const useSeriesStore = defineStore('series', {
                 console.error(`Un error ha ocurrido: ${error}`);
             }
         },
-        async addNewSerie(nombre: string): Promise<{ message: string }> {
+        async addNew(nombre: string): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
                 const data = await solicitudServidor({
@@ -48,7 +48,7 @@ export const useSeriesStore = defineStore('series', {
                 return { message: 'Error al crear la serie' };
             }
         },
-        async deleteSerie(id: number): Promise<{ message: string }> {
+        async delete(id: number): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
                 const data = await solicitudServidor({
@@ -62,7 +62,7 @@ export const useSeriesStore = defineStore('series', {
                 return { message: 'Error al eliminar la serie' }; // Returns a default error message
             }
         },
-        async editSeries(state: { idSerie: number; nombreSerie: string }): Promise<{ message: string }> {
+        async edit(state: { idSerie: number; nombreSerie: string }): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
                 const data = await solicitudServidor({

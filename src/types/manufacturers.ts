@@ -3,6 +3,7 @@ export interface manufacturersState {
     manufacturers: manufacturersData;
     filters: manufacturersFilters;
     isLoading: boolean;
+    url: string;
 }
 // LOS DATOS QUE SE RECIBEN DE LA API
 export interface manufacturersData {

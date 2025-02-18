@@ -114,7 +114,7 @@
     import IconTrash from '@/components/icon/icon-trash.vue';
     import { useMeta } from '@/composables/use-meta';
     import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
-    import { useCategoriesStore } from '@/stores/categoriesStore';
+    import { useCategoriesStore } from '@/stores/categoryStore';
     import { categoriesFilters } from '@/types/categories';
     import Vue3Datatable from '@bhplugin/vue3-datatable';
     import '@bhplugin/vue3-datatable/dist/style.css';
@@ -138,7 +138,7 @@
         ]) || [];
 
     onMounted(async () => {
-        await categoriesStore.readCategories();
+        await categoriesStore.read();
     });
 
     // FILTROS
@@ -169,7 +169,7 @@
             categoriesStore.filters.page = data.current_page;
 
             // Obtener los datos del servidor usando los filtros actualizados
-            await categoriesStore.readCategories();
+            await categoriesStore.read();
         } catch (error) {
             console.error(`Un error ha ocurrido al cambiar de página: ${error}`);
         }
@@ -225,9 +225,9 @@
             confirmButtonText: 'Si, eliminar',
             thenFunction: async (result) => {
                 if (result.isConfirmed && oStateModal?.idCategoria !== null) {
-                    const response = await categoriesStore.deleteCategory(oStateModal.idCategoria);
+                    const response = await categoriesStore.delete(oStateModal.idCategoria);
                     showActionTakenModal({ title: response.message });
-                    categoriesStore.readCategories();
+                    categoriesStore.read();
                 }
             },
         });
@@ -247,10 +247,10 @@
         closeModal();
         const response =
             oStateModal.modo === 'editar'
-                ? await categoriesStore.editCategory({ idCategoria: oStateModal.idCategoria, nombreCategoria: oStateModal.nombreCategoria })
-                : await categoriesStore.addNewCategory(oStateModal.nombreCategoria);
+                ? await categoriesStore.edit({ idCategoria: oStateModal.idCategoria, nombreCategoria: oStateModal.nombreCategoria })
+                : await categoriesStore.addNew(oStateModal.nombreCategoria);
         showActionTakenModal({ title: response.message });
-        categoriesStore.readCategories();
+        categoriesStore.read();
         cleanModal();
     };
 </script>

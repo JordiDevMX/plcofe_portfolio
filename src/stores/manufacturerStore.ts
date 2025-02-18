@@ -8,6 +8,7 @@ export const useManufacturersStore = defineStore('fabricantes', {
         manufacturers: {} as manufacturersData,
         filters: { nombre: '' } as manufacturersFilters,
         isLoading: true,
+        url: '/api/conceptos/fabricantes',
     }),
     getters: {
         getAll: (state): manufacturers[] => state.manufacturers?.data,
@@ -18,12 +19,12 @@ export const useManufacturersStore = defineStore('fabricantes', {
         getIsLoading: (state): boolean => state.isLoading,
     },
     actions: {
-        async readManufacturers(): Promise<void> {
+        async read(): Promise<void> {
             try {
                 this.isLoading = true;
                 const data = await solicitudServidor({
                     method: 'GET',
-                    url: '/api/conceptos/fabricantes',
+                    url: this.url,
                     params: this.filters,
                 });
                 this.manufacturers = data;
@@ -32,12 +33,12 @@ export const useManufacturersStore = defineStore('fabricantes', {
                 console.error(`Un error ha ocurrido: ${error}`);
             }
         },
-        async addNewManufacturer(nombre: string): Promise<{ message: string }> {
+        async addNew(nombre: string): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
                 const data = await solicitudServidor({
                     method: 'POST',
-                    url: '/api/conceptos/fabricantes',
+                    url: this.url,
                     data: { nombre: nombre },
                 });
                 this.isLoading = false;
@@ -48,12 +49,12 @@ export const useManufacturersStore = defineStore('fabricantes', {
                 return { message: 'Error al crear el fabricante' };
             }
         },
-        async deleteManufacturer(id: number): Promise<{ message: string }> {
+        async delete(id: number): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
                 const data = await solicitudServidor({
                     method: 'DELETE',
-                    url: `/api/conceptos/fabricantes/${id}`,
+                    url: `${this.url}/${id}`,
                 });
                 this.isLoading = false;
                 return data;
@@ -62,12 +63,12 @@ export const useManufacturersStore = defineStore('fabricantes', {
                 return { message: 'Error al eliminar el fabricante' }; // Returns a default error message
             }
         },
-        async editManufacturers(state: { idManufacturer: number; nombreFabricante: string }): Promise<{ message: string }> {
+        async edit(state: { idManufacturer: number; nombreFabricante: string }): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
                 const data = await solicitudServidor({
                     method: 'PUT',
-                    url: `/api/conceptos/fabricantes/${state.idManufacturer}`,
+                    url: `${this.url}/${state.idManufacturer}`,
                     data: { nombre: state.nombreFabricante },
                 });
                 this.isLoading = false;
