@@ -15,6 +15,10 @@ import Fabricantes from '@/views/catalogs/Fabricantes.vue';
 import Series from '@/views/catalogs/Series.vue';
 import Clientes from '@/views/catalogs/Clientes.vue';
 import Usuarios from '@/views/catalogs/Usuarios.vue';
+import Cdfis from '@/views/catalogs/Cdfis.vue';
+import EstadosOrden from '@/views/catalogs/Estados-orden.vue';
+import Subcategorias from '@/views/catalogs/Subcategorias.vue';
+import TiposOrdenes from '@/views/catalogs/TiposOrdenes.vue';
 
 const routes: RouteRecordRaw[] = [
     // dashboard
@@ -78,6 +82,24 @@ const routes: RouteRecordRaw[] = [
         name: 'Series',
 
         component: Series,
+    },
+    {
+        path: '/Catalog/Cdfis',
+        name: 'Cdfis',
+        component: Cdfis,
+    },
+    {
+        path: '/Catalog/Order-Status',
+        name: 'order-status',
+        component: EstadosOrden,
+    },
+    {
+        path: '/Catalog/Subcategories',
+        component: Subcategorias,
+    },
+    {
+        path: '/Catalog/Order-Types',
+        component: TiposOrdenes,
     },
     {
         path: '/Catalog/Clients',

@@ -109,6 +109,24 @@
                                                 </router-link>
                                             </li>
                                             <li>
+                                                <router-link to="/Catalog/Cdfis" @click="toggleMobileMenu">
+                                                    {{ $t('Cdfis') }}
+                                                </router-link>
+                                            </li>
+                                            <li>
+                                                <router-link to="/Catalog/Order-Status" @click="toggleMobileMenu">
+                                                    {{ $t('Estados-Orden') }}
+                                                </router-link>
+                                            </li>
+                                            <li>
+                                                <router-link to="/Catalog/Subcategories" @click="toggleMobileMenu">
+                                                    {{ $t('Subcategorías') }}
+                                                </router-link>
+                                                <router-link to="/Catalog/Order-Types" @click="toggleMobileMenu">
+                                                    {{ $t('Tipos de Ordenes') }}
+                                                </router-link>
+                                            </li>
+                                            <li>
                                                 <router-link to="/Catalog/Clients" @click="toggleMobileMenu">
                                                     {{ $t('Clientes') }}
                                                 </router-link>
