@@ -8,12 +8,12 @@ const { solicitudServidor } = authFunctions();
 export const useConceptStore = defineStore('conceptos', {
     state: (): ConceptState => ({
         dataConceps: {
-            serie: [],             
-            manufacturer: [],       
-            category: [],           
-            subcategory: [],        
+            serie: [],
+            manufacturer: [],
+            category: [],
+            subcategory: [],
             condition: [],
-            type: [],          
+            type: [],
         },
     }),
     getters: {
@@ -25,11 +25,11 @@ export const useConceptStore = defineStore('conceptos', {
         getAllTypes: (state) => state.dataConceps.type,
     },
     actions: {
-        async readManufacturer(): Promise<void> {
+        async readAllConcepts(): Promise<void> {
             const modalStore = useModalStore();
             try {
-                const data = await solicitudServidor({ 
-                    method: 'get', 
+                const data = await solicitudServidor({
+                    method: 'get',
                     url: '/api/conceptos',
                 });
                 modalStore.showHideDialog('hide');
@@ -40,12 +40,11 @@ export const useConceptStore = defineStore('conceptos', {
                 this.dataConceps.subcategory = data.subcategorias || [];
                 this.dataConceps.condition = data.condiciones || [];
                 this.dataConceps.type = data.tipos_orden || [];
-                console.log("data", data)
-
+                console.log('data', data);
             } catch (error: any) {
                 console.error('Error al obtener fabricantes:', error?.response?.data || error.message);
                 modalStore.showHideDialog('hide');
             }
-        }    
+        },
     },
 });

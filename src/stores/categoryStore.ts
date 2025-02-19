@@ -6,8 +6,11 @@ const { solicitudServidor } = authFunctions();
 export const useCategoriesStore = defineStore('categories', {
     state: (): categoriesState => ({
         categories: {} as categoriesData,
-        filters: { nombre: '' } as categoriesFilters,
+        filters: {
+            nombreCategoria: '',
+        } as categoriesFilters,
         isLoading: true,
+        url: '/api/conceptos/categorias',
     }),
     getters: {
         getAll: (state): categories[] => state.categories?.data,
@@ -23,7 +26,7 @@ export const useCategoriesStore = defineStore('categories', {
                 this.isLoading = true;
                 const data = await solicitudServidor({
                     method: 'GET',
-                    url: '/api/conceptos/categorias',
+                    url: this.url,
                     params: this.filters,
                 });
                 this.categories = data;
@@ -38,7 +41,7 @@ export const useCategoriesStore = defineStore('categories', {
                 // Llamada a la función solicitudServidor
                 const data = await solicitudServidor({
                     method: 'POST',
-                    url: '/api/conceptos/categorias', // Endpoint para crear una categoría
+                    url: this.url, // Endpoint para crear una categoría
                     data: { nombre: nombre }, // El cuerpo de la solicitud
                 });
                 this.isLoading = false;
@@ -54,7 +57,7 @@ export const useCategoriesStore = defineStore('categories', {
                 this.isLoading = true;
                 const data = await solicitudServidor({
                     method: 'DELETE',
-                    url: `/api/conceptos/categorias/${id}`,
+                    url: `${this.url}/${id}`,
                 });
                 this.isLoading = false;
                 return data;
@@ -68,7 +71,7 @@ export const useCategoriesStore = defineStore('categories', {
                 this.isLoading = true;
                 const data = await solicitudServidor({
                     method: 'PUT',
-                    url: `/api/conceptos/categorias/${state.idCategoria}`,
+                    url: `${this.url}/${state.idCategoria}`,
                     data: { nombre: state.nombreCategoria },
                 });
                 this.isLoading = false;

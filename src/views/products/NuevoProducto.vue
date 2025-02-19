@@ -293,7 +293,7 @@
 
     // Cargar datos al montar el componente
     onMounted(() => {
-        conceptStore.readManufacturer();
+        conceptStore.readAllConcepts();
     });
 
     // Función para guardar el producto

@@ -155,12 +155,11 @@
      */
     const handleSelectionFilter = async (): Promise<void> => {
         await handlePageChange({ current_page: ordersStore.getCurrentPage });
-        console.log(ordersStore.getFilters);
     };
 
     onMounted(async () => {
         await ordersStore.readOrders();
-        await conceptStore.readManufacturer(); // get manufacter
+        await conceptStore.readAllConcepts(); // get manufacter
     });
 
     // Meta

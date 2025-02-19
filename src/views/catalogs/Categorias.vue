@@ -14,14 +14,13 @@
                     type="text"
                     placeholder="Buscar Categoria por Nombre"
                     class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
-                    v-model="filters.nombre"
+                    v-model="filters.nombreCategoria"
                     @keyup.enter="handleSelectionFilter"
                 />
                 <button class="text-blue_plcco p-2 flex items-center justify-center" @click="handleSelectionFilter">
                     <IconSearch />
                 </button>
             </div>
-
             <div class="flex w-full justify-end items-center">
                 <!-- BOTON PARA AGREGAR CATEGORIA EN MODAL -->
                 <button
@@ -38,18 +37,12 @@
                     <h2 class="text-lg font-bold mb-4">
                         {{ oStateModal.modo === 'agregar' ? 'Agregar Nueva Categoria' : 'Editar Categoria' }}
                     </h2>
+                    <!-- ESCRIBIR NOMBRE DE CATEGORIA -->
                     <div class="relative border border-white-dark/20 rounded-md flex items-center h-11 mr-6">
                         <input
                             type="text"
                             placeholder="Nombre Categoria"
                             v-model="oStateModal.nombreCategoria"
-                            @keyup.enter="handleModalWindow()"
-                            class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none h-1 w-full py-4"
-                        />
-                        <input
-                            type="text"
-                            placeholder="Sub-Categoria"
-                            v-model="oStateModal.nombreSubcategoria"
                             @keyup.enter="handleModalWindow()"
                             class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none h-1 w-full py-4"
                         />
@@ -179,17 +172,10 @@
 
     // 1.- VARIABLE DE OBJECTO REACTIVA PARA MANEJAR EL MODAL
     const oStateModal = reactive({
-        // VA A MANEJAR EL VALOR DEL NOMBRE DE LA CATEGORIA Y SUB-CATEGORIA
         nombreCategoria: '',
-        nombreSubcategoria: '',
-        // EL ID DE LA CATEGORIA PARA PODER ACTUALIZAR SI SE NECESITA
         idCategoria: 0,
-        // MODO DEL MODAL: EDITAR O AGREGAR
         modo: '',
-        // GUARDAR LA MODAL PARA MANIPULACION
     });
-
-    // MODAL WINDOW QUE CONFIRMA LA ACCION REALIZADA
 
     const modalWindowCategory = ref<HTMLDialogElement | null>(null);
 
@@ -204,7 +190,6 @@
     const cleanModal = () => {
         oStateModal.nombreCategoria = '';
         oStateModal.idCategoria = 0;
-        oStateModal.nombreSubcategoria = '';
     };
 
     // PROPIEDAD QUE INDIQUE QUE ESTA ABIERTA O CERRADA LA MODAL

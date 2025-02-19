@@ -23,7 +23,7 @@
             </div>
 
             <div class="flex w-full justify-end items-center">
-                <!-- BOTON PARA AGREGAR SubCategoria EN MODAL -->
+                <!-- BOTON PARA AGREGAR SUBCATEGORIA EN MODAL -->
                 <button
                     type="button"
                     class="flex items-center px-4 py-3 rounded-md bg-primary dark:bg-gray-700 hover:bg-skyblue_plcco dark:hover:bg-gray-600"
@@ -47,6 +47,14 @@
                             class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none h-1 w-full py-4"
                         />
                     </div>
+                    <!-- SELECCIONAR SUBCATEGORIA -->
+                    <select
+                        class="form-select text-white-dark border-2 relative border-white-dark/20 rounded-md flex items-center h-11 mr-6"
+                        v-model="oStateModal.idCategoria"
+                    >
+                        <option value=" ">Selecciona una Categoria</option>
+                        <option class="text-black" v-for="categoria in categoriesStore.getAll" :value="categoria.id_categoria">{{ categoria.nombre }}</option>
+                    </select>
                     <div class="flex justify-end mt-4">
                         <button type="button" class="px-4 py-2 rounded-md bg-gray-300 hover:bg-gray-400 mr-2" @click="closeModal">Cancelar</button>
                         <button
@@ -113,14 +121,17 @@
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
     import { computed, onMounted, reactive, ref } from 'vue';
+    import { useCategoriesStore } from '@/stores/categoryStore';
+    import { all } from 'axios';
 
     // VARIABLES
     const subcategoriesStore = useSubcategoriesStore();
     const filters = computed(() => subcategoriesStore.getFilters as subcategoriesFilters);
     const isLoading = computed(() => subcategoriesStore.getIsLoading);
-
-    // Meta
-    useMeta({ title: 'Dropdown' });
+    const categoriesStore = useCategoriesStore();
+    const allCategories =
+        // Meta
+        useMeta({ title: 'Dropdown' });
     useMeta({ title: 'Basic Table' });
 
     // Columnas y filas de la tabla
@@ -132,6 +143,8 @@
 
     onMounted(async () => {
         await subcategoriesStore.read();
+        categoriesStore.filters.per_page = 1000;
+        await categoriesStore.read();
     });
 
     // FILTROS

@@ -33,7 +33,7 @@ export const useSubcategoriesStore = defineStore('subcategories', {
                 console.error(`Un error ha ocurrido: ${error}`);
             }
         },
-        async addNew(idCategoria: number, nombre: string): Promise<{ message: string }> {
+        async addNew(idCategoria: number, nombreSubcategoria: string): Promise<{ message: string }> {
             console.log(idCategoria);
             try {
                 this.isLoading = true;
@@ -43,7 +43,7 @@ export const useSubcategoriesStore = defineStore('subcategories', {
                     url: this.url, // Endpoint para crear una categoría
                     data: {
                         id_categoria: idCategoria,
-                        nombre: nombre,
+                        nombre: nombreSubcategoria,
                     }, // El cuerpo de la solicitud
                 });
                 this.isLoading = false;
