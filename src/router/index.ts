@@ -42,6 +42,12 @@ const routes: RouteRecordRaw[] = [
         component: NuevoProducto,
     },
     {
+        path: '/EditarProducto/:id',
+        name: 'EditarProducto',
+
+        component: NuevoProducto,
+    },
+    {
         path: '/ListadoCompras',
         name: 'ListadoCompras',
 

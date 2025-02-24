@@ -40,7 +40,6 @@ export const useConceptStore = defineStore('conceptos', {
                 this.dataConceps.subcategory = data.subcategorias || [];
                 this.dataConceps.condition = data.condiciones || [];
                 this.dataConceps.type = data.tipos_orden || [];
-                console.log('data', data);
             } catch (error: any) {
                 console.error('Error al obtener fabricantes:', error?.response?.data || error.message);
                 modalStore.showHideDialog('hide');

@@ -84,13 +84,11 @@
                     <!-- Acciones -->
                     <template #acciones="data">
                         <div class="grid grid-cols-3 gap-4">
-                            <router-link to="/NuevoProducto" class="flex items-center">
-                                <button
-                                    type="button"
-                                    class="w-fit p-2 rounded-full border-amarillo text-yellow_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
-                                >
-                                    <IconEdit />
-                                </button>
+                            <router-link
+                                :to="{ name: 'EditarProducto', params: { id: data.value.id_producto } }"
+                                class="flex items-center w-fit p-2 rounded-full border-amarillo text-yellow_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
+                            >
+                                <IconEdit />
                             </router-link>
                             <button
                                 type="button"
@@ -184,6 +182,7 @@
     import IconSearch from '@/components/icon/icon-search.vue';
     import IconBookmark from '@/components/icon/icon-bookmark.vue';
     import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogOverlay } from '@headlessui/vue';
+    import { useRouter } from 'vue-router';
 
     import '@bhplugin/vue3-datatable/dist/style.css';
 
@@ -191,6 +190,7 @@
     const productStore = useProductsStore();
     const conceptStore = useConceptStore();
     const selectedManufacturer = ref<Fabricante | null>(null);
+    const router = useRouter();
 
     // Computed para obtener categorías desde el store
     const manufacturer = computed(() => conceptStore.getAllManufacturers);
@@ -247,6 +247,52 @@
         { field: 'ubicacion', title: 'Ubic.' },
         { field: 'acciones', title: 'Acciones' },
     ]);
+
+    // ----> EDITAR PRODUCTO <----
+
+    const oProduct = reactive({
+        nombre: '',
+        numero_parte: '',
+        id_categoria: null,
+        id_subcategoria: null,
+        id_fabricante: null,
+        id_condicion: null,
+        id_serie: null,
+        sku: '',
+        descripcion: '',
+        revision: 0,
+        ubicacion: '',
+        comentarios: '',
+        inventario: 0,
+        costo: 0,
+        precio: 0,
+        precio_venta: 0,
+        seriales: '',
+        ebay_listing_id: 0,
+        fecha_alta: new Date().toISOString().split('T')[0],
+    });
+
+    // const handleEditProduct = (data: any) => {
+    //     oProduct.nombre = data?.value?.nombre || '';
+    //     oProduct.numero_parte = data?.value?.numero_parte || '';
+    //     oProduct.id_categoria = data?.value?.id_categoria || null;
+    //     oProduct.id_subcategoria = data?.value?.id_subcategoria || null;
+    //     oProduct.id_fabricante = data?.value?.id_fabricante || null;
+    //     oProduct.id_condicion = data?.value?.id_condicion || null;
+    //     oProduct.id_serie = data?.value?.id_serie || null;
+    //     oProduct.sku = data?.value?.sku || '';
+    //     oProduct.descripcion = data?.value?.descripcion || '';
+    //     oProduct.revision = data?.value?.revision || null;
+    //     oProduct.ubicacion = data?.value?.ubicacion || '';
+    //     oProduct.comentarios = data?.value?.comentarios || '';
+    //     oProduct.inventario = data?.value?.inventario || null;
+    //     oProduct.costo = data?.value?.costo || null;
+    //     oProduct.precio = data?.value?.precio || null;
+    //     oProduct.precio_venta = data?.value?.precio_venta || null;
+    //     oProduct.seriales = data?.value?.seriales || '';
+    //     oProduct.ebay_listing_id = data?.value?.ebay_listing_id || null;
+    //     oProduct.fecha_alta = data?.value?.fecha_alta || '';
+    // };
 </script>
 
 <style lang="scss" scoped>

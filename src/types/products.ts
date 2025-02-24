@@ -1,4 +1,3 @@
-
 export interface Product {
     image: string;
     id_producto: number;
@@ -26,7 +25,6 @@ export interface Product {
     quantity: number;
 }
 
-
 export interface productsData {
     current_page: number;
     from: number;
@@ -43,4 +41,3 @@ export interface ProductState {
     };
     cartProducts: Product[];
 }
-
