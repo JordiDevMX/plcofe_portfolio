@@ -72,8 +72,9 @@ export const useProductsStore = defineStore('products', {
             }
         },
         async editProduct(id: number, formData: { imagenes: Array<string>; imagen_principal: string; [key: string]: any }): Promise<any> {
+            // SE ESTA HACIENDO LA DECONSTRUCCION PARA CREAR UN NUEVO OBJETO SIN IMAGENES
             const { imagenes, imagen_principal, ...oProductoSinImagenes } = formData;
-            console.log(id, oProductoSinImagenes);
+
             try {
                 const data = await solicitudServidor({
                     method: 'PUT',
@@ -84,6 +85,24 @@ export const useProductsStore = defineStore('products', {
             } catch (error) {
                 console.error(`Ah ocurrido un error: ${error}`);
                 return { message: 'Error al editar el producto' };
+            }
+        },
+        async addImage(id: number, formData: { imagenes: Array<any> }) {
+            const imgsToUpload = formData.imagenes.filter((img: any) => img.file).map((img) => img.file);
+
+            const formImgs = new FormData();
+            imgsToUpload.forEach((img) => formImgs.append('imagenes[]', img));
+
+            try {
+                const data = await solicitudServidor({
+                    method: 'POST',
+                    url: `/api/productos/${id}/add-images`,
+                    data: formImgs,
+                });
+                return data;
+            } catch (error) {
+                console.error(`Ha ocurrido un error: ${error}`);
+                return { message: 'Error al editar las imágenes del producto' };
             }
         },
     },

@@ -18,11 +18,13 @@
                     <div class="mb-5 flex md:justify-end md:col-span-2">
                         <div class="flex justify-end items-center w-full">
                             <router-link to="/productos" class="flex items-center">
+                                <!-- FIXME: BOTON DE TIPO BOTON? 🤯-->
                                 <button type="button" class="btn bg-blue_plcco shadow-inherit mr-2 text-white border-principalflex items-center">
                                     <IconX class="mr-2" />
                                     Cancelar
                                 </button>
                             </router-link>
+
                             <button type="submit" class="btn bg-skyblue_plcco shadow-inherit mr-2 text-white border-principal flex items-center">
                                 <IconSave class="mr-2" />
                                 Guardar
@@ -41,15 +43,15 @@
                 <div class="grid grid-cols-4 gap-3">
                     <div class="mb-5">
                         <label>N° Parte</label>
-                        <input type="text" class="form-input border-2" maxlength="50" v-model="oNewProduct.numero_parte" />
+                        <input type="text" class="form-input border-2" maxlength="50" v-model="oProduct.numero_parte" />
                     </div>
                     <div class="mb-5">
                         <label>Nombre</label>
-                        <input type="text" class="form-input border-2" maxlength="50" v-model="oNewProduct.nombre" />
+                        <input type="text" class="form-input border-2" maxlength="50" v-model="oProduct.nombre" />
                     </div>
                     <div class="mb-5">
                         <label>Selecciona una Serie:</label>
-                        <select v-model="oNewProduct.id_serie" class="form-select text-white-dark border-2">
+                        <select v-model="oProduct.id_serie" class="form-select text-white-dark border-2">
                             <option v-for="series in series" :key="series.id_serie" :value="series.id_serie">
                                 {{ series.nombre }}
                             </option>
@@ -57,7 +59,7 @@
                     </div>
                     <div class="mb-5">
                         <label>Selecciona un Fabricante:</label>
-                        <select v-model="oNewProduct.id_fabricante" class="form-select text-white-dark border-2">
+                        <select v-model="oProduct.id_fabricante" class="form-select text-white-dark border-2">
                             <option v-for="manufacturer in manufacturer" :value="manufacturer.id_fabricante">
                                 {{ manufacturer.nombre }}
                             </option>
@@ -71,7 +73,7 @@
                 <div class="grid grid-cols-4 gap-3">
                     <div class="mb-5">
                         <label>Selecciona una Categoría:</label>
-                        <select v-model="oNewProduct.id_categoria" class="form-select text-white-dark border-2">
+                        <select v-model="oProduct.id_categoria" class="form-select text-white-dark border-2">
                             <option v-for="category in category" :value="category.id_categoria">
                                 {{ category.nombre }}
                             </option>
@@ -79,7 +81,7 @@
                     </div>
                     <div class="mb-5">
                         <label>Selecciona una Subcategoría:</label>
-                        <select v-model="oNewProduct.id_subcategoria" class="form-select text-white-dark border-2">
+                        <select v-model="oProduct.id_subcategoria" class="form-select text-white-dark border-2">
                             <option v-for="subcategory in subcategory" :value="subcategory.id_categoria">
                                 {{ subcategory.nombre }}
                             </option>
@@ -87,11 +89,11 @@
                     </div>
                     <div class="mb-5">
                         <label>Revisión</label>
-                        <input type="number" class="form-input border-2" maxlength="50" v-model="oNewProduct.revision" />
+                        <input type="number" class="form-input border-2" maxlength="50" v-model="oProduct.revision" />
                     </div>
                     <div class="mb-5">
                         <label>Selecciona una Condición:</label>
-                        <select v-model="oNewProduct.id_condicion" class="form-select text-white-dark border-2">
+                        <select v-model="oProduct.id_condicion" class="form-select text-white-dark border-2">
                             <option v-for="condition in condition" :value="condition.id_condicion">
                                 {{ condition.nombre }}
                             </option>
@@ -109,7 +111,7 @@
                         rows="2"
                         class="form-textarea border-2 resize-none overflow-hidden"
                         placeholder="Descripción..."
-                        v-model="oNewProduct.descripcion"
+                        v-model="oProduct.descripcion"
                     ></textarea>
                 </div>
             </div>
@@ -121,7 +123,7 @@
                 <div class="grid grid-cols-4 gap-3">
                     <div class="mb-5">
                         <label>Cantidad</label>
-                        <input type="number" class="form-input border-2" maxlength="50" v-model="oNewProduct.inventario" />
+                        <input type="number" class="form-input border-2" maxlength="50" v-model="oProduct.inventario" />
                     </div>
                     <div class="mb-5">
                         <label>Costo</label>
@@ -135,7 +137,7 @@
                                 type="number"
                                 class="form-input ltr:rounded-l-none rtl:rounded-r-none flex-1 border-2"
                                 maxlength="50"
-                                v-model="oNewProduct.costo"
+                                v-model="oProduct.costo"
                             />
                         </div>
                     </div>
@@ -151,13 +153,13 @@
                                 type="number"
                                 class="form-input ltr:rounded-l-none rtl:rounded-r-none flex-1 border-2"
                                 maxlength="50"
-                                v-model="oNewProduct.precio"
+                                v-model="oProduct.precio"
                             />
                         </div>
                     </div>
                     <div class="mb-5">
                         <label>Ubicación</label>
-                        <input type="text" class="form-input border-2" maxlength="50" v-model="oNewProduct.ubicacion" />
+                        <input type="text" class="form-input border-2" maxlength="50" v-model="oProduct.ubicacion" />
                     </div>
                 </div>
             </div>
@@ -166,11 +168,11 @@
             <div class="grid grid-cols-2 gap-3">
                 <div class="mb-5">
                     <label>Seriales</label>
-                    <input type="text" class="form-input border-2" maxlength="50" v-model="oNewProduct.seriales" />
+                    <input type="text" class="form-input border-2" maxlength="50" v-model="oProduct.seriales" />
                 </div>
                 <div class="mb-5">
                     <label>SKU</label>
-                    <input type="text" class="form-input border-2" maxlength="50" v-model="oNewProduct.sku" />
+                    <input type="text" class="form-input border-2" maxlength="50" v-model="oProduct.sku" />
                 </div>
             </div>
 
@@ -178,7 +180,7 @@
             <div class="row-span-1">
                 <div class="mb-5">
                     <label>Comentarios</label>
-                    <textarea id="ctnTextarea" rows="2" class="form-textarea border-2 resize-none overflow-hidden" v-model="oNewProduct.comentarios"></textarea>
+                    <textarea id="ctnTextarea" rows="2" class="form-textarea border-2 resize-none overflow-hidden" v-model="oProduct.comentarios"></textarea>
                 </div>
             </div>
 
@@ -188,7 +190,7 @@
                     <div class="grid grid-cols-2">
                         <div>
                             <label class="flex items-center cursor-pointer">
-                                <input type="checkbox" name="custom_radio2" class="form-radio border-2" v-model="oNewProduct.ebay_listing_id" />
+                                <input type="checkbox" name="custom_radio2" class="form-radio border-2" v-model="oProduct.ebay_listing_id" />
                                 <span class="text-dark">Subir a Ebay</span>
                             </label>
                         </div>
@@ -198,7 +200,7 @@
                     <div class="grid grid-cols-2">
                         <div>
                             <label class="flex items-center cursor-pointer">
-                                <input type="checkbox" name="custom_radio2" class="form-radio border-2" v-model="oNewProduct.sku" />
+                                <input type="checkbox" name="custom_radio2" class="form-radio border-2" v-model="oProduct.sku" />
                                 <span class="text-dark">Subir a plcco.com.mx</span>
                             </label>
                         </div>
@@ -207,29 +209,26 @@
             </div>
 
             <!-- Fila 5 - Sección de carga de imágenes -->
-            <!-- Esta seccion no aparecera si se esta editando un producto -->
-            <template v-if="route.name !== 'EditarProducto'">
-                <div class="mb-5">
-                    <button type="button" class="btn shadow-inherit mr-2 text-principal border-principalflex items-center" @click.prevent="triggerFileInput">
-                        <IconGallery class="mr-2" />
-                        Añadir Imágenes
-                    </button>
-                    <input ref="fileInput" type="file" class="hidden" multiple accept="image/*" @change="handleFileUpload" />
-                </div>
+            <div class="mb-5">
+                <button type="button" class="btn shadow-inherit mr-2 text-principal border-principalflex items-center" @click.prevent="triggerFileInput">
+                    <IconGallery class="mr-2" />
+                    Añadir Imágenes
+                </button>
+                <input ref="fileInput" type="file" class="hidden" multiple accept="image/*" @change="handleFileUpload" />
+            </div>
 
-                <!-- Fila 6 - Mostrar imágenes seleccionadas -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <div v-for="(image, index) in images" :key="index" class="relative group">
-                        <img :src="image.url" alt="Imagen" class="rounded-md border border-gray-300 w-full h-40 object-cover" />
-                        <button
-                            class="absolute top-1 right-1 bg-botonNegro text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition"
-                            @click.prevent="removeImage(index)"
-                        >
-                            ✕
-                        </button>
-                    </div>
+            <!-- Fila 6 - Mostrar imágenes seleccionadas -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div v-for="(image, index) in images" :key="index" class="relative group">
+                    <img :src="image.url" alt="Imagen" class="rounded-md border border-gray-300 w-full h-40 object-cover" />
+                    <button
+                        class="absolute top-1 right-1 bg-botonNegro text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition"
+                        @click.prevent="removeImage(index)"
+                    >
+                        ✕
+                    </button>
                 </div>
-            </template>
+            </div>
         </form>
     </section>
 </template>
@@ -240,16 +239,69 @@
     import IconX from '@/components/icon/icon-x.vue';
     import { useConceptStore } from '@/stores/conceptStore';
     import { computed, onMounted, reactive, ref } from 'vue';
-    import { customSwal } from '@/mixins/generalfunctions';
+    import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
     import { useProductsStore } from '@/stores/productStore';
-    import { useRoute } from 'vue-router';
+    import { RouteLocation, useRoute, useRouter } from 'vue-router';
 
     const conceptStore = useConceptStore();
     const productStore = useProductsStore();
     const route = useRoute();
+    const router = useRouter();
 
-    // Datos reactivos del producto
-    const oNewProduct = reactive({
+    // Datos obtenidos de la API
+    const series = computed(() => conceptStore.getAllSeries);
+    const manufacturer = computed(() => conceptStore.getAllManufacturers);
+    const category = computed(() => conceptStore.getAllCategories);
+    const subcategory = computed(() => conceptStore.getAllSubcategories);
+    const condition = computed(() => conceptStore.getAllConditions);
+
+    // Imágenes
+    const fileInput = ref<HTMLInputElement | null>(null);
+    const images = ref<{ url: string; file: File; id_imagen?: number; thumbnail_url?: string }[]>([]);
+
+    // VARIABLE PARA SABER SI EL USUARIO HIZO CAMBIOS EN IMAGENES
+    let bChangesOnImgs = false;
+
+    // Función para activar el input de archivos
+    const triggerFileInput = () => {
+        fileInput.value?.click();
+        return (bChangesOnImgs = true);
+    };
+
+    // Función para manejar la carga de archivos
+    const handleFileUpload = (event: Event) => {
+        const files = (event.target as HTMLInputElement).files;
+        if (files) {
+            Array.from(files).forEach((file) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    images.value.push({ url: e.target?.result as string, file });
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+        // REESTABLECER EL VALOR DEL INPUT FILE PARA PERMITIR SUBIR LAS MISMAS IMAGENES
+        (event.target as HTMLInputElement).value = '';
+    };
+
+    // Función para eliminar una imagen
+    const removeImage = (index: number) => {
+        images.value.splice(index, 1);
+        return (bChangesOnImgs = true);
+    };
+
+    onMounted(async () => {
+        conceptStore.readAllConcepts();
+        // VALIDACION PARA SABER SI VOY A EDITAR
+        if (route.name === 'EditarProducto') {
+            if (!route.params.id) return console.error('No se recibio el ID del producto a editar');
+            handleEditProduct(Number(route.params.id));
+        }
+    });
+
+    // ----> NUEVA MANERA DE ENVIAR INFO DE PRODUCTO <----
+
+    const oProduct = reactive({
         nombre: '',
         numero_parte: '',
         id_categoria: null,
@@ -273,43 +325,6 @@
         imagen_principal: '',
     });
 
-    // Datos obtenidos de la API
-    const series = computed(() => conceptStore.getAllSeries);
-    const manufacturer = computed(() => conceptStore.getAllManufacturers);
-    const category = computed(() => conceptStore.getAllCategories);
-    const subcategory = computed(() => conceptStore.getAllSubcategories);
-    const condition = computed(() => conceptStore.getAllConditions);
-
-    // Imágenes
-    const fileInput = ref<HTMLInputElement | null>(null);
-    const images = ref<{ url: string; file: File; id_imagen?: number; thumbnail_url?: string }[]>([]);
-
-    // Función para activar el input de archivos
-    const triggerFileInput = () => fileInput.value?.click();
-
-    // Función para manejar la carga de archivos
-    const handleFileUpload = (event: Event) => {
-        const files = (event.target as HTMLInputElement).files;
-        if (files) {
-            Array.from(files).forEach((file) => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    images.value.push({ url: e.target?.result as string, file });
-                };
-                reader.readAsDataURL(file);
-            });
-        }
-        // REESTABLECER EL VALOR DEL INPUT FILE PARA PERMITIR SUBIR LAS MISMAS IMAGENES
-        (event.target as HTMLInputElement).value = '';
-    };
-
-    // Función para eliminar una imagen
-    const removeImage = (index: number) => {
-        images.value.splice(index, 1);
-    };
-
-    // ----> NUEVA MANERA DE ENVIAR INFO DE PRODUCTO <----
-
     // VALIDACION DE DATOS DE LA FORM
     const formDataValidation = () => {
         const requiredFields = {
@@ -325,9 +340,9 @@
         };
 
         for (const field in requiredFields) {
-            if (!oNewProduct[field] || oNewProduct[field] <= 0 || images.value.length <= 0) {
+            if (!oProduct[field] || oProduct[field] <= 0 || oProduct.imagenes.length <= 0) {
                 let message =
-                    !oNewProduct[field] || oNewProduct[field] <= 0
+                    !oProduct[field] || oProduct[field] <= 0
                         ? `Revisa que el campo ${requiredFields[field]} esté bien llenado`
                         : 'Asegurate de añadir al menos una imagen al producto';
                 customSwal({
@@ -337,68 +352,76 @@
                 return false;
             }
         }
+
         return true;
     };
-
-    async function handleSaveProduct(modo: any) {
+    async function handleSaveProduct(sModo: RouteLocation) {
+        // SOLO CONTINUA SI TODOS LOS CAMPOS OBLIGATORIOS TIENEN DATOS VALIDOS
+        const idProducto = Number(sModo.params.id);
         const response = formDataValidation();
         if (response) {
             let formData = new FormData();
 
-            for (let iDato in oNewProduct) {
-                formData.append(iDato, oNewProduct[iDato]);
+            // ACTUALIZA LOS DATOS DE LA FORM EN BASE A LAS PROPIEDADES DE oProduct
+            for (let iDato in oProduct) {
+                formData.append(iDato, oProduct[iDato]);
             }
 
-            // AGREGANDO IMAGENES A LA FORM
+            // SOLO SI EL USUARIO AGREGÓ IMAGENES SE EJECUTA ESTO
             if (images.value.length > 1) {
+                // AGREGANDO IMAGENES A LA FORM
                 images.value.forEach((image, index) => {
                     index === 0 ? formData.append(`imagen_principal`, images.value[0].file) : formData.append(`imagenes[${index - 1}]`, image.file);
                 });
             }
 
-            formData.append(`imagen_principal`, images.value[0].file);
+            // SOLO SI EL PRODUCTO A EDITAR TIENE UNA IMAGEN PRINCIPAL SE AGREGA A LOS DATOS DE LA FORM
+            if (oProduct.imagen_principal) formData.append(`imagen_principal`, images.value[0].file);
 
-            if (modo.name === 'EditarProducto') {
-                const idProducto = modo.params.id;
-                productStore.editProduct(idProducto, oNewProduct);
+            // SI SE ESTA EDITANDO UN PRODUCTO, HACER LO SIGUIENTE:
+            if (sModo.name === 'EditarProducto') {
+                console.log('Producto Editado Con Exito!');
+                // const response = await productStore.editProduct(idProducto, formData);
+                productStore.editProduct(idProducto, oProduct);
+                if (bChangesOnImgs) productStore.addImage(idProducto, oProduct);
+                showActionTakenModal({
+                    title: 'Producto editado con exito!',
+                    // title: response.message,
+                });
             }
+            // REGRESA AL USUARIO A LA PAGINA PRODUCTOS
+            // router.push('/productos');
         }
     }
 
     // ----> EDITANDO PRODUCTOS <----
 
-    // Cargar datos al montar el componente
-    onMounted(async () => {
-        conceptStore.readAllConcepts();
-        // VALIDACION PARA SABER SI VOY A EDITAR
-        if (route.name === 'EditarProducto') {
-            if (!route.params.id) return console.error('No se recibio el ID del producto a editar');
-            handleEditProduct(Number(route.params.id));
-        }
-    });
-
     const handleEditProduct = async (id: number) => {
         const data = await productStore.readDetailedProduct(id);
 
-        oNewProduct.nombre = data?.nombre || '';
-        oNewProduct.numero_parte = data?.numero_parte || '';
-        oNewProduct.id_categoria = data?.id_categoria || null;
-        oNewProduct.id_subcategoria = data?.id_subcategoria || null;
-        oNewProduct.id_fabricante = data?.id_fabricante || null;
-        oNewProduct.id_condicion = data?.id_condicion || null;
-        oNewProduct.id_serie = data?.id_serie || null;
-        oNewProduct.sku = data?.sku || '';
-        oNewProduct.descripcion = data?.descripcion || '';
-        oNewProduct.revision = data?.revision || null;
-        oNewProduct.ubicacion = data?.ubicacion || '';
-        oNewProduct.comentarios = data?.comentarios || '';
-        oNewProduct.inventario = data?.inventario || null;
-        oNewProduct.costo = data?.costo || null;
-        oNewProduct.precio = data?.precio || null;
-        oNewProduct.precio_venta = data?.precio_venta || null;
-        oNewProduct.seriales = data?.seriales || '';
-        oNewProduct.ebay_listing_id = data?.ebay_listing_id || null;
-        oNewProduct.fecha_alta = data?.fecha_alta || '';
-        oNewProduct.imagenes = data?.imagenes || [];
+        oProduct.nombre = data?.nombre || '';
+        oProduct.numero_parte = data?.numero_parte || '';
+        oProduct.id_categoria = data?.id_categoria || null;
+        oProduct.id_subcategoria = data?.id_subcategoria || null;
+        oProduct.id_fabricante = data?.id_fabricante || null;
+        oProduct.id_condicion = data?.id_condicion || null;
+        oProduct.id_serie = data?.id_serie || null;
+        oProduct.sku = data?.sku || '';
+        oProduct.descripcion = data?.descripcion || '';
+        oProduct.revision = data?.revision || null;
+        oProduct.ubicacion = data?.ubicacion || '';
+        oProduct.comentarios = data?.comentarios || '';
+        oProduct.inventario = data?.inventario || null;
+        oProduct.costo = data?.costo || null;
+        oProduct.precio = data?.precio || null;
+        oProduct.precio_venta = data?.precio_venta || null;
+        oProduct.seriales = data?.seriales || '';
+        oProduct.ebay_listing_id = data?.ebay_listing_id || null;
+        oProduct.fecha_alta = data?.fecha_alta || '';
+        oProduct.imagenes = data?.imagenes || [];
+        // oNewProduct.imagen_principal = data?.imagen_principal || '';
+
+        images.value = data?.imagenes;
+        // console.log(images, oProduct);
     };
 </script>

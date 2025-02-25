@@ -144,7 +144,7 @@
      * @returns {Promise<void>} A promise that resolves when the data has been retrieved.
      */
     const handleSelectionFilter = async (): Promise<void> => {
-        await handlePageChange({ current_page: categoriesStore.getCurrentPage });
+        await handlePageChange({ current_page: 1 });
     };
 
     // PAGINACION
