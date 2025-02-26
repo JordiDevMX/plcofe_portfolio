@@ -184,9 +184,9 @@
             </div>
 
             <!-- Fila 4 - Subir a Ebay y plcco.com.mx -->
-            <div class="row-span-1">
+            <div class="row-span-1 w-40">
                 <div class="mb-5">
-                    <div class="grid grid-cols-2">
+                    <div class="grid grid-cols-1">
                         <div>
                             <label class="flex items-center cursor-pointer">
                                 <input type="checkbox" name="custom_radio2" class="form-radio border-2" v-model="oProduct.ebay_listing_id" />
@@ -196,7 +196,7 @@
                     </div>
                 </div>
                 <div class="mb-5">
-                    <div class="grid grid-cols-2">
+                    <div class="grid grid-cols-1">
                         <div>
                             <label class="flex items-center cursor-pointer">
                                 <input type="checkbox" name="custom_radio2" class="form-radio border-2" v-model="oProduct.sku" />
@@ -213,10 +213,6 @@
                     <IconGallery class="mr-2" />
                     Añadir Imágenes
                 </button>
-                <button class="btn shadow-inherit mr-2 text-principal border-principalflex items-center" @click.prevent="handleImageCase">
-                    <IconSave class="mr-2" />
-                    Guardar Imágenes
-                </button>
                 <input ref="fileInput" type="file" class="hidden" multiple accept="image/*" @change="handleFileUpload" />
             </div>
 
@@ -231,6 +227,10 @@
                         ✕
                     </button>
                 </div>
+            </div>
+            <!-- INDICADOR DE CARGA DE IMAGENES -->
+            <div v-if="isImgLoading" class="flex items-center justify-center border border-gray-300 rounded-md w-full h-40 bg-gray-50">
+                <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
             </div>
         </form>
     </section>
@@ -273,18 +273,90 @@
     // VARIABLES PARA GUARDAR IMAGENES
     const fileInput = ref<HTMLInputElement | null>(null);
     const newImages = ref<{ url: string; file: File; id_imagen?: number; thumbnail_url?: string }[]>([]);
+    const uploadImages = ref<{ url: string; file: File; id_imagen?: number; thumbnail_url?: string }[]>([]);
     const allImgs = computed(() => [...oProduct.imagenes, ...newImages.value]);
+    // INDICADOR DE CARGA DE IMAGENES
+    const isImgLoading = ref(false);
+
+    const removeImage = (index: number) => {
+        index < oProduct.imagenes.length ? oProduct.imagenes.splice(index, 1) : newImages.value.splice(index - oProduct.imagenes.length, 1);
+    };
 
     // Función para activar el input de archivos
     const triggerFileInput = () => {
         fileInput.value?.click();
     };
 
-    // Función para manejar la carga de archivos
     const handleFileUpload = (event: Event) => {
         const files = (event.target as HTMLInputElement).files;
+
+        if (route.name === 'EditarProducto') {
+            handleImageUpload(files);
+        } else {
+            handleRenderImage(files);
+        }
+
+        // REESTABLECER EL VALOR DEL INPUT FILE PARA PERMITIR SUBIR LAS MISMAS IMAGENES
+        (event.target as HTMLInputElement).value = '';
+    };
+
+    async function handleImageUpload(files: any) {
         if (files) {
-            Array.from(files).forEach((file) => {
+            isImgLoading.value = true;
+
+            const fileArray = Array.from(files);
+
+            try {
+                // PARA EVITAR USAR .THEN, DEFINO LOS RESULTADOS DE ACUERDO A LO QUE
+                // REGRESE LA PROMESA
+                const results = await Promise.all(
+                    fileArray.map(
+                        (file: any) =>
+                            new Promise<{ url: string; file: File }>((resolve, reject) => {
+                                const reader = new FileReader();
+                                reader.onload = (e) =>
+                                    resolve({
+                                        url: e?.target?.result as string,
+                                        file: file,
+                                    });
+                                reader.onerror = reject;
+                                reader.readAsDataURL(file);
+                            }),
+                    ),
+                );
+
+                results.forEach((oResult) => {
+                    uploadImages.value.push({ url: oResult.url, file: oResult.file });
+                });
+
+                const response = await productStore.addImage(sIdProducto as string, uploadImages);
+                let msg;
+                let icon;
+
+                if (response) {
+                    handleRenderImage(fileArray);
+                    msg = 'Imagen agregada!';
+                    icon = 'success';
+                } else {
+                    console.error('Error al subir imágenes');
+                    msg = 'Ocurrio un error al agregar la imagen';
+                    icon = 'error';
+                }
+                customSwal({
+                    title: msg,
+                    icon: icon,
+                });
+            } catch (error) {
+                console.error('Error en el proceso de carga:', error);
+            } finally {
+                isImgLoading.value = false;
+            }
+        }
+    }
+
+    const handleRenderImage = (files: any) => {
+        if (files) {
+            Array.from(files).forEach((file: any) => {
                 const reader = new FileReader();
                 reader.onload = (e) => {
                     newImages.value.push({ url: e.target?.result as string, file });
@@ -292,36 +364,7 @@
                 reader.readAsDataURL(file);
             });
         }
-        // REESTABLECER EL VALOR DEL INPUT FILE PARA PERMITIR SUBIR LAS MISMAS IMAGENES
-        (event.target as HTMLInputElement).value = '';
     };
-
-    const removeImage = (index: number) => {
-        if (index < oProduct.imagenes.length) {
-            oProduct.imagenes.splice(index, 1);
-        } else {
-            newImages.value.splice(index - oProduct.imagenes.length, 1);
-        }
-    };
-
-    async function handleImageCase() {
-        if (newImages.value.length <= 0) {
-            return customSwal({
-                title: `Asegurate de añadir 1 imagen nueva como minimo`,
-                icon: 'error',
-            });
-        }
-        await productStore.addImage(sIdProducto as string, newImages);
-        updateProductImgs(newImages);
-    }
-
-    function updateProductImgs(newImgs: Ref) {
-        newImgs.value.forEach((img) => oProduct.imagenes.push(img));
-        showActionTakenModal({
-            title: 'Imagenes del producto editadas con exito!',
-        });
-        newImages.value = [];
-    }
 
     // ----> MANEJO DE INFO DE PRODUCTO <----
 
@@ -388,7 +431,8 @@
                 });
             }
             // REGRESA AL USUARIO A LA PAGINA PRODUCTOS
-            // router.push('/productos');
+
+            router.push('/productos');
         }
     }
 
