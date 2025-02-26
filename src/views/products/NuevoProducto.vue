@@ -9,7 +9,7 @@
     </ul>
 
     <section class="panel my-5 p-5 border-2">
-        <form @submit.prevent="handleSaveProduct(route)" class="grid gap-3">
+        <form @submit.prevent="handleSaveChanges(route)" class="grid gap-3">
             <div class="row-span-1">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div class="mb-5 md:col-span-1">
@@ -18,8 +18,7 @@
                     <div class="mb-5 flex md:justify-end md:col-span-2">
                         <div class="flex justify-end items-center w-full">
                             <router-link to="/productos" class="flex items-center">
-                                <!-- FIXME: BOTON DE TIPO BOTON? 🤯-->
-                                <button type="button" class="btn bg-blue_plcco shadow-inherit mr-2 text-white border-principalflex items-center">
+                                <button class="btn bg-blue_plcco shadow-inherit mr-2 text-white border-principalflex items-center">
                                     <IconX class="mr-2" />
                                     Cancelar
                                 </button>
@@ -209,17 +208,21 @@
             </div>
 
             <!-- Fila 5 - Sección de carga de imágenes -->
-            <div class="mb-5">
-                <button type="button" class="btn shadow-inherit mr-2 text-principal border-principalflex items-center" @click.prevent="triggerFileInput">
+            <div class="mb-5 flex">
+                <button class="btn shadow-inherit mr-2 text-principal border-principalflex items-center" @click.prevent="triggerFileInput">
                     <IconGallery class="mr-2" />
                     Añadir Imágenes
+                </button>
+                <button class="btn shadow-inherit mr-2 text-principal border-principalflex items-center" @click.prevent="handleImageCase">
+                    <IconSave class="mr-2" />
+                    Guardar Imágenes
                 </button>
                 <input ref="fileInput" type="file" class="hidden" multiple accept="image/*" @change="handleFileUpload" />
             </div>
 
             <!-- Fila 6 - Mostrar imágenes seleccionadas -->
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div v-for="(image, index) in images" :key="index" class="relative group">
+                <div v-for="(image, index) in allImgs" :key="index" class="relative group">
                     <img :src="image.url" alt="Imagen" class="rounded-md border border-gray-300 w-full h-40 object-cover" />
                     <button
                         class="absolute top-1 right-1 bg-botonNegro text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition"
@@ -238,7 +241,7 @@
     import IconSave from '@/components/icon/icon-save.vue';
     import IconX from '@/components/icon/icon-x.vue';
     import { useConceptStore } from '@/stores/conceptStore';
-    import { computed, onMounted, reactive, ref } from 'vue';
+    import { computed, onMounted, reactive, Ref, ref } from 'vue';
     import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
     import { useProductsStore } from '@/stores/productStore';
     import { RouteLocation, useRoute, useRouter } from 'vue-router';
@@ -247,6 +250,7 @@
     const productStore = useProductsStore();
     const route = useRoute();
     const router = useRouter();
+    const sIdProducto = route.params.id as string;
 
     // Datos obtenidos de la API
     const series = computed(() => conceptStore.getAllSeries);
@@ -255,17 +259,25 @@
     const subcategory = computed(() => conceptStore.getAllSubcategories);
     const condition = computed(() => conceptStore.getAllConditions);
 
-    // Imágenes
-    const fileInput = ref<HTMLInputElement | null>(null);
-    const images = ref<{ url: string; file: File; id_imagen?: number; thumbnail_url?: string }[]>([]);
+    onMounted(async () => {
+        conceptStore.readAllConcepts();
+        // VALIDACION PARA SABER SI VOY A EDITAR
+        if (route.name === 'EditarProducto') {
+            if (!sIdProducto) return console.error('No se recibio el ID del producto a editar');
+            handleEditProduct(sIdProducto as string);
+        }
+    });
 
-    // VARIABLE PARA SABER SI EL USUARIO HIZO CAMBIOS EN IMAGENES
-    let bChangesOnImgs = false;
+    // ----> MANEJO DE IMAGENES <----
+
+    // VARIABLES PARA GUARDAR IMAGENES
+    const fileInput = ref<HTMLInputElement | null>(null);
+    const newImages = ref<{ url: string; file: File; id_imagen?: number; thumbnail_url?: string }[]>([]);
+    const allImgs = computed(() => [...oProduct.imagenes, ...newImages.value]);
 
     // Función para activar el input de archivos
     const triggerFileInput = () => {
         fileInput.value?.click();
-        return (bChangesOnImgs = true);
     };
 
     // Función para manejar la carga de archivos
@@ -275,7 +287,7 @@
             Array.from(files).forEach((file) => {
                 const reader = new FileReader();
                 reader.onload = (e) => {
-                    images.value.push({ url: e.target?.result as string, file });
+                    newImages.value.push({ url: e.target?.result as string, file });
                 };
                 reader.readAsDataURL(file);
             });
@@ -284,22 +296,34 @@
         (event.target as HTMLInputElement).value = '';
     };
 
-    // Función para eliminar una imagen
     const removeImage = (index: number) => {
-        images.value.splice(index, 1);
-        return (bChangesOnImgs = true);
+        if (index < oProduct.imagenes.length) {
+            oProduct.imagenes.splice(index, 1);
+        } else {
+            newImages.value.splice(index - oProduct.imagenes.length, 1);
+        }
     };
 
-    onMounted(async () => {
-        conceptStore.readAllConcepts();
-        // VALIDACION PARA SABER SI VOY A EDITAR
-        if (route.name === 'EditarProducto') {
-            if (!route.params.id) return console.error('No se recibio el ID del producto a editar');
-            handleEditProduct(Number(route.params.id));
+    async function handleImageCase() {
+        if (newImages.value.length <= 0) {
+            return customSwal({
+                title: `Asegurate de añadir 1 imagen nueva como minimo`,
+                icon: 'error',
+            });
         }
-    });
+        await productStore.addImage(sIdProducto as string, newImages);
+        updateProductImgs(newImages);
+    }
 
-    // ----> NUEVA MANERA DE ENVIAR INFO DE PRODUCTO <----
+    function updateProductImgs(newImgs: Ref) {
+        newImgs.value.forEach((img) => oProduct.imagenes.push(img));
+        showActionTakenModal({
+            title: 'Imagenes del producto editadas con exito!',
+        });
+        newImages.value = [];
+    }
+
+    // ----> MANEJO DE INFO DE PRODUCTO <----
 
     const oProduct = reactive({
         nombre: '',
@@ -340,53 +364,27 @@
         };
 
         for (const field in requiredFields) {
-            if (!oProduct[field] || oProduct[field] <= 0 || oProduct.imagenes.length <= 0) {
-                let message =
-                    !oProduct[field] || oProduct[field] <= 0
-                        ? `Revisa que el campo ${requiredFields[field]} esté bien llenado`
-                        : 'Asegurate de añadir al menos una imagen al producto';
+            if (!oProduct[field] || oProduct[field] <= 0) {
                 customSwal({
-                    title: message,
+                    title: `Revisa que el campo ${requiredFields[field]} esté bien llenado`,
                     icon: 'error',
                 });
                 return false;
             }
         }
-
         return true;
     };
-    async function handleSaveProduct(sModo: RouteLocation) {
+
+    async function handleSaveChanges(oModo: RouteLocation) {
         // SOLO CONTINUA SI TODOS LOS CAMPOS OBLIGATORIOS TIENEN DATOS VALIDOS
-        const idProducto = Number(sModo.params.id);
+        const idProducto = oModo.params.id;
         const response = formDataValidation();
         if (response) {
-            let formData = new FormData();
-
-            // ACTUALIZA LOS DATOS DE LA FORM EN BASE A LAS PROPIEDADES DE oProduct
-            for (let iDato in oProduct) {
-                formData.append(iDato, oProduct[iDato]);
-            }
-
-            // SOLO SI EL USUARIO AGREGÓ IMAGENES SE EJECUTA ESTO
-            if (images.value.length > 1) {
-                // AGREGANDO IMAGENES A LA FORM
-                images.value.forEach((image, index) => {
-                    index === 0 ? formData.append(`imagen_principal`, images.value[0].file) : formData.append(`imagenes[${index - 1}]`, image.file);
-                });
-            }
-
-            // SOLO SI EL PRODUCTO A EDITAR TIENE UNA IMAGEN PRINCIPAL SE AGREGA A LOS DATOS DE LA FORM
-            if (oProduct.imagen_principal) formData.append(`imagen_principal`, images.value[0].file);
-
             // SI SE ESTA EDITANDO UN PRODUCTO, HACER LO SIGUIENTE:
-            if (sModo.name === 'EditarProducto') {
-                console.log('Producto Editado Con Exito!');
-                // const response = await productStore.editProduct(idProducto, formData);
-                productStore.editProduct(idProducto, oProduct);
-                if (bChangesOnImgs) productStore.addImage(idProducto, oProduct);
+            if (oModo.name === 'EditarProducto') {
+                productStore.editProduct(idProducto as string, oProduct);
                 showActionTakenModal({
                     title: 'Producto editado con exito!',
-                    // title: response.message,
                 });
             }
             // REGRESA AL USUARIO A LA PAGINA PRODUCTOS
@@ -396,7 +394,7 @@
 
     // ----> EDITANDO PRODUCTOS <----
 
-    const handleEditProduct = async (id: number) => {
+    const handleEditProduct = async (id: string) => {
         const data = await productStore.readDetailedProduct(id);
 
         oProduct.nombre = data?.nombre || '';
@@ -420,8 +418,5 @@
         oProduct.fecha_alta = data?.fecha_alta || '';
         oProduct.imagenes = data?.imagenes || [];
         // oNewProduct.imagen_principal = data?.imagen_principal || '';
-
-        images.value = data?.imagenes;
-        // console.log(images, oProduct);
     };
 </script>

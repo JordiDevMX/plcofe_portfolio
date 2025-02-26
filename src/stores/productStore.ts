@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import authFunctions from '@/mixins/authFunction';
 import { useModalStore } from './modalStore';
 import { ProductState, Product, productsData } from '@/types/products';
+import { Ref } from 'vue';
 const { solicitudServidor } = authFunctions();
 
 export const useProductsStore = defineStore('products', {
@@ -17,7 +18,7 @@ export const useProductsStore = defineStore('products', {
         getCartCount: (state): any => state.cartProducts.reduce((total, item) => total + item.quantity, 0),
     },
     actions: {
-        //Obtener Listado de Productos
+        // Obtener Listado de Productos
         async readProducts(filters = {}): Promise<void> {
             const modalStore = useModalStore();
             const data = await solicitudServidor({
@@ -28,7 +29,7 @@ export const useProductsStore = defineStore('products', {
             modalStore.showHideDialog('hide');
             this.dataProducts.products = data;
         },
-        //Crear nuevo Producto
+        // Crear nuevo Producto
         async newProduct(data: any): Promise<any> {
             console.log('esto llega', data);
             const response = await solicitudServidor({
@@ -60,7 +61,7 @@ export const useProductsStore = defineStore('products', {
             // Mostrar el carrito actualizado en la consola
             console.log('Carrito actualizado:', this.cartProducts);
         },
-        async readDetailedProduct(id: number): Promise<any> {
+        async readDetailedProduct(id: string): Promise<any> {
             try {
                 const response = await solicitudServidor({
                     method: 'GET',
@@ -71,9 +72,9 @@ export const useProductsStore = defineStore('products', {
                 console.error(`Un error ha ocurrido: ${error}`);
             }
         },
-        async editProduct(id: number, formData: { imagenes: Array<string>; imagen_principal: string; [key: string]: any }): Promise<any> {
+        async editProduct(id: string, oProduct: { imagenes: Array<string>; imagen_principal: string; [key: string]: any }): Promise<any> {
             // SE ESTA HACIENDO LA DECONSTRUCCION PARA CREAR UN NUEVO OBJETO SIN IMAGENES
-            const { imagenes, imagen_principal, ...oProductoSinImagenes } = formData;
+            const { imagenes, imagen_principal, ...oProductoSinImagenes } = oProduct;
 
             try {
                 const data = await solicitudServidor({
@@ -87,11 +88,13 @@ export const useProductsStore = defineStore('products', {
                 return { message: 'Error al editar el producto' };
             }
         },
-        async addImage(id: number, formData: { imagenes: Array<any> }) {
-            const imgsToUpload = formData.imagenes.filter((img: any) => img.file).map((img) => img.file);
+        async addImage(id: string, newImages: Ref) {
+            // EXTRAYENDO SOLO LAS NUEVAS IMAGENES
+            const imgsToUpload = newImages.value.filter((img: any) => img.file).map((img) => img.file);
 
+            // GUARDANDO LAS NUEVAS IMAGENES EN LA FORM
             const formImgs = new FormData();
-            imgsToUpload.forEach((img) => formImgs.append('imagenes[]', img));
+            imgsToUpload.forEach((img, i) => formImgs.append(`imagenes[]`, img));
 
             try {
                 const data = await solicitudServidor({
