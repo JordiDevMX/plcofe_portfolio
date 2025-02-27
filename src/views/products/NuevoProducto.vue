@@ -227,10 +227,13 @@
                         ✕
                     </button>
                 </div>
-            </div>
-            <!-- INDICADOR DE CARGA DE IMAGENES -->
-            <div v-if="isImgLoading" class="flex items-center justify-center border border-gray-300 rounded-md w-full h-40 bg-gray-50">
-                <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+                <!-- INDICADOR DE CARGA DE IMAGENES -->
+                <dialog ref="modalWindowImgLoading" class="swal2-popup swal2-modal sweet-alerts swal2-show">
+                    <div class="flex flex-col gap-4 items-center justify-center w-48 h-40">
+                        <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+                        <p>Cargando...</p>
+                    </div>
+                </dialog>
             </div>
         </form>
     </section>
@@ -275,14 +278,41 @@
     const newImages = ref<{ url: string; file: File; id_imagen?: number; thumbnail_url?: string }[]>([]);
     const uploadImages = ref<{ url: string; file: File; id_imagen?: number; thumbnail_url?: string }[]>([]);
     const allImgs = computed(() => [...oProduct.imagenes, ...newImages.value]);
-    // INDICADOR DE CARGA DE IMAGENES
-    const isImgLoading = ref(false);
+    // INDICADORES DE CARGA DE IMAGENES
+    const modalWindowImgLoading = ref<HTMLDialogElement | null>(null);
 
-    const removeImage = (index: number) => {
-        index < oProduct.imagenes.length ? oProduct.imagenes.splice(index, 1) : newImages.value.splice(index - oProduct.imagenes.length, 1);
+    const openModalImg = () => {
+        modalWindowImgLoading.value?.showModal();
     };
 
-    // Función para activar el input de archivos
+    const closeModalImg = () => {
+        modalWindowImgLoading.value?.close();
+    };
+
+    const removeImage = async (index: number) => {
+        openModalImg();
+        let imagenPorEliminar;
+
+        // SI ES UNA IMAGEN YA EXISTENTE
+        if (index < oProduct.imagenes.length) {
+            imagenPorEliminar = oProduct.imagenes[index];
+            oProduct.imagenes.splice(index, 1);
+        } else {
+            // SI ES UNA NUEVA IMAGEN
+            const newImageIndex = index - oProduct.imagenes.length;
+            imagenPorEliminar = newImages.value[newImageIndex];
+            newImages.value.splice(newImageIndex, 1);
+        }
+        // ENVIAR LA IMAGEN A LA API PARA SER ELIMINADA
+        const response = await productStore.deleteImg(imagenPorEliminar);
+
+        closeModalImg();
+        customSwal({
+            title: response.message,
+            icon: `${response ? 'success' : 'error'}`,
+        });
+    };
+
     const triggerFileInput = () => {
         fileInput.value?.click();
     };
@@ -302,7 +332,7 @@
 
     async function handleImageUpload(files: any) {
         if (files) {
-            isImgLoading.value = true;
+            openModalImg();
 
             const fileArray = Array.from(files);
 
@@ -349,7 +379,7 @@
             } catch (error) {
                 console.error('Error en el proceso de carga:', error);
             } finally {
-                isImgLoading.value = false;
+                closeModalImg();
             }
         }
     }
@@ -419,8 +449,8 @@
     };
 
     async function handleSaveChanges(oModo: RouteLocation) {
-        // SOLO CONTINUA SI TODOS LOS CAMPOS OBLIGATORIOS TIENEN DATOS VALIDOS
         const idProducto = oModo.params.id;
+        // SOLO CONTINUA SI TODOS LOS CAMPOS OBLIGATORIOS TIENEN DATOS VALIDOS
         const response = formDataValidation();
         if (response) {
             // SI SE ESTA EDITANDO UN PRODUCTO, HACER LO SIGUIENTE:
@@ -431,7 +461,6 @@
                 });
             }
             // REGRESA AL USUARIO A LA PAGINA PRODUCTOS
-
             router.push('/productos');
         }
     }
@@ -464,3 +493,13 @@
         // oNewProduct.imagen_principal = data?.imagen_principal || '';
     };
 </script>
+
+<style scoped>
+    .modal {
+        border: none;
+        padding: 20px;
+        background-color: white;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+    }
+</style>

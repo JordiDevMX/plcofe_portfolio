@@ -108,5 +108,18 @@ export const useProductsStore = defineStore('products', {
                 return { message: 'Error al editar las imágenes del producto' };
             }
         },
+        async deleteImg(img: { id_producto: number; id_imagen: number }) {
+            try {
+                const data = await solicitudServidor({
+                    method: 'DELETE',
+                    url: `/api/productos/${img.id_producto}/imagen/${img.id_imagen}`,
+                    data: img,
+                });
+                return data;
+            } catch (error) {
+                console.error(`Ha ocurrido un error: ${error}`);
+                return { message: 'Ocurrio un error al borrar la imagen del producto' };
+            }
+        },
     },
 });
