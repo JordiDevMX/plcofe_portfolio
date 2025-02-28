@@ -218,17 +218,27 @@
 
             <!-- Fila 6 - Mostrar imágenes seleccionadas -->
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div v-for="(image, index) in allImgs" :key="index" class="relative group">
-                    <img :src="image.url" alt="Imagen" class="rounded-md border border-gray-300 w-full h-40 object-cover" />
-                    <button
-                        class="absolute top-1 right-1 bg-botonNegro text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition"
-                        @click.prevent="removeImage(index)"
-                    >
-                        ✕
-                    </button>
+                <div v-for="(image, index) in oProduct.imagenes" :key="index" class="relative group">
+                    <img :src="image.url" alt="Imagen" class="productImgs rounded-md border border-gray-300 w-full h-40 object-cover" />
+                    <!-- Overlay con acciones -->
+                    <div class="image-actions">
+                        <!-- Botón para marcar como principal -->
+                        <!-- <button
+                            class="set-principal-btn"
+                            @click="setAsPrincipal($event)"
+                            :title="image.esPrincipal ? 'Imagen principal' : 'Establecer como principal'"
+                        >
+                            <span v-if="image.esPrincipal === 1" class="principal-badge">Principal</span>
+                            <span v-else class="principal-icon">★</span>
+                        </button> -->
+
+                        <button class="absolute top-1 right-1 transition" @click.prevent="removeImage(index)">
+                            <i class="delete-button-icon fa-duotone fa-square-xmark fa-2xl" style="--fa-primary-color: white"></i>
+                        </button>
+                    </div>
                 </div>
                 <!-- INDICADOR DE CARGA DE IMAGENES -->
-                <dialog ref="modalWindowImgLoading" class="swal2-popup swal2-modal sweet-alerts swal2-show">
+                <dialog ref="modalWindowLoading" class="swal2-popup swal2-modal sweet-alerts swal2-show">
                     <div class="flex flex-col gap-4 items-center justify-center w-48 h-40">
                         <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
                         <p>Cargando...</p>
@@ -244,7 +254,7 @@
     import IconSave from '@/components/icon/icon-save.vue';
     import IconX from '@/components/icon/icon-x.vue';
     import { useConceptStore } from '@/stores/conceptStore';
-    import { computed, onMounted, reactive, Ref, ref } from 'vue';
+    import { computed, onMounted, reactive, ref } from 'vue';
     import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
     import { useProductsStore } from '@/stores/productStore';
     import { RouteLocation, useRoute, useRouter } from 'vue-router';
@@ -267,7 +277,7 @@
         // VALIDACION PARA SABER SI VOY A EDITAR
         if (route.name === 'EditarProducto') {
             if (!sIdProducto) return console.error('No se recibio el ID del producto a editar');
-            handleEditProduct(sIdProducto as string);
+            handleUpdateProduct(sIdProducto as string);
         }
     });
 
@@ -277,40 +287,16 @@
     const fileInput = ref<HTMLInputElement | null>(null);
     const newImages = ref<{ url: string; file: File; id_imagen?: number; thumbnail_url?: string }[]>([]);
     const uploadImages = ref<{ url: string; file: File; id_imagen?: number; thumbnail_url?: string }[]>([]);
-    const allImgs = computed(() => [...oProduct.imagenes, ...newImages.value]);
+
     // INDICADORES DE CARGA DE IMAGENES
-    const modalWindowImgLoading = ref<HTMLDialogElement | null>(null);
+    const modalWindowLoading = ref<HTMLDialogElement | null>(null);
 
-    const openModalImg = () => {
-        modalWindowImgLoading.value?.showModal();
+    const openLoadingModal = () => {
+        modalWindowLoading.value?.showModal();
     };
 
-    const closeModalImg = () => {
-        modalWindowImgLoading.value?.close();
-    };
-
-    const removeImage = async (index: number) => {
-        openModalImg();
-        let imagenPorEliminar;
-
-        // SI ES UNA IMAGEN YA EXISTENTE
-        if (index < oProduct.imagenes.length) {
-            imagenPorEliminar = oProduct.imagenes[index];
-            oProduct.imagenes.splice(index, 1);
-        } else {
-            // SI ES UNA NUEVA IMAGEN
-            const newImageIndex = index - oProduct.imagenes.length;
-            imagenPorEliminar = newImages.value[newImageIndex];
-            newImages.value.splice(newImageIndex, 1);
-        }
-        // ENVIAR LA IMAGEN A LA API PARA SER ELIMINADA
-        const response = await productStore.deleteImg(imagenPorEliminar);
-
-        closeModalImg();
-        customSwal({
-            title: response.message,
-            icon: `${response ? 'success' : 'error'}`,
-        });
+    const closeLoadingModal = () => {
+        modalWindowLoading.value?.close();
     };
 
     const triggerFileInput = () => {
@@ -332,7 +318,7 @@
 
     async function handleImageUpload(files: any) {
         if (files) {
-            openModalImg();
+            openLoadingModal();
 
             const fileArray = Array.from(files);
 
@@ -360,26 +346,25 @@
                 });
 
                 const response = await productStore.addImage(sIdProducto as string, uploadImages);
-                let msg;
-                let icon;
 
+                handleRenderImage(fileArray);
                 if (response) {
-                    handleRenderImage(fileArray);
-                    msg = 'Imagen agregada!';
-                    icon = 'success';
-                } else {
-                    console.error('Error al subir imágenes');
-                    msg = 'Ocurrio un error al agregar la imagen';
-                    icon = 'error';
+                    // SE VUELVEN A CARGAR LAS IMAGENES DEL PRODUCTO PARA FACILITAR EL MANEJO
+                    // DE IMAGENES
+                    await handleUpdateProduct(sIdProducto);
                 }
+
                 customSwal({
-                    title: msg,
-                    icon: icon,
+                    title: response.message,
+                    icon: `${response ? 'success' : 'error'}`,
                 });
             } catch (error) {
                 console.error('Error en el proceso de carga:', error);
             } finally {
-                closeModalImg();
+                // VACIANDO EL CONTENIDO DE uploadImages PARA EVITAR QUE LAS IMAGENES SUBIDAS
+                // ANTES SE GUARDEN CONTINUAMENTE AHI
+                uploadImages.value = [];
+                closeLoadingModal();
             }
         }
     }
@@ -395,6 +380,41 @@
             });
         }
     };
+
+    const removeImage = async (index: number) => {
+        let imagenPorEliminar;
+        customSwal({
+            title: '¿Estás seguro de que quieres eliminar esta imagen?',
+            icon: 'question',
+            confirmButtonText: 'Sí, quiero eliminarla',
+            showDenyButton: true,
+            thenFunction: async (result) => {
+                if (result.isConfirmed) {
+                    openLoadingModal();
+                    let response;
+
+                    if (index < oProduct.imagenes.length) {
+                        imagenPorEliminar = oProduct.imagenes[index];
+                        response = await productStore.deleteImg(imagenPorEliminar.id_producto, imagenPorEliminar.id_imagen);
+                        if (response) oProduct.imagenes.splice(index, 1);
+                    }
+
+                    closeLoadingModal();
+
+                    customSwal({
+                        title: response.data.message,
+                        icon: 'success',
+                    });
+                }
+            },
+        });
+    };
+
+    // Función para establecer imagen como principal
+    // const setAsPrincipal = (e: Event) => {
+    //     const imageId = e.target;
+    //     console.log(e.target);
+    // };
 
     // ----> MANEJO DE INFO DE PRODUCTO <----
 
@@ -455,10 +475,12 @@
         if (response) {
             // SI SE ESTA EDITANDO UN PRODUCTO, HACER LO SIGUIENTE:
             if (oModo.name === 'EditarProducto') {
-                productStore.editProduct(idProducto as string, oProduct);
+                openLoadingModal();
+                const response = await productStore.editProduct(idProducto as string, oProduct);
                 showActionTakenModal({
-                    title: 'Producto editado con exito!',
+                    title: response.message,
                 });
+                closeLoadingModal();
             }
             // REGRESA AL USUARIO A LA PAGINA PRODUCTOS
             router.push('/productos');
@@ -467,7 +489,7 @@
 
     // ----> EDITANDO PRODUCTOS <----
 
-    const handleEditProduct = async (id: string) => {
+    const handleUpdateProduct = async (id: string) => {
         const data = await productStore.readDetailedProduct(id);
 
         oProduct.nombre = data?.nombre || '';
@@ -490,7 +512,7 @@
         oProduct.ebay_listing_id = data?.ebay_listing_id || null;
         oProduct.fecha_alta = data?.fecha_alta || '';
         oProduct.imagenes = data?.imagenes || [];
-        // oNewProduct.imagen_principal = data?.imagen_principal || '';
+        oProduct.imagen_principal = data?.imagen_principal || '';
     };
 </script>
 

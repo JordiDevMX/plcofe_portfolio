@@ -94,7 +94,7 @@ export const useProductsStore = defineStore('products', {
 
             // GUARDANDO LAS NUEVAS IMAGENES EN LA FORM
             const formImgs = new FormData();
-            imgsToUpload.forEach((img, i) => formImgs.append(`imagenes[]`, img));
+            imgsToUpload.forEach((img) => formImgs.append(`imagenes[]`, img));
 
             try {
                 const data = await solicitudServidor({
@@ -102,24 +102,39 @@ export const useProductsStore = defineStore('products', {
                     url: `/api/productos/${id}/add-images`,
                     data: formImgs,
                 });
+
                 return data;
             } catch (error) {
                 console.error(`Ha ocurrido un error: ${error}`);
-                return { message: 'Error al editar las imágenes del producto' };
+                return { message: 'Error al agregar las imágenes del producto' };
             }
         },
-        async deleteImg(img: { id_producto: number; id_imagen: number }) {
+        async deleteImg(id_producto: string, id_imagen: string) {
             try {
                 const data = await solicitudServidor({
                     method: 'DELETE',
-                    url: `/api/productos/${img.id_producto}/imagen/${img.id_imagen}`,
-                    data: img,
+                    url: `/api/productos/${id_producto}/imagen/${id_imagen}`,
                 });
-                return data;
+
+                return { data, status: '200' };
             } catch (error) {
                 console.error(`Ha ocurrido un error: ${error}`);
-                return { message: 'Ocurrio un error al borrar la imagen del producto' };
+                return { message: 'Error al borrar las imágenes del producto' };
             }
         },
+        // async setMainImg(oImg: { idProducto: string; idImg: string }) {
+        //     try {
+        //         const data = await solicitudServidor({
+        //             method: 'PUT',
+        //             url: `/api/productos/${oImg.idProducto}/set-imagen-principal/${oImg.idImg}`,
+        //             data: oImg,
+        //         });
+
+        //         return data;
+        //     } catch (error) {
+        //         console.error(`Ha ocurrido un error: `);
+        //         return { message: 'Error al seleccionar la imagen como principal' };
+        //     }
+        // },
     },
 });

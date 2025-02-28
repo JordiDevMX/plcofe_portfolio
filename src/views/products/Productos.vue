@@ -77,8 +77,8 @@
                     paginationClass="bg-blue_plcco"
                 >
                     <!-- Imagen -->
-                    <template #imagen="data">
-                        <img :src="data.value.image" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded" />
+                    <template #imagen_url="data">
+                        <img :src="data.value.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded" />
                     </template>
 
                     <!-- Acciones -->
@@ -223,6 +223,7 @@
     onMounted(async () => {
         await productStore.readProducts(filters); // get data
         await conceptStore.readAllConcepts(); // get manufacter
+        // productStore.getAllProducts.forEach((product) => console.log(product));
     });
 
     const addToCart = (data) => {
@@ -231,7 +232,7 @@
 
     // Columnas y filas de la tabla
     const cols = ref([
-        { field: 'imagenes.imagen_url', title: 'Imagen' },
+        { field: 'imagen_url', title: 'Imagen' },
         { field: 'numero_parte', title: 'N° Parte' },
         { field: 'nombre', title: 'Nombre' },
         { field: 'inventario', title: 'Cant.' },
