@@ -122,19 +122,20 @@ export const useProductsStore = defineStore('products', {
                 return { message: 'Error al borrar las imágenes del producto' };
             }
         },
-        // async setMainImg(oImg: { idProducto: string; idImg: string }) {
-        //     try {
-        //         const data = await solicitudServidor({
-        //             method: 'PUT',
-        //             url: `/api/productos/${oImg.idProducto}/set-imagen-principal/${oImg.idImg}`,
-        //             data: oImg,
-        //         });
+        async setMainImg(id_producto: number, id_img: number) {
+            // console.log(id_producto, id_img);
+            // return true;
+            try {
+                const data = await solicitudServidor({
+                    method: 'PUT',
+                    url: `/api/productos/${id_producto}/set-imagen-principal/${id_img}`,
+                });
 
-        //         return data;
-        //     } catch (error) {
-        //         console.error(`Ha ocurrido un error: `);
-        //         return { message: 'Error al seleccionar la imagen como principal' };
-        //     }
-        // },
+                return data;
+            } catch (error) {
+                console.error(`Ha ocurrido un error: `);
+                return { message: 'Error al seleccionar la imagen como principal' };
+            }
+        },
     },
 });

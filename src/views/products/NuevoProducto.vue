@@ -137,6 +137,7 @@
                                 class="form-input ltr:rounded-l-none rtl:rounded-r-none flex-1 border-2"
                                 maxlength="50"
                                 v-model="oProduct.costo"
+                                step="0.01"
                             />
                         </div>
                     </div>
@@ -153,6 +154,7 @@
                                 class="form-input ltr:rounded-l-none rtl:rounded-r-none flex-1 border-2"
                                 maxlength="50"
                                 v-model="oProduct.precio"
+                                step="0.01"
                             />
                         </div>
                     </div>
@@ -218,19 +220,22 @@
 
             <!-- Fila 6 - Mostrar imágenes seleccionadas -->
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div v-for="(image, index) in oProduct.imagenes" :key="index" class="relative group">
-                    <img :src="image.url" alt="Imagen" class="productImgs rounded-md border border-gray-300 w-full h-40 object-cover" />
+                <div v-for="(image, index) in oProduct.imagenes" :key="index" class="product-imgs-container relative group">
+                    <img :src="image.url" alt="Imagen" class="product-imgs rounded-md border border-gray-300 w-full h-40 object-cover" />
                     <!-- Overlay con acciones -->
-                    <div class="image-actions">
+                    <div class="image-actions" @click.prevent="handleMainImg($event)">
                         <!-- Botón para marcar como principal -->
-                        <!-- <button
-                            class="set-principal-btn"
-                            @click="setAsPrincipal($event)"
-                            :title="image.esPrincipal ? 'Imagen principal' : 'Establecer como principal'"
+                        <button
+                            class="set-principal-btn absolute top-1 left-1 transition"
+                            :title="image.pivot.es_principal === 1 ? 'Imagen principal' : 'Establecer como principal'"
                         >
-                            <span v-if="image.esPrincipal === 1" class="principal-badge">Principal</span>
-                            <span v-else class="principal-icon">★</span>
-                        </button> -->
+                            <i
+                                v-if="image.pivot.es_principal === 1"
+                                class="principal-badge principal-icon fa-duotone fa-regular fa-star fa-2xl"
+                                style="--fa-primary-color: yellow; --fa-secondary-color: black"
+                            ></i>
+                            <i v-else class="principal-icon fa-duotone fa-regular fa-star fa-2xl" style="--fa-primary-color: white"></i>
+                        </button>
 
                         <button class="absolute top-1 right-1 transition" @click.prevent="removeImage(index)">
                             <i class="delete-button-icon fa-duotone fa-square-xmark fa-2xl" style="--fa-primary-color: white"></i>
@@ -286,7 +291,7 @@
     // VARIABLES PARA GUARDAR IMAGENES
     const fileInput = ref<HTMLInputElement | null>(null);
     const newImages = ref<{ url: string; file: File; id_imagen?: number; thumbnail_url?: string }[]>([]);
-    const uploadImages = ref<{ url: string; file: File; id_imagen?: number; thumbnail_url?: string }[]>([]);
+    const uploadImages = ref<{ url: string; file: File; id_imagen?: number; thumbnail_url?: string; es_principal: number }[]>([]);
 
     // INDICADORES DE CARGA DE IMAGENES
     const modalWindowLoading = ref<HTMLDialogElement | null>(null);
@@ -302,6 +307,18 @@
     const triggerFileInput = () => {
         fileInput.value?.click();
     };
+
+    // INTERFAZ DE TYPESCRIPT PARA QUE DEJE DE LLORAR >:C
+    interface ProductImgs {
+        id_imagen: number;
+        id_producto: number;
+        url: string;
+        file?: File; // OPCIONAL PORQUE NO SIEMPRE SE RECIBE UN ARCHIVO
+        pivot: {
+            es_principal: number;
+        };
+        thumbnail_url: string;
+    }
 
     const handleFileUpload = (event: Event) => {
         const files = (event.target as HTMLInputElement).files;
@@ -342,7 +359,7 @@
                 );
 
                 results.forEach((oResult) => {
-                    uploadImages.value.push({ url: oResult.url, file: oResult.file });
+                    uploadImages.value.push({ url: oResult.url, file: oResult.file, es_principal: 0 });
                 });
 
                 const response = await productStore.addImage(sIdProducto as string, uploadImages);
@@ -410,11 +427,43 @@
         });
     };
 
-    // Función para establecer imagen como principal
-    // const setAsPrincipal = (e: Event) => {
-    //     const imageId = e.target;
-    //     console.log(e.target);
-    // };
+    function handleMainImg(e: Event) {
+        const setImgBtn = (e.target as HTMLElement)?.closest('.set-principal-btn');
+        if (!setImgBtn) return;
+        console.log('Boton que maneja el estado principal de la imagen: ', setImgBtn);
+
+        const imgsContainer = (e.target as HTMLElement)?.closest('.product-imgs-container');
+        if (!imgsContainer) return;
+        console.log('Contenedor de las imagenes: ', imgsContainer);
+        if (imgsContainer) {
+            // CONSIGUIENDO EL INDICE DE LA IMAGEN SELECCIONADA
+            const imgIndex = Array.from(imgsContainer.parentElement?.children || []).indexOf(imgsContainer);
+            console.log('Index de la imagen clickeada: ', imgIndex);
+            // INICIO DEL MANEJO DEL ESTADO PRINCIPAL DE LA IMAGEN
+            const imgToSet = oProduct.imagenes[imgIndex];
+            console.log('Imagen a modificar: ', imgToSet);
+
+            customSwal({
+                title: 'Quieres establecer esta imagen como principal?',
+                icon: 'question',
+                confirmButtonText: 'Si, establecerla como principal',
+                showDenyButton: true,
+                thenFunction: async (result) => {
+                    if (result.isConfirmed) {
+                        openLoadingModal();
+                        const response = await productStore.setMainImg(imgToSet.id_producto, imgToSet.id_imagen);
+                        console.log(response);
+                        if (response) await handleUpdateProduct(sIdProducto);
+                        closeLoadingModal();
+                        showActionTakenModal({
+                            title: response.message,
+                            icon: `${response ? 'success' : 'error'}`,
+                        });
+                    }
+                },
+            });
+        }
+    }
 
     // ----> MANEJO DE INFO DE PRODUCTO <----
 
@@ -438,7 +487,7 @@
         seriales: '',
         ebay_listing_id: 0,
         fecha_alta: new Date().toISOString().split('T')[0],
-        imagenes: [],
+        imagenes: [] as ProductImgs[],
         imagen_principal: '',
     });
 
@@ -476,7 +525,11 @@
             // SI SE ESTA EDITANDO UN PRODUCTO, HACER LO SIGUIENTE:
             if (oModo.name === 'EditarProducto') {
                 openLoadingModal();
-                const response = await productStore.editProduct(idProducto as string, oProduct);
+                const productData = {
+                    ...oProduct,
+                    imagenes: oProduct.imagenes.map((image) => image.url),
+                };
+                const response = await productStore.editProduct(idProducto as string, productData);
                 showActionTakenModal({
                     title: response.message,
                 });
