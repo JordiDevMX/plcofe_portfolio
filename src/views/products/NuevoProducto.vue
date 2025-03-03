@@ -232,7 +232,7 @@
                             <i
                                 v-if="image.pivot.es_principal === 1"
                                 class="principal-badge principal-icon fa-duotone fa-regular fa-star fa-2xl"
-                                style="--fa-primary-color: yellow; --fa-secondary-color: black"
+                                style="--fa-primary-color: yellow; --fa-secondary-color: yellow"
                             ></i>
                             <i v-else class="principal-icon fa-duotone fa-regular fa-star fa-2xl" style="--fa-primary-color: white"></i>
                         </button>
@@ -430,18 +430,15 @@
     function handleMainImg(e: Event) {
         const setImgBtn = (e.target as HTMLElement)?.closest('.set-principal-btn');
         if (!setImgBtn) return;
-        console.log('Boton que maneja el estado principal de la imagen: ', setImgBtn);
 
         const imgsContainer = (e.target as HTMLElement)?.closest('.product-imgs-container');
         if (!imgsContainer) return;
-        console.log('Contenedor de las imagenes: ', imgsContainer);
+
         if (imgsContainer) {
             // CONSIGUIENDO EL INDICE DE LA IMAGEN SELECCIONADA
             const imgIndex = Array.from(imgsContainer.parentElement?.children || []).indexOf(imgsContainer);
-            console.log('Index de la imagen clickeada: ', imgIndex);
             // INICIO DEL MANEJO DEL ESTADO PRINCIPAL DE LA IMAGEN
             const imgToSet = oProduct.imagenes[imgIndex];
-            console.log('Imagen a modificar: ', imgToSet);
 
             customSwal({
                 title: 'Quieres establecer esta imagen como principal?',
@@ -452,7 +449,7 @@
                     if (result.isConfirmed) {
                         openLoadingModal();
                         const response = await productStore.setMainImg(imgToSet.id_producto, imgToSet.id_imagen);
-                        console.log(response);
+
                         if (response) await handleUpdateProduct(sIdProducto);
                         closeLoadingModal();
                         showActionTakenModal({

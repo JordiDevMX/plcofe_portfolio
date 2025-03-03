@@ -34,7 +34,6 @@ export const useSubcategoriesStore = defineStore('subcategories', {
             }
         },
         async addNew(idCategoria: number, nombreSubcategoria: string): Promise<{ message: string }> {
-            console.log(idCategoria);
             try {
                 this.isLoading = true;
                 // Llamada a la función solicitudServidor

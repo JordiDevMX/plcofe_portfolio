@@ -193,7 +193,6 @@
 
     // PROPIEDAD QUE INDIQUE QUE ESTA ABIERTA O CERRADA LA MODAL
     const handleModalData = async (accion: string, data?: any) => {
-        console.log(data);
         oStateModal.nombreTipoOrden = data?.value?.nombre || '';
         oStateModal.idTipoOrden = data?.value?.id_tipo_orden || '';
         openModal();
@@ -203,7 +202,6 @@
     const handleDeleteCategory = async (accion: string, data: any) => {
         oStateModal.modo = accion;
         oStateModal.idTipoOrden = data?.value?.id_tipo_orden || 0;
-        console.log(oStateModal);
         customSwal({
             title: `¿Estás seguro de que quieres eliminar este tipo de orden?`,
             icon: 'warning',
@@ -231,7 +229,6 @@
             });
         }
         closeModal();
-        console.log(oStateModal);
         const response =
             oStateModal.modo === 'editar'
                 ? await orderTypeStore.edit({ idTipoOrden: oStateModal.idTipoOrden, nombreTipoOrden: oStateModal.nombreTipoOrden })

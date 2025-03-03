@@ -107,18 +107,6 @@ const routes: RouteRecordRaw[] = [
         path: '/Catalog/Order-Types',
         component: TiposOrdenes,
     },
-    {
-        path: '/Catalog/Clients',
-        name: 'Clients',
-
-        component: Clientes,
-    },
-    {
-        path: '/Catalog/Users',
-        name: 'Users',
-
-        component: Usuarios,
-    },
 ];
 
 const router = createRouter({

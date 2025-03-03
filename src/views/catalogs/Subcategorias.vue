@@ -211,17 +211,14 @@
 
     // PROPIEDAD QUE INDIQUE QUE ESTA ABIERTA O CERRADA LA MODAL
     const handleModalData = async (accion: string, data?: any) => {
-        console.log(data);
         oStateModal.idSubcategoria = data?.value?.id_subcategoria || '';
         oStateModal.idCategoria = data?.value?.id_categoria || '';
         oStateModal.nombreSubcategoria = data?.value?.nombre || '';
         openModal();
         oStateModal.modo = accion;
-        console.log(oStateModal);
     };
 
     const handleDeleteSubCategory = async (accion: string, data: any) => {
-        console.log(data);
         oStateModal.modo = accion;
         oStateModal.idCategoria = data?.value?.id_categoria || 0;
         oStateModal.idSubcategoria = data?.value?.id_subcategoria || 0;

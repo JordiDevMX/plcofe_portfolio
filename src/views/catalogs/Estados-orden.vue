@@ -196,7 +196,6 @@
 
     // PROPIEDAD QUE INDIQUE QUE ESTA ABIERTA O CERRADA LA MODAL
     const handleModalData = async (accion: string, data?: any) => {
-        console.log(data);
         oStateModal.descripcionEstadoOrden = data?.value?.descripcion || '';
         oStateModal.idEstadoOrden = data?.value?.id_estado_orden || '';
         openModal();

@@ -126,16 +126,6 @@
                                                     {{ $t('Tipos de Ordenes') }}
                                                 </router-link>
                                             </li>
-                                            <li>
-                                                <router-link to="/Catalog/Clients" @click="toggleMobileMenu">
-                                                    {{ $t('Clientes') }}
-                                                </router-link>
-                                            </li>
-                                            <li>
-                                                <router-link to="/Catalog/Users" @click="toggleMobileMenu">
-                                                    {{ $t('Usuarios') }}
-                                                </router-link>
-                                            </li>
                                         </ul>
                                     </vue-collapsible>
                                 </li>

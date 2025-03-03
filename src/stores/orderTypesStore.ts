@@ -64,7 +64,6 @@ export const useOrderTypesStore = defineStore('orderTypes', {
             }
         },
         async edit(state: { idTipoOrden: number; nombreTipoOrden: string }): Promise<{ message: string }> {
-            console.log(state);
             try {
                 this.isLoading = true;
                 const data = await solicitudServidor({

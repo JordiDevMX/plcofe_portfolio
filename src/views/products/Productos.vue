@@ -223,7 +223,6 @@
     onMounted(async () => {
         await productStore.readProducts(filters); // get data
         await conceptStore.readAllConcepts(); // get manufacter
-        // productStore.getAllProducts.forEach((product) => console.log(product));
     });
 
     const addToCart = (data) => {
