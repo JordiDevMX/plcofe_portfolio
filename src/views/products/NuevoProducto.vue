@@ -88,7 +88,7 @@
                     </div>
                     <div class="mb-5">
                         <label>Revisión</label>
-                        <input type="number" class="form-input border-2" maxlength="50" v-model="oProduct.revision" />
+                        <input type="number" class="form-input border-2" maxlength="50" min="1" v-model="oProduct.revision" />
                     </div>
                     <div class="mb-5">
                         <label>Selecciona una Condición:</label>
@@ -122,7 +122,7 @@
                 <div class="grid grid-cols-4 gap-3">
                     <div class="mb-5">
                         <label>Cantidad</label>
-                        <input type="number" class="form-input border-2" maxlength="50" v-model="oProduct.inventario" />
+                        <input type="number" class="form-input border-2" maxlength="50" min="1" v-model="oProduct.inventario" />
                     </div>
                     <div class="mb-5">
                         <label>Costo</label>
@@ -136,6 +136,7 @@
                                 type="number"
                                 class="form-input ltr:rounded-l-none rtl:rounded-r-none flex-1 border-2"
                                 maxlength="50"
+                                min="0"
                                 v-model="oProduct.costo"
                                 step="0.01"
                             />
@@ -153,6 +154,7 @@
                                 type="number"
                                 class="form-input ltr:rounded-l-none rtl:rounded-r-none flex-1 border-2"
                                 maxlength="50"
+                                min="0"
                                 v-model="oProduct.precio"
                                 step="0.01"
                             />

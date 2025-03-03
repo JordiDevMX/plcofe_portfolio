@@ -1,3 +1,5 @@
+import { Ref } from 'vue';
+
 export interface Product {
     image: string;
     id_producto: number;
@@ -39,5 +41,5 @@ export interface ProductState {
     dataProducts: {
         products: productsData;
     };
-    cartProducts: Product[];
+    cartProducts: (Ref<Product> & { quantity: number })[];
 }

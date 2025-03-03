@@ -10,7 +10,7 @@ export const useProductsStore = defineStore('products', {
         dataProducts: {
             products: {} as productsData,
         },
-        cartProducts: [] as Product[],
+        cartProducts: [] as (Ref<Product> & { quantity: number })[],
     }),
     getters: {
         getAllProducts: (state): any => state.dataProducts?.products.data,
@@ -39,25 +39,19 @@ export const useProductsStore = defineStore('products', {
         },
 
         // Agregar el producto al carrito
-        addToCart(product) {
-            // console.log('Producto a agregar:', product);
-
-            // Verificar si el producto ya está en el carrito
-            const existingProduct = this.cartProducts.find((item) => item.id_producto === product.id_producto);
-            // console.log('Producto existente:', existingProduct);
+        addToCart(product: Ref<Product>) {
+            const existingProduct = this.cartProducts.find((item) => item.value.id_producto === product.value.id_producto);
 
             if (existingProduct) {
+                console.log('Producto existente:', existingProduct);
                 // Si el producto ya está en el carrito, incrementamos la cantidad
-                existingProduct.quantity += 1;
-                // console.log('Producto actualizado:', existingProduct);
+                console.log('Producto actualizado:', existingProduct);
+                return (existingProduct.quantity += 1);
             } else {
                 // Si el producto no existe, lo agregamos con cantidad 1
-                this.cartProducts.push({ ...product, quantity: 1 });
-                // console.log('Producto agregado al carrito:', product);
+                console.log('Producto agregado al carrito:', product);
+                return this.cartProducts.push({ ...product, quantity: 1 });
             }
-
-            // Mostrar el carrito actualizado en la consola
-            // console.log('Carrito actualizado:', this.cartProducts);
         },
         async readDetailedProduct(id: string): Promise<any> {
             try {
