@@ -223,22 +223,25 @@
             <!-- Fila 6 - Mostrar imágenes seleccionadas -->
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                 <div v-for="(image, index) in oProduct.imagenes" :key="index" class="product-imgs-container relative group">
-                    <img :src="image.url" alt="Imagen" class="product-imgs rounded-md border border-gray-300 w-full h-40 object-cover" />
-                    <!-- Overlay con acciones -->
+                    <img
+                        :src="image.url"
+                        alt="Imagen"
+                        :class="`${image.pivot.es_principal ? 'main-img' : ''} product-imgs rounded-md border border-gray-300 w-full h-40 object-cover`"
+                    />
+                    <!-- OVERLAY CON ACCIONES -->
                     <div class="image-actions" @click.prevent="handleMainImg($event)">
-                        <!-- Botón para marcar como principal -->
+                        <!-- BOTON PARA MARCAR COMO PRINCIPAL -->
                         <button
                             class="set-principal-btn absolute top-1 left-1 transition"
                             :title="image.pivot.es_principal === 1 ? 'Imagen principal' : 'Establecer como principal'"
                         >
+                            <i v-if="image.pivot.es_principal === 1" class="fa-sharp fa-star fa-2xl" style="color: #ffd43b"></i>
                             <i
-                                v-if="image.pivot.es_principal === 1"
-                                class="principal-badge principal-icon fa-duotone fa-regular fa-star fa-2xl"
-                                style="--fa-primary-color: yellow; --fa-secondary-color: yellow"
+                                v-else
+                                class="set-main-img opacity-0 group-hover:opacity-100 fa-duotone fa-regular fa-star fa-2xl"
+                                style="--fa-primary-color: white"
                             ></i>
-                            <i v-else class="principal-icon fa-duotone fa-regular fa-star fa-2xl" style="--fa-primary-color: white"></i>
                         </button>
-
                         <button class="absolute top-1 right-1 transition" @click.prevent="removeImage(index)">
                             <i class="delete-button-icon fa-duotone fa-square-xmark fa-2xl" style="--fa-primary-color: white"></i>
                         </button>
@@ -575,5 +578,9 @@
         background-color: white;
         box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         border-radius: 8px;
+    }
+
+    .hidden {
+        display: none;
     }
 </style>

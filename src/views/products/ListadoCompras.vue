@@ -16,7 +16,7 @@
                     <div class="pb-0 mt-8 overflow-x-auto">
                         <div class="datatable text-center">
                             <vue3-datatable
-                                :rows="productStore.getCartProducts.map((prop) => prop.value)"
+                                :rows="aCopyProducts"
                                 :columns="cols"
                                 :totalRows="productStore.getCartCount?.length"
                                 :showPageSize="false"
@@ -26,8 +26,17 @@
                                 <template #imagen_url="data">
                                     <img :src="data.value.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded" />
                                 </template>
+                                <template #numero_parte="data">
+                                    <input type="text" class="w-1/2" v-model="data.value.numero_parte" />
+                                </template>
+                                <template #seriales="data">
+                                    <input type="text" class="w-1/2" v-model="data.value.seriales" />
+                                </template>
+                                <template #precio_venta="data">
+                                    <input type="number" class="w-1/2" v-model="data.value.precio_venta" min="1" />
+                                </template>
                                 <template #quantity="data">
-                                    <input type="number" class="text-center w-1/2" v-model="data.value.quantity" min="1" @input="updateQuantity(data.value)" />
+                                    <input type="number" class="w-1/2" v-model="data.value.quantity" min="1" @input="updateQuantity(data.value)" />
                                 </template>
                                 <template #total="data">
                                     <p>{{ calcTotalProducts(data.value) }}</p>
@@ -621,7 +630,7 @@
 <script lang="ts" setup>
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
-    import { onMounted, ref, computed } from 'vue';
+    import { onMounted, ref, computed, reactive, toRaw } from 'vue';
     import { useMeta } from '@/composables/use-meta';
     import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogOverlay } from '@headlessui/vue';
     import IconTrash from '@/components/icon/icon-trash.vue';
@@ -645,17 +654,28 @@
         { field: 'imagen_url', title: 'Imagen' },
         { field: 'numero_parte', title: 'N° Parte' },
         { field: 'seriales', title: 'Seriales' },
-        { field: 'precio', title: 'Precio' },
+        { field: 'precio_venta', title: 'Precio' },
         { field: 'quantity', title: 'Cantidad' },
         { field: 'total', title: 'Total' },
     ]);
 
+    const aCopyProducts = ref(JSON.parse(JSON.stringify(productStore.getCartProducts.map((prop) => prop.value))));
+    console.log(aCopyProducts.value);
+    console.log(aCopyProducts.value[0]);
+    // const test = aCopyProducts.value[0].quantity ? console.log('si') : (aCopyProducts.value[0].quantity = 1);
+    // console.log(test);
+
     // INICIALIZANDO LA PROPIEDAD QUANTITY PARA QUE EL VALOR POR DEFECTO SEA 1 EN CASO DE QUE NO VALGA NADA
-    productStore.getCartProducts.forEach((product) => {
-        if (!product.value.quantity) {
-            product.value.quantity = 1;
+    aCopyProducts.value.forEach((product) => {
+        if (!product.quantity) {
+            product.quantity = 1;
         }
     });
+    // productStore.getCartProducts.forEach((product) => {
+    //     if (!product.value.quantity) {
+    //         product.value.quantity = 1;
+    //     }
+    // });
 
     const updateQuantity = (product) => {
         if (!product.quantity || product.quantity < 1) product.quantity = 1;
@@ -670,10 +690,10 @@
     };
 
     const totalCost = computed(() => {
-        return productStore.getCartProducts
+        return aCopyProducts.value
             .reduce((sum, product) => {
-                const quantity = product.value.quantity || 1;
-                const price = parseFloat(product.value.precio_venta);
+                const quantity = product.quantity || 1;
+                const price = parseFloat(product.precio_venta);
                 return sum + price * quantity;
             }, 0)
             .toFixed(2);
