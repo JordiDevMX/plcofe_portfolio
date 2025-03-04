@@ -14,9 +14,88 @@
             <div class="grid gap-6 xl:col-span-3">
                 <div class="panel">
                     <div class="pb-0 mt-8 overflow-x-auto">
-                        <div class="datatable text-center">
+                        <!-- TABLA SAMANTHA -->
+                        <div class="overflow-x-auto overflow-y-scroll">
+                            <table class="table-auto w-full text-left bg-white shadow-md rounded-md">
+                                <!-- Encabezado de la tabla -->
+                                <thead class="bg-gray-100 text-gray-700 text-sm font-semibold rounded-t-lg">
+                                    <tr>
+                                        <th class="p-2">Imagen</th>
+                                        <th class="p-2">N° Parte</th>
+                                        <th class="p-2">Seriales</th>
+                                        <th class="p-2">Precio</th>
+                                        <th class="p-2">Cantidad</th>
+                                        <th class="p-2">Total</th>
+                                        <th class="p-2 text-center">
+                                            <!-- BOTON PARA AGREGAR PRODUCTO EN EL CARRITO -->
+                                            <button
+                                                type="button"
+                                                class="bg-primary text-white rounded-full px-2 py-2 hover:bg-blue_plcco"
+                                                @click="addCartProduct"
+                                            >
+                                                <IconPlus />
+                                            </button>
+                                        </th>
+                                    </tr>
+                                </thead>
+
+                                <!-- Cuerpo de la tabla -->
+                                <tbody class="text-sm text-gray-600">
+                                    <tr v-for="oProduct in aCartProducts" :key="oProduct.id_producto" class="hover:bg-gray-50 transition">
+                                        <td class="p-3">
+                                            <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
+                                        </td>
+                                        <td class="p-3">
+                                            <input
+                                                class="w-full border border-gray-300 rounded-md p-2 focus:ring focus:ring-blue-200"
+                                                type="text"
+                                                v-model="oProduct.numero_parte"
+                                            />
+                                        </td>
+                                        <td class="p-3">
+                                            <select
+                                                class="w-full border border-gray-300 rounded-md p-2 focus:ring focus:ring-blue-200"
+                                                v-model="oProduct.serialSeleccionado"
+                                            >
+                                                <option :value="oProduct.seriales">
+                                                    {{ oProduct.seriales }}
+                                                </option>
+                                            </select>
+                                        </td>
+                                        <td class="p-3">
+                                            <input
+                                                type="number"
+                                                class="w-full border border-gray-300 rounded-md p-2 focus:ring focus:ring-blue-200"
+                                                v-model="oProduct.precio_venta"
+                                            />
+                                        </td>
+                                        <td class="p-3">
+                                            <input
+                                                type="number"
+                                                class="w-full border border-gray-300 rounded-md p-2 focus:ring focus:ring-blue-200"
+                                                v-model="oProduct.cantidad"
+                                            />
+                                        </td>
+                                        <td class="p-3">
+                                            {{ calcTotalProducts(oProduct.cantidad, oProduct.precio_venta) }}
+                                        </td>
+                                        <td class="p-3 text-center">
+                                            <button
+                                                type="button"
+                                                class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
+                                                @click="eliminarFila"
+                                            >
+                                                <IconTrash />
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- <div class="datatable text-center">
                             <vue3-datatable
-                                :rows="aCopyProducts"
+                                :rows="aCartProducts"
                                 :columns="cols"
                                 :totalRows="productStore.getCartCount?.length"
                                 :showPageSize="false"
@@ -35,14 +114,14 @@
                                 <template #precio_venta="data">
                                     <input type="number" class="w-1/2" v-model="data.value.precio_venta" min="1" />
                                 </template>
-                                <template #quantity="data">
-                                    <input type="number" class="w-1/2" v-model="data.value.quantity" min="1" @input="updateQuantity(data.value)" />
+                                <template #cantidad="data">
+                                    <input type="number" class="w-1/2" v-model="data.value.cantidad" min="1" @input="updateQuantity(data.value)" />
                                 </template>
                                 <template #total="data">
                                     <p>{{ calcTotalProducts(data.value) }}</p>
                                 </template>
                             </vue3-datatable>
-                        </div>
+                        </div> -->
                     </div>
                 </div>
             </div>
@@ -648,54 +727,60 @@
     useMeta({ title: 'Dropdown' });
     useMeta({ title: 'Basic Table' });
 
-    onMounted(async () => {});
+    onMounted(async () => {
+        console.log(aCartProducts);
+    });
 
     const cols = ref([
         { field: 'imagen_url', title: 'Imagen' },
         { field: 'numero_parte', title: 'N° Parte' },
         { field: 'seriales', title: 'Seriales' },
         { field: 'precio_venta', title: 'Precio' },
-        { field: 'quantity', title: 'Cantidad' },
+        { field: 'cantidad', title: 'Cantidad' },
         { field: 'total', title: 'Total' },
     ]);
 
-    const aCopyProducts = ref(JSON.parse(JSON.stringify(productStore.getCartProducts.map((prop) => prop.value))));
-    console.log(aCopyProducts.value);
-    console.log(aCopyProducts.value[0]);
-    // const test = aCopyProducts.value[0].quantity ? console.log('si') : (aCopyProducts.value[0].quantity = 1);
-    // console.log(test);
+    const aCartProducts = ref(JSON.parse(JSON.stringify(productStore.getCartProducts.map((prop) => prop.value))));
 
-    // INICIALIZANDO LA PROPIEDAD QUANTITY PARA QUE EL VALOR POR DEFECTO SEA 1 EN CASO DE QUE NO VALGA NADA
-    aCopyProducts.value.forEach((product) => {
-        if (!product.quantity) {
-            product.quantity = 1;
+    // INICIALIZANDO LA PROPIEDAD cantidad PARA QUE EL VALOR POR DEFECTO SEA 1 EN CASO DE QUE NO VALGA NADA
+    aCartProducts.value.forEach((product) => {
+        if (!product.cantidad) {
+            product.cantidad = 1;
         }
     });
-    // productStore.getCartProducts.forEach((product) => {
-    //     if (!product.value.quantity) {
-    //         product.value.quantity = 1;
-    //     }
-    // });
 
     const updateQuantity = (product) => {
-        if (!product.quantity || product.quantity < 1) product.quantity = 1;
+        if (!product.cantidad || product.cantidad < 1) product.cantidad = 1;
     };
 
-    const calcTotalProducts = (product) => {
-        const quantity = product.quantity || 1;
-        const price = parseFloat(product.precio_venta);
-        const total = price * quantity;
-        product.total = total;
-        return total.toFixed(2);
+    const calcTotalProducts = (precio_venta: number, cantidad: number) => {
+        return Number(precio_venta) * Number(cantidad);
     };
 
     const totalCost = computed(() => {
-        return aCopyProducts.value
+        return aCartProducts.value
             .reduce((sum, product) => {
-                const quantity = product.quantity || 1;
+                const cantidad = product.cantidad || 1;
                 const price = parseFloat(product.precio_venta);
-                return sum + price * quantity;
+                return sum + price * cantidad;
             }, 0)
             .toFixed(2);
     });
+
+    function eliminarFila() {
+        console.log('hola');
+    }
+
+    // AGREGAR OTRO PRODUCTO AL CARRITO
+
+    function addCartProduct() {
+        aCartProducts.value.push({
+            imagen_url: 'https:\/\/api.plccompany.com.mx\/storage\/productos\/Huohuo_3_1740797892.png',
+            precio_venta: 1,
+            numero_parte: '',
+            seriales: '',
+            cantidad: 1,
+        });
+        console.log(aCartProducts);
+    }
 </script>

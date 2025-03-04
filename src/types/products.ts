@@ -25,6 +25,7 @@ export interface Product {
     created_at: string;
     updated_at: string;
     quantity: number;
+    imagen_url: string;
 }
 
 export interface productsData {
