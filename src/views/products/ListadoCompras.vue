@@ -41,7 +41,7 @@
 
                                 <!-- Cuerpo de la tabla -->
                                 <tbody class="text-sm text-gray-600">
-                                    <tr v-for="oProduct in aCartProducts" :key="oProduct.id_producto" class="hover:bg-gray-50 transition">
+                                    <tr v-for="(oProduct, index) in aCartProducts" :key="oProduct.id_producto" class="hover:bg-gray-50 transition">
                                         <td class="p-3">
                                             <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
                                         </td>
@@ -83,7 +83,7 @@
                                             <button
                                                 type="button"
                                                 class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
-                                                @click="eliminarFila"
+                                                @click="eliminarFila(index)"
                                             >
                                                 <IconTrash />
                                             </button>
@@ -92,36 +92,6 @@
                                 </tbody>
                             </table>
                         </div>
-
-                        <!-- <div class="datatable text-center">
-                            <vue3-datatable
-                                :rows="aCartProducts"
-                                :columns="cols"
-                                :totalRows="productStore.getCartCount?.length"
-                                :showPageSize="false"
-                                paginationInfo="Mostrando {0} - {1} de {2} registros"
-                                paginationClass="bg-blue-plcco"
-                            >
-                                <template #imagen_url="data">
-                                    <img :src="data.value.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded" />
-                                </template>
-                                <template #numero_parte="data">
-                                    <input type="text" class="w-1/2" v-model="data.value.numero_parte" />
-                                </template>
-                                <template #seriales="data">
-                                    <input type="text" class="w-1/2" v-model="data.value.seriales" />
-                                </template>
-                                <template #precio_venta="data">
-                                    <input type="number" class="w-1/2" v-model="data.value.precio_venta" min="1" />
-                                </template>
-                                <template #cantidad="data">
-                                    <input type="number" class="w-1/2" v-model="data.value.cantidad" min="1" @input="updateQuantity(data.value)" />
-                                </template>
-                                <template #total="data">
-                                    <p>{{ calcTotalProducts(data.value) }}</p>
-                                </template>
-                            </vue3-datatable>
-                        </div> -->
                     </div>
                 </div>
             </div>
@@ -709,13 +679,12 @@
 <script lang="ts" setup>
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
-    import { onMounted, ref, computed, reactive, toRaw } from 'vue';
+    import { onMounted, ref, computed } from 'vue';
     import { useMeta } from '@/composables/use-meta';
     import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogOverlay } from '@headlessui/vue';
     import IconTrash from '@/components/icon/icon-trash.vue';
     import IconPlus from '@/components/icon/icon-plus.vue';
     import { useProductsStore } from '@/stores/productStore';
-    import Vue3Datatable from '@bhplugin/vue3-datatable';
     import '@bhplugin/vue3-datatable/dist/style.css';
 
     //Variables
@@ -731,14 +700,14 @@
         console.log(aCartProducts);
     });
 
-    const cols = ref([
-        { field: 'imagen_url', title: 'Imagen' },
-        { field: 'numero_parte', title: 'N° Parte' },
-        { field: 'seriales', title: 'Seriales' },
-        { field: 'precio_venta', title: 'Precio' },
-        { field: 'cantidad', title: 'Cantidad' },
-        { field: 'total', title: 'Total' },
-    ]);
+    // const cols = ref([
+    //     { field: 'imagen_url', title: 'Imagen' },
+    //     { field: 'numero_parte', title: 'N° Parte' },
+    //     { field: 'seriales', title: 'Seriales' },
+    //     { field: 'precio_venta', title: 'Precio' },
+    //     { field: 'cantidad', title: 'Cantidad' },
+    //     { field: 'total', title: 'Total' },
+    // ]);
 
     const aCartProducts = ref(JSON.parse(JSON.stringify(productStore.getCartProducts.map((prop) => prop.value))));
 
@@ -748,10 +717,6 @@
             product.cantidad = 1;
         }
     });
-
-    const updateQuantity = (product) => {
-        if (!product.cantidad || product.cantidad < 1) product.cantidad = 1;
-    };
 
     const calcTotalProducts = (precio_venta: number, cantidad: number) => {
         return Number(precio_venta) * Number(cantidad);
@@ -767,8 +732,9 @@
             .toFixed(2);
     });
 
-    function eliminarFila() {
-        console.log('hola');
+    function eliminarFila(index: number) {
+        productStore.cartProducts.splice(index, 1);
+        aCartProducts.value.splice(index, 1);
     }
 
     // AGREGAR OTRO PRODUCTO AL CARRITO

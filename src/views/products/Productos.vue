@@ -235,7 +235,7 @@
         { field: 'imagen_url', title: 'Imagen' },
         { field: 'numero_parte', title: 'N° Parte' },
         { field: 'nombre', title: 'Nombre' },
-        { field: 'inventario', title: 'Cant.' },
+        { field: 'inventario', title: 'Inventario' },
         { field: 'fabricante.nombre', title: 'Fabricante' },
         { field: 'condicion.nombre', title: 'Cond.' },
         { field: 'precio', title: 'Precio' },

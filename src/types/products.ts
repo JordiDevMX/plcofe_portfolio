@@ -24,7 +24,7 @@ export interface Product {
     fecha_alta: string;
     created_at: string;
     updated_at: string;
-    quantity: number;
+    cantidad: number;
     imagen_url: string;
 }
 
@@ -42,5 +42,5 @@ export interface ProductState {
     dataProducts: {
         products: productsData;
     };
-    cartProducts: (Ref<Product> & { quantity: number })[];
+    cartProducts: (Ref<Product> & { cantidad: number })[];
 }

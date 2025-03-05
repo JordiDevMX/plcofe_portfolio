@@ -10,12 +10,12 @@ export const useProductsStore = defineStore('products', {
         dataProducts: {
             products: {} as productsData,
         },
-        cartProducts: [] as (Ref<Product> & { quantity: number })[],
+        cartProducts: [] as (Ref<Product> & { cantidad: number })[],
     }),
     getters: {
         getAllProducts: (state): any => state.dataProducts?.products.data,
         getCartProducts: (state): any => state.cartProducts,
-        getCartCount: (state): any => state.cartProducts.reduce((total, item) => total + item.quantity, 0),
+        getCartCount: (state): any => state.cartProducts.reduce((total, item) => total + item.cantidad, 0),
     },
     actions: {
         // Obtener Listado de Productos
@@ -41,17 +41,9 @@ export const useProductsStore = defineStore('products', {
         // Agregar el producto al carrito
         addToCart(product: Ref<Product>) {
             const existingProduct = this.cartProducts.find((item) => item.value.id_producto === product.value.id_producto);
+            if (existingProduct) return;
 
-            if (existingProduct) {
-                console.log('Producto existente:', existingProduct);
-                // Si el producto ya está en el carrito, incrementamos la cantidad
-                console.log('Producto actualizado:', existingProduct);
-                return (existingProduct.quantity += 1);
-            } else {
-                // Si el producto no existe, lo agregamos con cantidad 1
-                console.log('Producto agregado al carrito:', product);
-                return this.cartProducts.push({ ...product, quantity: 1 });
-            }
+            this.cartProducts.push({ ...product, cantidad: 1 });
         },
         async readDetailedProduct(id: string): Promise<any> {
             try {
