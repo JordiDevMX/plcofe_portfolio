@@ -15,10 +15,10 @@
                 <div class="panel">
                     <div class="pb-0 mt-8 overflow-x-auto">
                         <!-- AQUI -->
-                        <div class="overflow-x-auto max-h-96 overflow-y-auto">
+                        <div class="overflow-x-auto max-h-[50rem] max-w-fit overflow-y-auto">
                             <table class="table-auto w-full text-left bg-white shadow-md rounded-md">
                                 <!-- Encabezado de la tabla -->
-                                <thead class="bg-gray-100 text-gray-700 text-sm font-semibold rounded-t-lg">
+                                <thead class="bg-gray-100 text-gray-700 text-sm font-semibold rounded-t-lg sticky top-[-4px] z-10">
                                     <tr>
                                         <th class="p-2">Imagen</th>
                                         <th class="p-2">N° Parte</th>
@@ -30,7 +30,7 @@
                                             <!-- BOTON PARA AGREGAR PRODUCTO EN EL CARRITO -->
                                             <button
                                                 type="button"
-                                                class="bg-primary text-white rounded-full px-2 py-2 hover:bg-blue_plcco"
+                                                class="bg-primary text-white rounded-full px-2 py-2 hover:bg-blues_plcco active:bg-blue_plcco"
                                                 @click="addCartProduct"
                                             >
                                                 <IconPlus />
@@ -76,9 +76,7 @@
                                                 v-model="oProduct.cantidad"
                                             />
                                         </td>
-                                        <td class="p-3">
-                                            {{ calcTotalProducts(oProduct.cantidad, oProduct.precio_venta) }}
-                                        </td>
+                                        <td class="p-3">{{ formatMoney(calcTotalProducts(oProduct.cantidad, oProduct.precio_venta)) }}</td>
                                         <td class="p-3 text-center">
                                             <button
                                                 type="button"
@@ -104,7 +102,7 @@
                             <div class="text-lg font-bold">TOTAL DE LA ORDEN</div>
                         </div>
                     </div>
-                    <div class="text-2xl m-5 text-center justify-center font-semibold ltr:mr-3 rtl:ml-3">${{ totalCost }}</div>
+                    <div class="text-2xl m-5 text-center justify-center font-semibold ltr:mr-3 rtl:ml-3">{{ formatMoney(totalCost) }}</div>
                 </div>
 
                 <div class="panel h-full">
@@ -687,6 +685,7 @@
     import { useProductsStore } from '@/stores/productStore';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import { customSwal } from '@/mixins/generalfunctions';
+    import { formatMoney } from '@/mixins/generalfunctions';
 
     //Variables
     const modalRemision = ref(false);
@@ -713,13 +712,13 @@
     };
 
     const totalCost = computed(() => {
-        return aCartProducts.value
-            .reduce((sum, product) => {
+        return (
+            aCartProducts.value.reduce((sum, product) => {
                 const cantidad = product.cantidad || 1;
                 const price = parseFloat(product.precio_venta);
                 return sum + price * cantidad;
-            }, 0)
-            .toFixed(2);
+            }, 0) || 0
+        );
     });
 
     function eliminarFila(index: number) {

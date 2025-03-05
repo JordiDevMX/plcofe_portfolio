@@ -56,7 +56,7 @@
                         </button>
                     </router-link>
                     <!-- Botón de nuevo producto -->
-                    <router-link to="/NuevoProducto" class="flex items-center">
+                    <router-link to="/NuevoProducto" class="hidden xl:flex items-center">
                         <button type="button" class="px-4 py-3 rounded-md bg-skyblue_plcco dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600">
                             <IconPlus class="text-white" />
                         </button>
@@ -86,14 +86,14 @@
                         <div class="grid grid-cols-3 gap-4">
                             <router-link
                                 :to="{ name: 'EditarProducto', params: { id: data.value.id_producto } }"
-                                class="flex items-center w-fit p-2 rounded-full border-amarillo text-yellow_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
+                                class="hidden xl:flex items-center w-fit p-2 rounded-full border-amarillo text-yellow_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
                             >
                                 <IconEdit />
                             </router-link>
                             <button
                                 type="button"
                                 @click="modal1 = true"
-                                class="w-fit p-2 rounded-full border-verde text-green_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
+                                class="hidden xl:block w-fit p-2 rounded-full border-verde text-green_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
                             >
                                 <IconBookmark />
                             </button>
@@ -223,7 +223,6 @@
     onMounted(async () => {
         await productStore.readProducts(filters); // get data
         await conceptStore.readAllConcepts(); // get manufacter
-        console.log(productStore.getAllProducts);
     });
 
     const addToCart = (data) => {
@@ -231,17 +230,23 @@
     };
 
     // Columnas y filas de la tabla
-    const cols = ref([
-        { field: 'imagen_url', title: 'Imagen' },
-        { field: 'numero_parte', title: 'N° Parte' },
-        { field: 'nombre', title: 'Nombre' },
-        { field: 'inventario', title: 'Inventario' },
-        { field: 'fabricante.nombre', title: 'Fabricante' },
-        { field: 'condicion.nombre', title: 'Cond.' },
-        { field: 'precio', title: 'Precio' },
-        { field: 'ubicacion', title: 'Ubic.' },
-        { field: 'acciones', title: 'Acciones' },
-    ]);
+    const cols = computed(() => {
+        return [
+            { field: 'imagen_url', title: 'Imagen', mobile: false },
+            { field: 'numero_parte', title: 'N° Parte', mobile: false },
+            { field: 'nombre', title: 'Nombre', mobile: true },
+            { field: 'inventario', title: 'Inventario', mobile: true },
+            { field: 'fabricante.nombre', title: 'Fabricante', mobile: false },
+            { field: 'condicion.nombre', title: 'Cond.', mobile: false },
+            { field: 'precio', title: 'Precio', mobile: true },
+            { field: 'ubicacion', title: 'Ubic.', mobile: false },
+            { field: 'acciones', title: '', mobile: true },
+        ].filter((prop) => {
+            if ((window.innerWidth <= 768 && prop.mobile === true) || window.innerWidth > 768) {
+                return prop;
+            }
+        });
+    });
 </script>
 
 <style lang="scss" scoped>

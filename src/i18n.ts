@@ -6,6 +6,6 @@ export default createI18n({
     allowComposition: true,
     locale: 'es',
     globalInjection: true,
-    fallbackLocale: 'en',
+    fallbackLocale: 'es',
     messages,
 });

@@ -479,7 +479,7 @@
         id_serie: null,
         sku: '',
         descripcion: '',
-        revision: 0,
+        revision: '',
         ubicacion: '',
         comentarios: '',
         inventario: 0,
