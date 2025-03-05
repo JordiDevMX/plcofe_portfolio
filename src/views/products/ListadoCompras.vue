@@ -14,8 +14,8 @@
             <div class="grid gap-6 xl:col-span-3">
                 <div class="panel">
                     <div class="pb-0 mt-8 overflow-x-auto">
-                        <!-- TABLA SAMANTHA -->
-                        <div class="overflow-x-auto overflow-y-scroll">
+                        <!-- AQUI -->
+                        <div class="overflow-x-auto max-h-96 overflow-y-auto">
                             <table class="table-auto w-full text-left bg-white shadow-md rounded-md">
                                 <!-- Encabezado de la tabla -->
                                 <thead class="bg-gray-100 text-gray-700 text-sm font-semibold rounded-t-lg">
@@ -686,6 +686,7 @@
     import IconPlus from '@/components/icon/icon-plus.vue';
     import { useProductsStore } from '@/stores/productStore';
     import '@bhplugin/vue3-datatable/dist/style.css';
+    import { customSwal } from '@/mixins/generalfunctions';
 
     //Variables
     const modalRemision = ref(false);
@@ -696,18 +697,7 @@
     useMeta({ title: 'Dropdown' });
     useMeta({ title: 'Basic Table' });
 
-    onMounted(async () => {
-        console.log(aCartProducts);
-    });
-
-    // const cols = ref([
-    //     { field: 'imagen_url', title: 'Imagen' },
-    //     { field: 'numero_parte', title: 'N° Parte' },
-    //     { field: 'seriales', title: 'Seriales' },
-    //     { field: 'precio_venta', title: 'Precio' },
-    //     { field: 'cantidad', title: 'Cantidad' },
-    //     { field: 'total', title: 'Total' },
-    // ]);
+    onMounted(async () => {});
 
     const aCartProducts = ref(JSON.parse(JSON.stringify(productStore.getCartProducts.map((prop) => prop.value))));
 
@@ -740,13 +730,19 @@
     // AGREGAR OTRO PRODUCTO AL CARRITO
 
     function addCartProduct() {
+        const bValidation = aCartProducts.value.some((oProduct) => !oProduct.precio_venta || !oProduct.numero_parte || !oProduct.cantidad);
+        if (bValidation)
+            return customSwal({
+                title: 'Llena todos los campos antes de intentar agregar un nuevo producto',
+                icon: 'warning',
+            });
+
         aCartProducts.value.push({
             imagen_url: 'https:\/\/api.plccompany.com.mx\/storage\/productos\/Huohuo_3_1740797892.png',
-            precio_venta: 1,
+            precio_venta: 0,
             numero_parte: '',
             seriales: '',
             cantidad: 1,
         });
-        console.log(aCartProducts);
     }
 </script>
