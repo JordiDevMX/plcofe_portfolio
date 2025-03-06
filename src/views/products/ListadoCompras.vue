@@ -8,6 +8,7 @@
         </li>
     </ul>
 
+    <!-- AQUI EMPIEZA LA TABLA -->
     <div class="pt-5">
         <div class="grid grid-cols-1 xl:grid-cols-4 gap-6 mb-6">
             <!-- Tarjeta 1 -->
@@ -15,18 +16,18 @@
                 <div class="panel">
                     <div class="pb-0 mt-8 overflow-x-auto">
                         <!-- AQUI -->
-                        <div class="overflow-x-auto max-h-[50rem] max-w-fit overflow-y-auto">
-                            <table class="table-auto w-full text-left bg-white shadow-md rounded-md">
+                        <div class="overflow-x-auto max-h-[50rem] overflow-y-auto hidden md:block">
+                            <table class="w-full text-left bg-white shadow-md rounded-md">
                                 <!-- Encabezado de la tabla -->
                                 <thead class="bg-gray-100 text-gray-700 text-sm font-semibold rounded-t-lg sticky top-[-4px] z-10">
                                     <tr>
-                                        <th class="p-2">Imagen</th>
+                                        <th class="p-2 hidden lg:table-cell">Imagen</th>
                                         <th class="p-2">N° Parte</th>
-                                        <th class="p-2">Seriales</th>
+                                        <th class="p-2 hidden lg:table-cell">Seriales</th>
                                         <th class="p-2">Precio</th>
                                         <th class="p-2">Cantidad</th>
                                         <th class="p-2">Total</th>
-                                        <th class="p-2 text-center">
+                                        <th class="p-2 hidden lg:table-cell text-center">
                                             <!-- BOTON PARA AGREGAR PRODUCTO EN EL CARRITO -->
                                             <button
                                                 type="button"
@@ -42,7 +43,7 @@
                                 <!-- Cuerpo de la tabla -->
                                 <tbody class="text-sm text-gray-600">
                                     <tr v-for="(oProduct, index) in aCartProducts" :key="oProduct.id_producto" class="hover:bg-gray-50 transition">
-                                        <td class="p-3">
+                                        <td class="p-3 hidden lg:table-cell">
                                             <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
                                         </td>
                                         <td class="p-3">
@@ -52,7 +53,7 @@
                                                 v-model="oProduct.numero_parte"
                                             />
                                         </td>
-                                        <td class="p-3">
+                                        <td class="p-3 hidden lg:table-cell">
                                             <select
                                                 class="w-full border border-gray-300 rounded-md p-2 focus:ring focus:ring-blue-200"
                                                 v-model="oProduct.serialSeleccionado"
@@ -77,7 +78,7 @@
                                             />
                                         </td>
                                         <td class="p-3">{{ formatMoney(calcTotalProducts(oProduct.cantidad, oProduct.precio_venta)) }}</td>
-                                        <td class="p-3 text-center">
+                                        <td class="p-3 text-center hidden lg:table-cell">
                                             <button
                                                 type="button"
                                                 class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
@@ -90,6 +91,88 @@
                                 </tbody>
                             </table>
                         </div>
+
+                        <!-- VERSION CELULAR -->
+                        <div class="md:hidden">
+                            <div v-for="(oProduct, index) in aCartProducts" :key="oProduct.id_producto" class="bg-white shadow-md rounded-md mb-4 p-4">
+                                <!-- CABECERA DE LA CARD CON IMAGEN Y BOTON DE ELIMINAR -->
+                                <div class="flex justify-between items-center mb-3">
+                                    <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
+                                    <button
+                                        type="button"
+                                        class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
+                                        @click="eliminarFila(index)"
+                                    >
+                                        <IconTrash />
+                                    </button>
+                                </div>
+
+                                <!-- FORMULARIO DE DATOS DEL PRODUCTO -->
+                                <div class="space-y-3">
+                                    <!-- N° PARTE -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">N° Parte</label>
+                                        <input
+                                            class="w-full border border-gray-300 rounded-md p-2 focus:ring focus:ring-blue-200"
+                                            type="text"
+                                            v-model="oProduct.numero_parte"
+                                        />
+                                    </div>
+                                    <!-- SERIALES -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Seriales</label>
+                                        <select
+                                            class="w-full border border-gray-300 rounded-md p-2 focus:ring focus:ring-blue-200"
+                                            v-model="oProduct.serialSeleccionado"
+                                        >
+                                            <option :value="oProduct.seriales">
+                                                {{ oProduct.seriales }}
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <!-- PRECIO -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Precio</label>
+                                        <input
+                                            type="number"
+                                            class="w-full border border-gray-300 rounded-md p-2 focus:ring focus:ring-blue-200"
+                                            v-model="oProduct.precio_venta"
+                                        />
+                                    </div>
+
+                                    <!-- CANTIDAD -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Cantidad</label>
+                                        <input
+                                            type="number"
+                                            class="w-full border border-gray-300 rounded-md p-2 focus:ring focus:ring-blue-200"
+                                            v-model="oProduct.cantidad"
+                                        />
+                                    </div>
+
+                                    <!-- TOTAL -->
+                                    <div class="flex justify-between items-center border-t pt-3 mt-3">
+                                        <span class="font-semibold text-gray-700">Total:</span>
+                                        <span class="font-bold text-primary">
+                                            {{ formatMoney(calcTotalProducts(oProduct.cantidad, oProduct.precio_venta)) }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- AGREGAR PRODUCTO -->
+                            <div class="flex justify-center my-4">
+                                <button
+                                    type="button"
+                                    class="bg-primary text-white rounded-md px-4 py-2 hover:bg-blues_plcco active:bg-blue_plcco flex items-center"
+                                    @click="addCartProduct"
+                                >
+                                    <IconPlus class="mr-2" />
+                                    <span>Agregar Producto</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -97,36 +180,33 @@
             <!-- Tarjeta 2 -->
             <div class="grid gap-6 xl:grid-flow-column">
                 <div class="panel h-full">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <div class="text-lg font-bold">TOTAL DE LA ORDEN</div>
-                        </div>
-                    </div>
-                    <div class="text-2xl m-5 text-center justify-center font-semibold ltr:mr-3 rtl:ml-3">{{ formatMoney(totalCost) }}</div>
+                    <p class="text-lg text-center font-bold">TOTAL DE LA ORDEN</p>
+                    <p class="text-2xl m-5 text-center text-primary justify-center font-semibold ltr:mr-3 rtl:ml-3">{{ formatMoney(totalCost) }}</p>
                 </div>
 
                 <div class="panel h-full">
                     <!-- Contenedor de botones agrupados -->
-                    <div class="flex flex-col xl:grid xl:grid-cols-3 gap-2 col-span-2 xl:col-span- items-end">
-                        <div class="flex flex-wrap gap-1 items-end justify-end xl:col-span-4">
+                    <div class="flex flex-col xl:grid xl:grid-cols-3 gap-2 col-span-2 xl:col-span- items-center justify-center">
+                        <div class="flex flex-wrap gap-1 xl:col-span-4">
                             <button
                                 type="button"
                                 @click="modalRemision = true"
-                                class="btn flex items-center text-white bg-blue_plcco rounded-md cursor-pointer p-2 h-10"
+                                class="btn flex items-center text-white bg-primary hover:bg-blues_plcco active:bg-blue_plcco rounded-md cursor-pointer p-2 h-10"
                             >
+                                <!-- class="bg-primary text-white rounded-full px-2 py-2 hover:bg-blues_plcco active:bg-blue_plcco"/ -->
                                 Remisión
                             </button>
                             <button
                                 type="button"
                                 @click="modalCotizacion = true"
-                                class="btn flex items-center text-white bg-blues_plcco border-none rounded-md cursor-pointer p-2 h-10"
+                                class="btn flex items-center text-white bg-primary hover:bg-blues_plcco active:bg-blue_plcco border-none rounded-md cursor-pointer p-2 h-10"
                             >
                                 Cotización
                             </button>
                             <button
                                 type="button"
                                 @click="modalEspeciales = true"
-                                class="btn flex items-center text-white bg-skyblue_plcco border-none rounded-md cursor-pointer p-2 h-10"
+                                class="btn flex items-center text-white bg-primary hover:bg-blues_plcco active:bg-blue_plcco border-none rounded-md cursor-pointer p-2 h-10"
                             >
                                 Especial
                             </button>
@@ -684,8 +764,7 @@
     import IconPlus from '@/components/icon/icon-plus.vue';
     import { useProductsStore } from '@/stores/productStore';
     import '@bhplugin/vue3-datatable/dist/style.css';
-    import { customSwal } from '@/mixins/generalfunctions';
-    import { formatMoney } from '@/mixins/generalfunctions';
+    import { formatMoney, customSwal } from '@/mixins/generalfunctions';
 
     //Variables
     const modalRemision = ref(false);
@@ -730,11 +809,11 @@
 
     function addCartProduct() {
         const bValidation = aCartProducts.value.some((oProduct) => !oProduct.precio_venta || !oProduct.numero_parte || !oProduct.cantidad);
-        if (bValidation)
-            return customSwal({
-                title: 'Llena todos los campos antes de intentar agregar un nuevo producto',
-                icon: 'warning',
-            });
+        // if (bValidation)
+        //     return customSwal({
+        //         title: 'Llena todos los campos antes de intentar agregar un nuevo producto',
+        //         icon: 'warning',
+        //     });
 
         aCartProducts.value.push({
             imagen_url: 'https:\/\/api.plccompany.com.mx\/storage\/productos\/Huohuo_3_1740797892.png',

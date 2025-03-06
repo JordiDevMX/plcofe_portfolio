@@ -56,7 +56,7 @@
                         </button>
                     </router-link>
                     <!-- Botón de nuevo producto -->
-                    <router-link to="/NuevoProducto" class="hidden xl:flex items-center">
+                    <router-link to="/NuevoProducto" class="hidden lg:flex items-center">
                         <button type="button" class="px-4 py-3 rounded-md bg-skyblue_plcco dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600">
                             <IconPlus class="text-white" />
                         </button>
@@ -65,47 +65,169 @@
             </div>
         </div>
 
-        <!-- Tabla -->
-        <div class="pb-0 mt-8 overflow-x-auto">
-            <div class="datatable">
-                <vue3-datatable
-                    :rows="productStore.getAllProducts"
-                    :columns="cols"
-                    :totalRows="productStore.getAllProducts?.length"
-                    :showPageSize="false"
-                    paginationInfo="Mostrando {0} - {1} de {2} registros"
-                    paginationClass="bg-blue_plcco"
-                >
-                    <!-- Imagen -->
-                    <template #imagen_url="data">
-                        <img :src="data.value.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded" />
-                    </template>
+        <!-- TABLA VERSION ESCRITORIO -->
+        <div class="overflow-x-auto hidden md:block">
+            <table class="w-full text-left bg-white shadow-md rounded-md">
+                <thead class="bg-gray-100 text-gray-700 text-sm font-semibold rounded-t-lg sticky top-0 z-10">
+                    <!-- Encabezado de la tabla -->
+                    <tr>
+                        <th class="p-2 hidden xl:table-cell">Imagen</th>
+                        <th class="p-2 hidden xl:table-cell">N° Parte</th>
+                        <th class="p-2">Nombre</th>
+                        <th class="p-2">Inventario</th>
+                        <th class="p-2">Fabricante</th>
+                        <th class="p-2">Condición</th>
+                        <th class="p-2">Precio</th>
+                        <th class="p-2 hidden xl:table-cell">Ubicación</th>
+                        <th class="p-2 text-center">Acciones</th>
+                    </tr>
+                </thead>
 
-                    <!-- Acciones -->
-                    <template #acciones="data">
-                        <div class="grid grid-cols-3 gap-4">
-                            <router-link
-                                :to="{ name: 'EditarProducto', params: { id: data.value.id_producto } }"
-                                class="hidden xl:flex items-center w-fit p-2 rounded-full border-amarillo text-yellow_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
-                            >
-                                <IconEdit />
-                            </router-link>
-                            <button
-                                type="button"
-                                @click="modal1 = true"
-                                class="hidden xl:block w-fit p-2 rounded-full border-verde text-green_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
-                            >
-                                <IconBookmark />
-                            </button>
-                            <div
-                                class="w-fit p-2 rounded-full border-skyblue_plcco text-[#61A3BA] hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
-                                @click="addToCart(data)"
-                            >
-                                <IconShoppingCart />
+                <!-- CUERPO DE LA TABLA -->
+                <tbody class="text-sm text-gray-600">
+                    <tr v-for="(oProduct, index) in paginatedProducts" :key="oProduct.id_producto" class="hover:bg-gray-50 transition">
+                        <!-- IMAGEN -->
+                        <td class="p-3 hidden xl:table-cell">
+                            <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
+                        </td>
+                        <!-- N° DE PARTE -->
+                        <td class="p-3 hidden xl:table-cell">{{ oProduct.numero_parte }}</td>
+                        <!-- NOMBRE -->
+                        <td class="p-3">{{ oProduct.nombre }}</td>
+                        <!-- INVENTARIO -->
+                        <td class="p-3">{{ oProduct.inventario }}</td>
+                        <!-- FABRICANTE -->
+                        <td class="p-3">{{ oProduct.fabricante.nombre }}</td>
+                        <!-- CONDICION -->
+                        <td class="p-3">{{ oProduct.condicion.nombre }}</td>
+                        <!-- PRECIO -->
+                        <td class="p-3">{{ oProduct.precio_venta }}</td>
+                        <!-- UBICACION -->
+                        <td class="p-3 hidden xl:table-cell">{{ oProduct.ubicacion }}</td>
+                        <!-- ACCIONES -->
+                        <td class="p-2 text-center">
+                            <div class="flex justify-center gap-2">
+                                <!-- EDITAR -->
+                                <router-link
+                                    :to="{ name: 'EditarProducto', params: { id: oProduct.id_producto } }"
+                                    class="flex items-center justify-center w-8 h-8 rounded-full text-yellow_plcco hover:bg-gray-100"
+                                    title="Editar"
+                                >
+                                    <IconEdit />
+                                </router-link>
+                                <!-- BOOKMARK -->
+                                <button
+                                    type="button"
+                                    @click="modal1 = true"
+                                    class="flex items-center justify-center w-8 h-8 rounded-full text-green_plcco hover:bg-gray-100"
+                                    title="Guardar"
+                                >
+                                    <IconBookmark />
+                                </button>
+                                <!-- CARRITO -->
+                                <button
+                                    type="button"
+                                    class="flex items-center justify-center w-8 h-8 rounded-full text-skyblue_plcco hover:bg-gray-100"
+                                    @click="addToCart({ key: 0, value: oProduct })"
+                                    title="Añadir al carrito"
+                                >
+                                    <IconShoppingCart />
+                                </button>
                             </div>
-                        </div>
-                    </template>
-                </vue3-datatable>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TABLA VERSION CELULAR -->
+        <div class="md:hidden">
+            <div v-for="(oProduct, index) in paginatedProducts" :key="oProduct.id_producto" class="bg-white shadow-md rounded-md mb-4 p-4">
+                <!-- CABECERA DE LA CARD CON IMAGEN -->
+                <div class="flex justify-between items-center mb-3">
+                    <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
+                </div>
+
+                <!-- DATOS DEL PRODUCTO -->
+                <div class="space-y-3">
+                    <!-- N° PARTE -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">N° Parte</label>
+                        <div class="p-2 bg-gray-50 rounded-md">{{ oProduct.numero_parte }}</div>
+                    </div>
+                    <!-- INVENTARIO -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Inventario</label>
+                        <div class="p-2 bg-gray-50 rounded-md">{{ oProduct.inventario }}</div>
+                    </div>
+                    <!-- FABRICANTE -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Fabricante</label>
+                        <div class="p-2 bg-gray-50 rounded-md">{{ oProduct.fabricante.nombre }}</div>
+                    </div>
+                    <!-- CONDICION -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Condicion</label>
+                        <div class="p-2 bg-gray-50 rounded-md">{{ oProduct.condicion.nombre }}</div>
+                    </div>
+                    <!-- PRECIO -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Precio</label>
+                        <div class="p-2 bg-gray-50 rounded-md">{{ oProduct.precio_venta }}</div>
+                    </div>
+                    <!-- UBICACION -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Ubicación</label>
+                        <div class="p-2 bg-gray-50 rounded-md">{{ oProduct.ubicacion }}</div>
+                    </div>
+                </div>
+
+                <!-- ACCIONES -->
+                <div class="flex justify-center gap-4 mt-4">
+                    <button
+                        type="button"
+                        class="bg-primary text-white rounded-md px-4 py-2 hover:bg-blues_plcco active:bg-blue_plcco flex items-center"
+                        @click="addToCart({ key: 0, value: oProduct })"
+                        title="Añadir al carrito"
+                    >
+                        Añadir Al Carrito
+                        <IconShoppingCart class="ml-2" />
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGINACION -->
+        <div class="mt-6 flex justify-center">
+            <div class="flex space-x-4">
+                <button
+                    @click="prevPage"
+                    :disabled="currentPage === 1"
+                    :class="{ 'opacity-50 cursor-not-allowed': currentPage === 1 }"
+                    class="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300"
+                >
+                    Anterior
+                </button>
+
+                <template v-for="page in totalPages" :key="page">
+                    <button
+                        v-if="showPageButton(page)"
+                        @click="goToPage(page)"
+                        :class="{ 'bg-primary text-white': currentPage === page, 'bg-gray-200 hover:bg-gray-300': currentPage !== page }"
+                        class="px-3 py-1 rounded"
+                    >
+                        {{ page }}
+                    </button>
+                </template>
+
+                <button
+                    @click="nextPage"
+                    :disabled="currentPage === totalPages"
+                    :class="{ 'opacity-50 cursor-not-allowed': currentPage === totalPages }"
+                    class="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300"
+                >
+                    Siguiente
+                </button>
             </div>
         </div>
 
@@ -226,6 +348,7 @@
     });
 
     const addToCart = (data) => {
+        console.log(data);
         productStore.addToCart(data); // Agregar el producto al carrito
     };
 
@@ -247,6 +370,41 @@
             }
         });
     });
+
+    // ESTADO REACTIVO
+    const currentPage = ref(productStore.getCurrentPage || 1);
+    const itemsPerPage = ref(productStore.getPerPage || 10);
+    const totalProducts = ref(productStore.getAllProducts);
+
+    // CALCULANDO PAGINACION
+    const totalPages = computed(() => {
+        return Math.ceil(totalProducts.value.length / itemsPerPage.value);
+    });
+
+    const paginatedProducts = computed(() => {
+        const startIndex = (currentPage.value - 1) * itemsPerPage.value;
+        const endIndex = startIndex + itemsPerPage.value;
+        return totalProducts.value.slice(startIndex, endIndex);
+    });
+
+    // MANEJANDO PAGINACION
+    const prevPage = () => {
+        if (currentPage.value > 1) return currentPage.value--;
+    };
+
+    const nextPage = () => {
+        if (currentPage.value < totalPages.value) return currentPage.value++;
+    };
+
+    const goToPage = (page) => (currentPage.value = page);
+
+    const showPageButton = (page) => {
+        // Mostrar siempre primera y última página
+        if (page === 1 || page === totalPages.value) return true;
+        // Mostrar páginas cercanas a la actual
+        const delta = 1; // Número de páginas a mostrar antes y después de la actual
+        return Math.abs(page - currentPage.value) <= delta;
+    };
 </script>
 
 <style lang="scss" scoped>

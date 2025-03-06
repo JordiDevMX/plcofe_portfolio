@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import authFunctions from '@/mixins/authFunction';
 import { useModalStore } from './modalStore';
-import { ProductState, Product, productsData } from '@/types/products';
+import { ProductState, Product, productsData, productsFilters } from '@/types/products';
 import { Ref } from 'vue';
 const { solicitudServidor } = authFunctions();
 
@@ -10,12 +10,20 @@ export const useProductsStore = defineStore('products', {
         dataProducts: {
             products: {} as productsData,
         },
+        filters: {
+            nombreProducto: '',
+        } as productsFilters,
         cartProducts: [] as (Ref<Product> & { cantidad: number })[],
+        isLoading: false,
     }),
     getters: {
         getAllProducts: (state): any => state.dataProducts?.products.data,
         getCartProducts: (state): any => state.cartProducts,
         getCartCount: (state): any => state.cartProducts.reduce((total, item) => total + item.cantidad, 0),
+        getCurrentPage: (state): number => state.dataProducts?.products.current_page,
+        getPerPage: (state): number => state.dataProducts?.products.per_page,
+        getFilters: (state): object => state.filters,
+        getIsLoading: (state): boolean => state.isLoading,
     },
     actions: {
         // Obtener Listado de Productos

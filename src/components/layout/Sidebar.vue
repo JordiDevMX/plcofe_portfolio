@@ -36,7 +36,7 @@
                                             <icon-menu-invoice class="group-hover:!text-primary shrink-0" />
 
                                             <span class="ltr:pl-3 rtl:pr-3 text-black dark:text-[#506690] dark:group-hover:text-white-dark">
-                                                {{ $t('Productos') }}
+                                                {{ $t('products') }}
                                             </span>
                                         </div>
                                     </router-link>
@@ -61,11 +61,11 @@
                                     <vue-collapsible :isOpen="activeDropdown === 'invoice'">
                                         <ul class="sub-menu text-gray-500">
                                             <li>
-                                                <router-link to="/Ordenes" @click="toggleMobileMenu">Ordenes/Cotizaciones</router-link>
+                                                <router-link to="/Ordenes" @click="toggleMobileMenu">{{ $t('orders/budget') }}</router-link>
                                             </li>
                                             <li>
                                                 <router-link to="/OrdenesEspeciales" @click="toggleMobileMenu">
-                                                    {{ $t('Ordenes Especiales') }}
+                                                    {{ $t('special_orders') }}
                                                 </router-link>
                                             </li>
                                         </ul>
@@ -95,51 +95,39 @@
                                             </li>
                                             <li>
                                                 <router-link to="/Catalog/Conditions" @click="toggleMobileMenu">
-                                                    {{ $t('Condiciones') }}
+                                                    {{ $t('conditions') }}
                                                 </router-link>
                                             </li>
                                             <li>
                                                 <router-link to="/Catalog/Manufacturer" @click="toggleMobileMenu">
-                                                    {{ $t('Fabricantes') }}
+                                                    {{ $t('manufacturers') }}
                                                 </router-link>
                                             </li>
                                             <li>
                                                 <router-link to="/Catalog/Series" @click="toggleMobileMenu">
-                                                    {{ $t('Series') }}
+                                                    {{ $t('series') }}
                                                 </router-link>
                                             </li>
                                             <li>
                                                 <router-link to="/Catalog/Cdfis" @click="toggleMobileMenu">
-                                                    {{ $t('Cdfis') }}
+                                                    {{ $t('cdfis') }}
                                                 </router-link>
                                             </li>
                                             <li>
                                                 <router-link to="/Catalog/Order-Status" @click="toggleMobileMenu">
-                                                    {{ $t('Estados-Orden') }}
+                                                    {{ $t('order_status') }}
                                                 </router-link>
                                             </li>
                                             <li>
                                                 <router-link to="/Catalog/Subcategories" @click="toggleMobileMenu">
-                                                    {{ $t('Subcategorías') }}
+                                                    {{ $t('subcategory') }}
                                                 </router-link>
                                                 <router-link to="/Catalog/Order-Types" @click="toggleMobileMenu">
-                                                    {{ $t('Tipos de Ordenes') }}
+                                                    {{ $t('order_types') }}
                                                 </router-link>
                                             </li>
                                         </ul>
                                     </vue-collapsible>
-                                </li>
-
-                                <li class="nav-item">
-                                    <router-link to="/apps/calendar" class="group" @click="toggleMobileMenu">
-                                        <div class="flex items-center">
-                                            <icon-menu-calendar class="group-hover:!text-primary shrink-0" />
-
-                                            <span class="ltr:pl-3 rtl:pr-3 text-black dark:text-[#506690] dark:group-hover:text-white-dark">
-                                                {{ $t('Reportes') }}
-                                            </span>
-                                        </div>
-                                    </router-link>
                                 </li>
                             </ul>
                         </li>

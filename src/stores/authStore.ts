@@ -73,7 +73,7 @@ export const useAuthStore = defineStore('auth', {
             modalStore.showLoader({ message: 'Cerrando sesion...', bFullHide: true });
             await solicitudServidor({ method: 'post', url: '/logout' });
             this.authUser = null;
-            this.router?.push('/inicio').then(() => {
+            this.router?.push({ name: 'login' }).then(() => {
                 // mainDataStore.resetState();
                 modalStore.showHideDialog('hide');
             });

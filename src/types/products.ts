@@ -1,5 +1,26 @@
 import { Ref } from 'vue';
-
+export interface ProductState {
+    dataProducts: {
+        products: productsData;
+    };
+    filters: productsFilters;
+    cartProducts: (Ref<Product> & { cantidad: number })[];
+    isLoading: boolean;
+}
+export interface productsData {
+    current_page: number;
+    from: number;
+    to: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    data: Product[];
+}
+export interface productsFilters {
+    nombreProducto: string;
+    page: number;
+    per_page: number;
+}
 export interface Product {
     image: string;
     id_producto: number;
@@ -26,21 +47,4 @@ export interface Product {
     updated_at: string;
     cantidad: number;
     imagen_url: string;
-}
-
-export interface productsData {
-    current_page: number;
-    from: number;
-    last_page: number;
-    per_page: number;
-    to: number;
-    total: number;
-    data: Product[];
-}
-
-export interface ProductState {
-    dataProducts: {
-        products: productsData;
-    };
-    cartProducts: (Ref<Product> & { cantidad: number })[];
 }
