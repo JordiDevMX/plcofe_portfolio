@@ -4,6 +4,7 @@
  * Time: 08:15 AM
  */
 import Swal, { SweetAlertPosition } from 'sweetalert2';
+import { ref, onMounted, Ref } from 'vue';
 /**
  * Counts the number of decimals in a given number.
  *
@@ -249,3 +250,67 @@ export const showActionTakenModal = (oConfig: {
         customClass: typeof oConfig.customClass === 'string' ? { popup: oConfig.customClass } : oConfig.customClass || { popup: 'sweet-alerts' },
     });
 };
+
+/**
+ * Funcion para manejar modales
+ *
+ * Proporciona una referencia al elemento modal y métodos
+ * para controlar su apertura y cierre. También añade automáticamente un event
+ * listener para cerrar el modal cuando se hace clic fuera de él.
+ *
+ * @returns {Object} Un objeto con la referencia al modal y funciones de control
+ * @returns {Ref<HTMLDialogElement | null>} modalRef - Referencia al elemento modal (dialog)
+ * @returns {() => void} openModal - Función para abrir el modal
+ * @returns {() => void} closeModal - Función para cerrar el modal
+ *
+ * @example
+ * // Uso con un solo modal
+ * const { modalRef, openModal, closeModal } = useModal();
+ *
+ *  <button @click="openModal">Abrir Modal</button>
+ *  <Dialog ref="modalRef">
+ * // ----> Contenido de la modal <----
+ *      <button @click="closeModal">Cerrar</button>
+ *  </Dialog>
+ *
+ *
+ * @example
+ * // Uso con múltiples modales
+ * const modalCotizaciones = useModal();
+ * const modalRemisiones = useModal();
+ *
+ *  <button @click="modalCotizaciones.openModal">Abrir Modal Cotizaciones</button>
+ *  <button @click="modalRemisiones.openModal">Abrir Modal Remisiones</button>
+ *  <Dialog :ref="modalCotizaciones.modalRef">
+ * // ----> Contenido de la modal <----
+ *      <button @click="modalCotizaciones.closeModal">Cerrar Modal Cotizaciones</button>
+ *  </Dialog>
+ *  <Dialog :ref="modalRemisiones.modalRef">
+ * // ----> Contenido de la modal <----
+ *      <button @click="modalRemisiones.closeModal">Cerrar Modal Remisiones</button>
+ *  </Dialog>
+ *
+ */
+export function useModal() {
+    const modalRef = ref<HTMLDialogElement | null>(null);
+
+    const openModal = () => {
+        modalRef.value?.showModal();
+    };
+
+    const closeModal = () => {
+        modalRef.value?.close();
+    };
+
+    onMounted(() => {
+        modalRef.value?.addEventListener('click', (e) => {
+            if (e.target === modalRef.value) closeModal();
+        });
+    });
+
+    return {
+        modalRef,
+        openModal,
+        closeModal,
+    };
+}

@@ -69,21 +69,21 @@
                             type="text"
                             placeholder="Nombre Condición"
                             v-model="oStateModal.nombreCondicion"
-                            @keyup.enter="handleModalWindow()"
+                            @keyup.enter="handleModalValidation()"
                             class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none h-1 w-full py-4"
                         />
                         <input
                             type="text"
                             placeholder="Abreviación"
                             v-model="oStateModal.abreviacion"
-                            @keyup.enter="handleModalWindow()"
+                            @keyup.enter="handleModalValidation()"
                             class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none h-1 w-full py-4"
                         />
                         <input
                             type="text"
                             placeholder="Descripción"
                             v-model="oStateModal.descripcion"
-                            @keyup.enter="handleModalWindow()"
+                            @keyup.enter="handleModalValidation()"
                             class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none h-1 w-full py-4"
                         />
                     </div>
@@ -92,10 +92,8 @@
                         <button
                             type="button"
                             class="px-4 py-2 rounded-md bg-primary dark:bg-gray-700 hover:bg-skyblue_plcco dark:hover:bg-gray-600"
-                            @click="handleModalWindow()"
-                        >
-                            {{ oStateModal.modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}
-                        </button>
+                            @click="handleModalValidation()"
+                        ></button>
                     </div>
                 </div>
             </dialog>
@@ -221,7 +219,7 @@
         modo: '',
     });
 
-    // MODAL WINDOW QUE CONFIRMA LA ACCION REALIZADA
+    // MANEJANDO MODAL WINDOW EN GENERAL
 
     const modalWindowCategory = ref<HTMLDialogElement | null>(null);
 
@@ -249,25 +247,7 @@
         oStateModal.modo = accion;
     };
 
-    const handleDeleteCondicion = async (accion: string, data: any) => {
-        oStateModal.modo = accion;
-        oStateModal.idCondicion = data?.value?.id_condicion || 0;
-        customSwal({
-            title: `¿Estás seguro de que quieres eliminar esta condicion?`,
-            icon: 'warning',
-            showDenyButton: true,
-            confirmButtonText: 'Si, eliminar',
-            thenFunction: async (result) => {
-                if (result.isConfirmed && oStateModal?.idCondicion !== null) {
-                    const response = await conditionsStore.delete(oStateModal.idCondicion);
-                    showActionTakenModal({ title: response.message });
-                    conditionsStore.read();
-                }
-            },
-        });
-    };
-
-    const handleModalWindow = async () => {
+    const handleModalValidation = async () => {
         let sValidationError = '';
 
         switch (true) {
@@ -309,6 +289,24 @@
         showActionTakenModal({ title: response.message });
         conditionsStore.read();
         cleanModal();
+    };
+
+    const handleDeleteCondicion = async (accion: string, data: any) => {
+        oStateModal.modo = accion;
+        oStateModal.idCondicion = data?.value?.id_condicion || 0;
+        customSwal({
+            title: `¿Estás seguro de que quieres eliminar esta condicion?`,
+            icon: 'warning',
+            showDenyButton: true,
+            confirmButtonText: 'Si, eliminar',
+            thenFunction: async (result) => {
+                if (result.isConfirmed && oStateModal?.idCondicion !== null) {
+                    const response = await conditionsStore.delete(oStateModal.idCondicion);
+                    showActionTakenModal({ title: response.message });
+                    conditionsStore.read();
+                }
+            },
+        });
     };
 </script>
 
