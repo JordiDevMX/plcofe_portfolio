@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import authFunctions from '@/mixins/authFunction';
 import { useModalStore } from './modalStore';
-import { ProductState, Product, productsData, productsFilters } from '@/types/products';
+import { ProductState, Product, productsData, productsFilters, CartProduct } from '@/types/products';
 import { Ref } from 'vue';
 const { solicitudServidor } = authFunctions();
 
@@ -12,8 +12,10 @@ export const useProductsStore = defineStore('products', {
         },
         filters: {
             nombreProducto: '',
+            page: 1,
+            per_page: 10,
         } as productsFilters,
-        cartProducts: [] as (Ref<Product> & { cantidad: number })[],
+        cartProducts: [] as CartProduct[],
         isLoading: false,
     }),
     getters: {
@@ -28,14 +30,18 @@ export const useProductsStore = defineStore('products', {
     actions: {
         // Obtener Listado de Productos
         async readProducts(filters = {}): Promise<void> {
-            const modalStore = useModalStore();
-            const data = await solicitudServidor({
-                method: 'get',
-                url: `/api/productos`,
-                params: { ...filters },
-            });
-            modalStore.showHideDialog('hide');
-            this.dataProducts.products = data;
+            try {
+                this.isLoading = true;
+                const modalStore = useModalStore();
+                const data = await solicitudServidor({
+                    method: 'get',
+                    url: `/api/productos`,
+                    params: { ...filters },
+                });
+                modalStore.showHideDialog('hide');
+                this.isLoading = false;
+                this.dataProducts.products = data;
+            } catch (error) {}
         },
         // Crear nuevo Producto
         async newProduct(data: any): Promise<any> {
@@ -47,11 +53,22 @@ export const useProductsStore = defineStore('products', {
         },
 
         // Agregar el producto al carrito
-        addToCart(product: Ref<Product>) {
-            const existingProduct = this.cartProducts.find((item) => item.value.id_producto === product.value.id_producto);
+        addToCart(product: Product) {
+            console.log(product);
+            const existingProduct = this.cartProducts.find((item) => item.id_producto === product.id_producto);
             if (existingProduct) return;
 
-            this.cartProducts.push({ ...product, cantidad: 1 });
+            this.cartProducts.push({
+                id_producto: product.id_producto,
+                nombre: product.nombre,
+                numero_parte: product.numero_parte,
+                precio: product.precio,
+                precio_venta: product.precio_venta,
+                inventario: product.inventario,
+                imagen_url: product.imagen_url,
+                seriales: product.seriales,
+                cantidad: 1,
+            });
         },
         async readDetailedProduct(id: string): Promise<any> {
             try {
@@ -125,6 +142,44 @@ export const useProductsStore = defineStore('products', {
             } catch (error) {
                 console.error(`Ha ocurrido un error: `);
                 return { message: 'Error al seleccionar la imagen como principal' };
+            }
+        },
+        async createOrder(orden: {
+            id_cliente: number;
+            id_tipo_orden: number;
+            id_tipo_moneda: number;
+            fecha: string;
+            cantidad: number;
+            detalles: Array<object>;
+            nombre_cliente: string;
+            id_empresa: number;
+            valor_tipo_cambio: number;
+            descuento: number;
+            envio: number;
+            iva: number;
+            comentarios: string;
+            numero_guia: string;
+            terminos_pago: string;
+            terminos_entrega: string;
+            id_idioma: number;
+            id_cuenta_bancaria: number;
+            orden_especial: boolean;
+            id_estado_orden: number;
+            fecha_entrega: string;
+            id_paqueteria: number;
+        }): Promise<any> {
+            console.log(orden);
+            orden.iva = 16;
+            try {
+                const response = await solicitudServidor({
+                    method: 'POST',
+                    url: '/api/ordenes',
+                    data: orden,
+                });
+                return response;
+            } catch (error) {
+                console.error(`Ha ocurrido un error: ${error}`);
+                return { message: 'Error al crear la orden' };
             }
         },
     },

@@ -1,10 +1,9 @@
-import { Ref } from 'vue';
 export interface ProductState {
     dataProducts: {
         products: productsData;
     };
     filters: productsFilters;
-    cartProducts: (Ref<Product> & { cantidad: number })[];
+    cartProducts: CartProduct[];
     isLoading: boolean;
 }
 export interface productsData {
@@ -47,4 +46,16 @@ export interface Product {
     updated_at: string;
     cantidad: number;
     imagen_url: string;
+}
+// INTERFAZ PARA LOS PRODUCTOS EN EL CARRITO
+export interface CartProduct {
+    id_producto: number;
+    nombre: string;
+    numero_parte: string;
+    precio: number;
+    precio_venta: number | string;
+    inventario: number;
+    imagen_url?: string;
+    cantidad: number;
+    seriales: string;
 }

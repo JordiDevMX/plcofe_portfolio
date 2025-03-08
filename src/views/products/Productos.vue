@@ -128,7 +128,7 @@
                                 <button
                                     type="button"
                                     class="flex items-center justify-center w-8 h-8 rounded-full text-skyblue_plcco hover:bg-gray-100"
-                                    @click="addToCart({ key: 0, value: oProduct })"
+                                    @click="handleAddToCart(oProduct)"
                                     title="Añadir al carrito"
                                 >
                                     <IconShoppingCart />
@@ -187,7 +187,7 @@
                     <button
                         type="button"
                         class="bg-primary text-white rounded-md px-4 py-2 hover:bg-blues_plcco active:bg-blue_plcco flex items-center"
-                        @click="addToCart({ key: 0, value: oProduct })"
+                        @click="handleAddToCart(oProduct)"
                         title="Añadir al carrito"
                     >
                         Añadir Al Carrito
@@ -287,6 +287,13 @@
                 </div>
             </Dialog>
         </TransitionRoot>
+        <!-- INDICADOR DE CARGA DE PRODUCTOS -->
+        <!-- <dialog ref="modalWindowLoading" class="swal2-popup swal2-modal sweet-alerts swal2-show">
+            <div class="flex flex-col gap-4 items-center justify-center w-48 h-40">
+                <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+                <p>Cargando...</p>
+            </div>
+        </dialog> -->
     </div>
 </template>
 
@@ -295,7 +302,6 @@
     import { useMeta } from '@/composables/use-meta';
     import { useProductsStore } from '@/stores/productStore';
     import { useConceptStore } from '@/stores/conceptStore';
-    import Vue3Datatable from '@bhplugin/vue3-datatable';
     import IconShoppingCart from '@/components/icon/icon-shopping-cart.vue';
     import IconPlus from '@/components/icon/icon-plus.vue';
     import IconEdit from '@/components/icon/icon-edit.vue';
@@ -345,43 +351,39 @@
     onMounted(async () => {
         await productStore.readProducts(filters); // get data
         await conceptStore.readAllConcepts(); // get manufacter
+        totalProducts.value = productStore.getAllProducts;
     });
 
-    const addToCart = (data) => {
-        console.log(data);
-        productStore.addToCart(data); // Agregar el producto al carrito
-    };
+    // INDICADORES DE CARGA DE PRODUCTOS
+    // const modalWindowLoading = ref<HTMLDialogElement | null>(null);
+    // const isLoading = computed(() => productStore.getIsLoading);
+    // const openLoadingModal = () => {
+    //     modalWindowLoading.value?.showModal();
+    // };
+    // const closeLoadingModal = () => {
+    //     modalWindowLoading.value?.close();
+    // };
+    // if (isLoading) openLoadingModal();
+    // if (!isLoading) closeLoadingModal();
 
-    // Columnas y filas de la tabla
-    const cols = computed(() => {
-        return [
-            { field: 'imagen_url', title: 'Imagen', mobile: false },
-            { field: 'numero_parte', title: 'N° Parte', mobile: false },
-            { field: 'nombre', title: 'Nombre', mobile: true },
-            { field: 'inventario', title: 'Inventario', mobile: true },
-            { field: 'fabricante.nombre', title: 'Fabricante', mobile: false },
-            { field: 'condicion.nombre', title: 'Cond.', mobile: false },
-            { field: 'precio', title: 'Precio', mobile: true },
-            { field: 'ubicacion', title: 'Ubic.', mobile: false },
-            { field: 'acciones', title: '', mobile: true },
-        ].filter((prop) => {
-            if ((window.innerWidth <= 768 && prop.mobile === true) || window.innerWidth > 768) {
-                return prop;
-            }
-        });
-    });
+    function handleAddToCart(product) {
+        productStore.addToCart(product);
+    }
 
-    // ESTADO REACTIVO
+    // PAGINACION REACTIVA
     const currentPage = ref(productStore.getCurrentPage || 1);
     const itemsPerPage = ref(productStore.getPerPage || 10);
-    const totalProducts = ref(productStore.getAllProducts);
+    const totalProducts = ref(productStore.getAllProducts || []);
 
     // CALCULANDO PAGINACION
     const totalPages = computed(() => {
-        return Math.ceil(totalProducts.value.length / itemsPerPage.value);
+        return totalProducts.value ? Math.ceil(totalProducts.value.length / itemsPerPage.value) : 0;
     });
 
     const paginatedProducts = computed(() => {
+        // VALIDANDO QUE totalProducts SEA DIFERENTE A UNA ARRAY VACIO PARA EVITAR ERRORES
+        if (!totalProducts.value) return [];
+
         const startIndex = (currentPage.value - 1) * itemsPerPage.value;
         const endIndex = startIndex + itemsPerPage.value;
         return totalProducts.value.slice(startIndex, endIndex);
@@ -396,14 +398,15 @@
         if (currentPage.value < totalPages.value) return currentPage.value++;
     };
 
-    const goToPage = (page) => (currentPage.value = page);
+    const goToPage = (page: number) => (currentPage.value = page);
 
-    const showPageButton = (page) => {
-        // Mostrar siempre primera y última página
+    const showPageButton = (page: number) => {
+        // MOSTRAR SIEMPRE PRIMERA Y ULTIMA PAGINA ("1" ... 4 5 6 ... "10")
         if (page === 1 || page === totalPages.value) return true;
-        // Mostrar páginas cercanas a la actual
-        const delta = 1; // Número de páginas a mostrar antes y después de la actual
-        return Math.abs(page - currentPage.value) <= delta;
+        // MUESTRA LAS PAGINAS CERCANAS A LA ACTUAL (SI ESTAS EN LA PAGINA 2, MUESTRA PAG 1 Y 3 POR EJEMPLO)
+        const nDelta = 1;
+        // MUESTRA LA PAGINA ACTUAL
+        return Math.abs(page - currentPage.value) <= nDelta;
     };
 </script>
 
