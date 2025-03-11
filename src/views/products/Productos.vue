@@ -5,34 +5,39 @@
         </li>
     </ul>
 
-    <div class="bg-white p-4 my-5 rounded-md shadow-md">
+    <div class="bg-white dark:bg-slate-700 p-4 my-5 rounded-md shadow-md transition-colors duration-200">
         <!-- Primera línea: botones y título -->
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-1 mb-6 text-white">
-            <!-- Contenedor de los inputs y select -->
-            <div class="flex items-center justify-start sm:col-span-3 gap-2 w-full">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-1 mb-6 text-white dark:text-white">
+            <!-- Contenedor de los inputs, select y botones -->
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-start sm:col-span-3 gap-4 w-full mb-6">
                 <!-- Búsqueda -->
-                <div class="relative w-full max-w-md">
-                    <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
+                <div class="relative w-full">
+                    <label class="text-gray-700 flex items-center justify-start dark:text-white rounded-r-md">Buscar Productos</label>
+                    <div class="relative border border-white-dark/20 rounded-md flex items-center w-full shadow-sm">
                         <input
                             type="text"
-                            placeholder="Buscar Producto"
                             v-model="filters.nombre"
-                            class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
+                            class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
                             @keyup.enter="handleSelectionFilter(filters.nombre, 'nombre')"
                         />
-                        <button class="text-blue_plcco p-2 flex items-center justify-center" @click="handleSelectionFilter(filters.nombre, 'nombre')">
+
+                        <button
+                            class="text-blue_plcco p-3 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-r-md"
+                            @click="handleSelectionFilter(filters.nombre, 'nombre')"
+                        >
                             <IconSearch />
                         </button>
                     </div>
                 </div>
                 <!-- Select de fabricantes -->
-                <div class="relative w-full max-w-md">
+                <div class="relative w-full">
+                    <label class="text-gray-700 flex items-center justify-start dark:text-white rounded-r-md">Buscar por Fabricante</label>
                     <select
                         v-model="filters.id_fabricante"
                         @change="handleSelectionFilter(filters.id_fabricante, 'id_fabricante')"
-                        class="form-select text-white-dark border-2 w-full"
+                        class="form-select text-gray-700 dark:text-white border border-white-dark/20 rounded-md py-3 px-4 w-full bg-white dark:bg-slate-800 shadow-sm"
                     >
-                        <option value=" ">Selecciona una opción</option>
+                        <option>Selecciona una opción</option>
                         <option v-for="manufacturer in manufacturer" :key="manufacturer.id_fabricante" :value="manufacturer.id_fabricante">
                             {{ manufacturer.nombre }}
                         </option>
@@ -45,7 +50,7 @@
                 <div class="flex gap-3 items-center">
                     <!-- Botón de carrito -->
                     <router-link to="/ListadoCompras" class="flex items-center">
-                        <button type="button" class="px-4 py-3 rounded-md bg-blue_plcco dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 relative">
+                        <button type="button" class="w-full px-4 py-3 rounded-md text-white bg-primary hover:bg-blues_plcco relative">
                             <IconShoppingCart />
                             <span
                                 v-if="productStore.getCartCount > 0"
@@ -66,9 +71,9 @@
         </div>
 
         <!-- TABLA VERSION ESCRITORIO -->
-        <div class="overflow-x-auto hidden md:block">
-            <table class="w-full text-left bg-white shadow-md rounded-md">
-                <thead class="bg-gray-100 text-gray-700 text-sm font-semibold rounded-t-lg sticky top-0 z-10">
+        <div class="bg-white dark:bg-slate-700 overflow-x-auto hidden md:block transition-colors duration-200">
+            <table class="w-full text-left bg-white dark:bg-slate-800 shadow-md rounded-md">
+                <thead class="bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-gray-200 text-sm font-semibold rounded-t-lg sticky top-0 z-10">
                     <!-- Encabezado de la tabla -->
                     <tr>
                         <th class="p-2 hidden xl:table-cell">Imagen</th>
@@ -84,8 +89,12 @@
                 </thead>
 
                 <!-- CUERPO DE LA TABLA -->
-                <tbody class="text-sm text-gray-600">
-                    <tr v-for="(oProduct, index) in paginatedProducts" :key="oProduct.id_producto" class="hover:bg-gray-50 transition">
+                <tbody class="text-sm text-gray-600 dark:text-gray-300">
+                    <tr
+                        v-for="oProduct in paginatedProducts"
+                        :key="oProduct.id_producto"
+                        class="hover:bg-gray-50 dark:hover:bg-slate-700 transition border-b border-gray-100 dark:border-slate-700"
+                    >
                         <!-- IMAGEN -->
                         <td class="p-3 hidden xl:table-cell">
                             <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
@@ -101,7 +110,7 @@
                         <!-- CONDICION -->
                         <td class="p-3">{{ oProduct.condicion.nombre }}</td>
                         <!-- PRECIO -->
-                        <td class="p-3">{{ oProduct.precio_venta }}</td>
+                        <td class="p-3 font-medium text-blue_plcco dark:text-blue-400">{{ oProduct.precio_venta }}</td>
                         <!-- UBICACION -->
                         <td class="p-3 hidden xl:table-cell">{{ oProduct.ubicacion }}</td>
                         <!-- ACCIONES -->
@@ -110,7 +119,7 @@
                                 <!-- EDITAR -->
                                 <router-link
                                     :to="{ name: 'EditarProducto', params: { id: oProduct.id_producto } }"
-                                    class="flex items-center justify-center w-8 h-8 rounded-full text-yellow_plcco hover:bg-gray-100"
+                                    class="flex items-center justify-center w-8 h-8 rounded-full text-yellow_plcco hover:bg-gray-100 dark:hover:bg-slate-600"
                                     title="Editar"
                                 >
                                     <IconEdit />
@@ -119,7 +128,7 @@
                                 <button
                                     type="button"
                                     @click="modal1 = true"
-                                    class="flex items-center justify-center w-8 h-8 rounded-full text-green_plcco hover:bg-gray-100"
+                                    class="flex items-center justify-center w-8 h-8 rounded-full text-green_plcco hover:bg-gray-100 dark:hover:bg-slate-600"
                                     title="Guardar"
                                 >
                                     <IconBookmark />
@@ -127,7 +136,7 @@
                                 <!-- CARRITO -->
                                 <button
                                     type="button"
-                                    class="flex items-center justify-center w-8 h-8 rounded-full text-skyblue_plcco hover:bg-gray-100"
+                                    class="flex items-center justify-center w-8 h-8 rounded-full text-skyblue_plcco hover:bg-gray-100 dark:hover:bg-slate-600"
                                     @click="handleAddToCart(oProduct)"
                                     title="Añadir al carrito"
                                 >
@@ -142,51 +151,88 @@
 
         <!-- TABLA VERSION CELULAR -->
         <div class="md:hidden">
-            <div v-for="(oProduct, index) in paginatedProducts" :key="oProduct.id_producto" class="bg-white shadow-md rounded-md mb-4 p-4">
+            <div
+                v-for="oProduct in paginatedProducts"
+                :key="oProduct.id_producto"
+                class="bg-white dark:bg-slate-800 shadow-md rounded-lg mb-6 overflow-hidden border border-gray-100 dark:border-slate-700"
+            >
                 <!-- CABECERA DE LA CARD CON IMAGEN -->
-                <div class="flex justify-between items-center mb-3">
+                <div class="flex justify-between items-center p-4 bg-gray-50 dark:bg-slate-700 border-b border-gray-100 dark:border-slate-600">
                     <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
+                    <div class="ml-4 flex-grow">
+                        <h3 class="font-semibold text-lg text-gray-800 dark:text-white">{{ oProduct.numero_parte }}</h3>
+                        <p class="text-blue_plcco">{{ oProduct.fabricante.nombre }}</p>
+                    </div>
                 </div>
 
                 <!-- DATOS DEL PRODUCTO -->
-                <div class="space-y-3">
+                <div class="p-4 space-y-3">
                     <!-- N° PARTE -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">N° Parte</label>
-                        <div class="p-2 bg-gray-50 rounded-md">{{ oProduct.numero_parte }}</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center">
+                            <span class="font-medium text-sm text-gray-700 dark:text-gray-300">N° Parte</span>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center">
+                            <span>{{ oProduct.numero_parte }}</span>
+                        </div>
                     </div>
+
                     <!-- INVENTARIO -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Inventario</label>
-                        <div class="p-2 bg-gray-50 rounded-md">{{ oProduct.inventario }}</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center">
+                            <span class="font-medium text-sm text-gray-700 dark:text-gray-300">Inventario</span>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center">
+                            <span>{{ oProduct.inventario }}</span>
+                        </div>
                     </div>
+
                     <!-- FABRICANTE -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Fabricante</label>
-                        <div class="p-2 bg-gray-50 rounded-md">{{ oProduct.fabricante.nombre }}</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center">
+                            <span class="font-medium text-sm text-gray-700 dark:text-gray-300">Fabricante</span>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center">
+                            <span>{{ oProduct.fabricante.nombre }}</span>
+                        </div>
                     </div>
+
                     <!-- CONDICION -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Condicion</label>
-                        <div class="p-2 bg-gray-50 rounded-md">{{ oProduct.condicion.nombre }}</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center">
+                            <span class="font-medium text-sm text-gray-700 dark:text-gray-300">Condición</span>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center">
+                            <span>{{ oProduct.condicion.nombre }}</span>
+                        </div>
                     </div>
+
                     <!-- PRECIO -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Precio</label>
-                        <div class="p-2 bg-gray-50 rounded-md">{{ oProduct.precio_venta }}</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center">
+                            <span class="font-medium text-sm text-gray-700 dark:text-gray-300">Precio</span>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center font-medium text-blue_plcco">
+                            <span>{{ oProduct.precio_venta }}</span>
+                        </div>
                     </div>
+
                     <!-- UBICACION -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Ubicación</label>
-                        <div class="p-2 bg-gray-50 rounded-md">{{ oProduct.ubicacion }}</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center">
+                            <span class="font-medium text-sm text-gray-700 dark:text-gray-300">Ubicación</span>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center">
+                            <span>{{ oProduct.ubicacion }}</span>
+                        </div>
                     </div>
                 </div>
 
                 <!-- ACCIONES -->
-                <div class="flex justify-center gap-4 mt-4">
+                <div class="p-4 bg-gray-50 dark:bg-slate-700 border-t border-gray-100 dark:border-slate-600">
                     <button
                         type="button"
-                        class="bg-primary text-white rounded-md px-4 py-2 hover:bg-blues_plcco active:bg-blue_plcco flex items-center"
+                        class="w-full bg-primary text-white rounded-md px-4 py-3 hover:bg-blues_plcco active:bg-blue_plcco flex items-center justify-center transition duration-200"
                         @click="handleAddToCart(oProduct)"
                         title="Añadir al carrito"
                     >
@@ -288,12 +334,12 @@
             </Dialog>
         </TransitionRoot>
         <!-- INDICADOR DE CARGA DE PRODUCTOS -->
-        <!-- <dialog ref="modalWindowLoading" class="swal2-popup swal2-modal sweet-alerts swal2-show">
+        <dialog ref="modalWindowLoading" class="swal2-popup swal2-modal sweet-alerts swal2-show border-none">
             <div class="flex flex-col gap-4 items-center justify-center w-48 h-40">
                 <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-                <p>Cargando...</p>
+                <p class="text-black dark:text-white">Cargando...</p>
             </div>
-        </dialog> -->
+        </dialog>
     </div>
 </template>
 
@@ -316,7 +362,7 @@
     const conceptStore = useConceptStore();
 
     // Computed para obtener categorías desde el store
-    const manufacturer = computed(() => conceptStore.getAllManufacturers);
+    const manufacturer = computed(() => conceptStore.getManufacturers);
 
     // Variables
     const modal1 = ref(false);
@@ -344,27 +390,28 @@
         // Reset the page number
         filters.page = 1;
         // Retrieve the data from the server using the filters
+        openLoadingModal();
         await productStore.readProducts(filters);
+        closeLoadingModal();
     };
 
     // OnMounted
     onMounted(async () => {
+        openLoadingModal();
         await productStore.readProducts(filters); // get data
         await conceptStore.readAllConcepts(); // get manufacter
-        totalProducts.value = productStore.getAllProducts;
+        closeLoadingModal();
     });
 
     // INDICADORES DE CARGA DE PRODUCTOS
-    // const modalWindowLoading = ref<HTMLDialogElement | null>(null);
-    // const isLoading = computed(() => productStore.getIsLoading);
-    // const openLoadingModal = () => {
-    //     modalWindowLoading.value?.showModal();
-    // };
-    // const closeLoadingModal = () => {
-    //     modalWindowLoading.value?.close();
-    // };
-    // if (isLoading) openLoadingModal();
-    // if (!isLoading) closeLoadingModal();
+    const modalWindowLoading = ref<HTMLDialogElement | null>(null);
+
+    const openLoadingModal = () => {
+        modalWindowLoading.value?.showModal();
+    };
+    const closeLoadingModal = () => {
+        modalWindowLoading.value?.close();
+    };
 
     function handleAddToCart(product) {
         productStore.addToCart(product);
@@ -373,7 +420,7 @@
     // PAGINACION REACTIVA
     const currentPage = ref(productStore.getCurrentPage || 1);
     const itemsPerPage = ref(productStore.getPerPage || 10);
-    const totalProducts = ref(productStore.getAllProducts || []);
+    const totalProducts = computed(() => productStore.getAllProducts || []);
 
     // CALCULANDO PAGINACION
     const totalPages = computed(() => {

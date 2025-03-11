@@ -189,19 +189,19 @@
                     <div class="mb-6">
                         <div class="flex flex-wrap gap-3 justify-center">
                             <button
-                                @click="modalRemisiones.open"
+                                @click="handleOpenModal('remisiones')"
                                 class="btn flex items-center text-white bg-primary hover:bg-blues_plcco active:bg-blue_plcco border-none rounded-md cursor-pointer px-4 h-10 shadow-sm hover:shadow-md transition-shadow duration-200 min-w-[120px]"
                             >
                                 Remisión
                             </button>
                             <button
-                                @click="modalCotizaciones.open"
+                                @click="handleOpenModal('cotizaciones')"
                                 class="btn flex items-center text-white bg-primary hover:bg-blues_plcco active:bg-blue_plcco border-none rounded-md cursor-pointer px-4 h-10 shadow-sm hover:shadow-md transition-shadow duration-200 min-w-[120px]"
                             >
                                 Cotización
                             </button>
                             <button
-                                @click="modalEspeciales.open"
+                                @click="handleOpenModal('especiales')"
                                 class="btn flex items-center text-white bg-primary hover:bg-blues_plcco active:bg-blue_plcco border-none rounded-md cursor-pointer px-4 h-10 shadow-sm hover:shadow-md transition-shadow duration-200 min-w-[120px]"
                             >
                                 Especial
@@ -212,6 +212,9 @@
                     <!-- DATOS DEL CLIENTE -->
                     <div class="row-span-1">
                         <div class="border border-[#0d0f39] p-2 text-[#0d0f39] text-center rounded-xl uppercase my-4">Datos Cliente</div>
+                        <div class="mb-4 border-b pb-3">
+                            <input type="text" id="name" name="name" class="form-input border-2 mb-2" placeholder="Buscar Cliente..." required />
+                        </div>
                         <div class="mb-4 border-b pb-3">
                             <p class="block mt-1 text-gray-500">¿Recibir confirmación por email?</p>
                             <div class="flex my-2">
@@ -355,21 +358,17 @@
                             <div class="mb-3 sm:mb-5">
                                 <label for="empresa" class="block text-sm sm:text-base mb-1">Empresas</label>
                                 <select v-model="oOrden.id_empresa" id="empresa" class="form-select text-white-dark border-2 w-full text-sm" required>
-                                    <template v-for="empresa in aEmpresas">
-                                        <option :value="empresa">
-                                            {{ empresa }}
-                                        </option>
-                                    </template>
+                                    <option v-for="empresa in aEmpresas" :key="empresa.id_empresa" :value="empresa.id_empresa">
+                                        {{ empresa.nombre }}
+                                    </option>
                                 </select>
                             </div>
                             <div class="mb-3 sm:mb-5">
                                 <label for="idioma" class="block text-sm sm:text-base mb-1">Idioma</label>
                                 <select v-model="oOrden.id_idioma" id="idioma" class="form-select text-white-dark border-2 w-full text-sm" required>
-                                    <template v-for="idioma in aIdiomas">
-                                        <option :value="idioma">
-                                            {{ idioma }}
-                                        </option>
-                                    </template>
+                                    <option v-for="idioma in aIdiomas" :key="idioma.id_idioma" :value="idioma.id_idioma">
+                                        {{ idioma.nombre }}
+                                    </option>
                                 </select>
                             </div>
                             <div class="mb-3 sm:mb-5">
@@ -383,11 +382,9 @@
                             <div class="mb-5">
                                 <label for="paqueteria">Paquetería</label>
                                 <select v-model="oOrden.id_paqueteria" id="paqueteria" class="form-select text-white-dark border-2 w-full" required>
-                                    <template v-for="paqueteria in aPaqueterias">
-                                        <option :value="paqueteria">
-                                            {{ paqueteria }}
-                                        </option>
-                                    </template>
+                                    <option v-for="paqueteria in aPaqueterias" :key="paqueteria.id_paqueteria" :value="paqueteria.id_paqueteria">
+                                        {{ paqueteria.nombre }}
+                                    </option>
                                 </select>
                             </div>
                             <div class="mb-5">
@@ -480,11 +477,9 @@
                                     class="form-select text-white-dark border-2 w-full text-sm"
                                     required
                                 >
-                                    <template v-for="cuenta in aCuentasBancarias">
-                                        <option :value="cuenta">
-                                            {{ cuenta }}
-                                        </option>
-                                    </template>
+                                    <option v-for="cuenta in aCuentasBancarias" :key="cuenta.id_cuenta_bancaria" :value="cuenta.id_cuenta_bancaria">
+                                        {{ cuenta.nombre_cuenta }}
+                                    </option>
                                 </select>
                             </div>
                         </div>
@@ -537,21 +532,17 @@
                             <div class="mb-3 sm:mb-5">
                                 <label for="empresa" class="block text-sm sm:text-base mb-1">Empresas</label>
                                 <select v-model="oOrden.id_empresa" id="empresa" class="form-select text-white-dark border-2 w-full text-sm" required>
-                                    <template v-for="empresa in aEmpresas">
-                                        <option :value="empresa">
-                                            {{ empresa }}
-                                        </option>
-                                    </template>
+                                    <option v-for="empresa in aEmpresas" :key="empresa.id_empresa" :value="empresa.id_empresa">
+                                        {{ empresa.nombre }}
+                                    </option>
                                 </select>
                             </div>
                             <div class="mb-3 sm:mb-5">
                                 <label for="idioma" class="block text-sm sm:text-base mb-1">Idioma</label>
                                 <select v-model="oOrden.id_idioma" id="idioma" class="form-select text-white-dark border-2 w-full text-sm" required>
-                                    <template v-for="idioma in aIdiomas">
-                                        <option :value="idioma">
-                                            {{ idioma }}
-                                        </option>
-                                    </template>
+                                    <option v-for="idioma in aIdiomas" :key="idioma.id_idioma" :value="idioma.id_idioma">
+                                        {{ idioma.nombre }}
+                                    </option>
                                 </select>
                             </div>
                             <div class="mb-3 sm:mb-5">
@@ -656,11 +647,9 @@
                                     class="form-select text-white-dark border-2 w-full text-sm"
                                     required
                                 >
-                                    <template v-for="cuenta in aCuentasBancarias">
-                                        <option :value="cuenta">
-                                            {{ cuenta }}
-                                        </option>
-                                    </template>
+                                    <option v-for="cuenta in aCuentasBancarias" :key="cuenta.id_cuenta_bancaria" :value="cuenta.id_cuenta_bancaria">
+                                        {{ cuenta.nombre_cuenta }}
+                                    </option>
                                 </select>
                             </div>
                         </div>
@@ -713,21 +702,17 @@
                             <div class="mb-3 sm:mb-5">
                                 <label for="empresa" class="block text-sm sm:text-base mb-1">Empresas</label>
                                 <select v-model="oOrden.id_empresa" id="empresa" class="form-select text-white-dark border-2 w-full text-sm" required>
-                                    <template v-for="empresa in aEmpresas">
-                                        <option :value="empresa">
-                                            {{ empresa }}
-                                        </option>
-                                    </template>
+                                    <option v-for="empresa in aEmpresas" :key="empresa.id_empresa" :value="empresa.id_empresa">
+                                        {{ empresa.nombre }}
+                                    </option>
                                 </select>
                             </div>
                             <div class="mb-3 sm:mb-5">
                                 <label for="idioma" class="block text-sm sm:text-base mb-1">Idioma</label>
                                 <select v-model="oOrden.id_idioma" id="idioma" class="form-select text-white-dark border-2 w-full text-sm" required>
-                                    <template v-for="idioma in aIdiomas">
-                                        <option :value="idioma">
-                                            {{ idioma }}
-                                        </option>
-                                    </template>
+                                    <option v-for="idioma in aIdiomas" :key="idioma.id_idioma" :value="idioma.id_idioma">
+                                        {{ idioma.nombre }}
+                                    </option>
                                 </select>
                             </div>
                             <div class="mb-3 sm:mb-5">
@@ -820,11 +805,9 @@
                                     class="form-select text-white-dark border-2 w-full text-sm"
                                     required
                                 >
-                                    <template v-for="cuenta in aCuentasBancarias">
-                                        <option :value="cuenta">
-                                            {{ cuenta }}
-                                        </option>
-                                    </template>
+                                    <option v-for="cuenta in aCuentasBancarias" :key="cuenta.id_cuenta_bancaria" :value="cuenta.id_cuenta_bancaria">
+                                        {{ cuenta.nombre_cuenta }}
+                                    </option>
                                 </select>
                             </div>
                         </div>
@@ -877,10 +860,12 @@
     import { useProductsStore } from '@/stores/productStore';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
-    import { computed, reactive, Ref, ref, watch } from 'vue';
+    import { computed, onMounted, reactive, Ref, ref, watch } from 'vue';
     import { useModal } from '@/composables/use-modal';
+    import { useConceptStore } from '@/stores/conceptStore';
 
     const productStore = useProductsStore();
+    const conceptStore = useConceptStore();
 
     useMeta({ title: 'Dropdown' });
     useMeta({ title: 'Basic Table' });
@@ -974,6 +959,26 @@
         vaciarModalWindow();
     }
 
+    function handleOpenModal(modal: string) {
+        const esValido = validarFormularioYCarrito();
+        if (esValido) {
+            switch (modal) {
+                case 'remisiones':
+                    modalRemisiones.open();
+                    break;
+                case 'cotizaciones':
+                    modalCotizaciones.open();
+                    break;
+                case 'especiales':
+                    modalEspeciales.open();
+                    break;
+                default:
+                    console.error('Ocurrio un error al intentar abrir la modal');
+                    break;
+            }
+        }
+    }
+
     // ----> MANEJANDO DATOS <----
 
     // MANEJANDO IVA
@@ -1032,13 +1037,31 @@
         enviar_confirmacion_email: false,
     });
 
-    // const aEmpresas = ref(['Nvidia', 'AMD', 'HP', 'KADOKAWA']);
-    const aEmpresas = ref([1, 2, 3, 4]);
-    const aIdiomas = ref([1, 2]);
-    // const aPaqueterias = ref(['FedEx', 'DHL', 'Estafeta']);
-    const aPaqueterias = ref([1, 2, 3]);
-    // const aCuentasBancarias = ref(['BBVA', 'Santander', 'HSBC']);
-    const aCuentasBancarias = ref([1, 2, 3]);
+    // USANDO DATOS DE LA API
+    const aEmpresas = computed<
+        {
+            ciudad: string;
+            codigo_postal: string;
+            correo_electronico: string;
+            direccion1: string;
+            direccion2: string;
+            estado: string;
+            id_empresa: number;
+            logo: string;
+            nombre: string;
+            nombre_fiscal: string;
+            pagina_web: string;
+            rfc: string;
+            telefono: string;
+        }[]
+    >(() => conceptStore.getCompanies);
+    const aCuentasBancarias = computed(() => conceptStore.getBankAccounts);
+    const aIdiomas = computed(() => conceptStore.getLanguages);
+    const aPaqueterias = computed(() => conceptStore.getCouriers);
+
+    onMounted(async () => {
+        await conceptStore.readAllConcepts();
+    });
 
     // VALIDANDO DATOS
     const formErrors = ref({
@@ -1111,7 +1134,7 @@
         oOrden.iva = nValorIVA.value;
     };
 
-    const validarFormularioModalYCarrito = (modal: string) => {
+    const validarModal = (modal: string) => {
         // VACIAR LOS ERRORES CADA VEZ QUE SE EJECUTE LA FUNCION PARA AGREGAR NUEVOS SI SE NECESITA
         Object.keys(formErrors.value).forEach((key) => {
             if (key !== 'productos') {
@@ -1123,17 +1146,8 @@
         let sValidationErrorMsg = '';
         let bIsModalError = false;
 
-        // VALIDANDO CAMPOS
+        // VALIDACION DE LAS MODALES
         switch (true) {
-            case !oOrden.nombre_cliente:
-                sValidationErrorMsg = 'Debe ingresar el nombre del cliente';
-                formErrors.value.nombre_cliente = true;
-                break;
-            case !validarEmail(oOrden.email_cliente):
-                sValidationErrorMsg = 'El correo electrónico ingresado no es válido';
-                formErrors.value.email_cliente = true;
-                break;
-            // VALIDACION DE LAS MODALES
             case oOrden.id_empresa <= 0:
                 sValidationErrorMsg = 'Asegurate de escoger una empresa valida';
                 bIsModalError = true;
@@ -1142,7 +1156,6 @@
                 sValidationErrorMsg = 'Asegurate de escoger un idioma valido';
                 bIsModalError = true;
                 break;
-
             case oOrden.valor_tipo_cambio <= 0:
                 sValidationErrorMsg = 'El valor de tipo de cambio debe ser mayor a 0';
                 bIsModalError = true;
@@ -1164,16 +1177,9 @@
                 sValidationErrorMsg = 'Asegurate de escoger una cuenta bancaria';
                 bIsModalError = true;
                 break;
-
-            // VALIDANDO CARRITO
-            case !aCartProducts.value || aCartProducts.value.length === 0:
-                sValidationErrorMsg = 'Debe agregar al menos un producto al carrito';
-                break;
-            case !validarProductosCarrito(aCartProducts):
-                sValidationErrorMsg = 'Todos los productos deben tener número de parte, precio y cantidad válidos';
-                break;
         }
 
+        // VALIDACIONES ESPECIFICAS DE MODALES
         switch (modal) {
             // VALIDACIONES ESPECIFICAS EN REMISIONES
             case 'remisiones':
@@ -1236,10 +1242,49 @@
         return true;
     };
 
+    // VALIDANDO FORMULARIO Y CARRITO ANTES DE ABRIR MODAL
+    const validarFormularioYCarrito = () => {
+        // VACIAR LOS ERRORES CADA VEZ QUE SE EJECUTE LA FUNCION PARA AGREGAR NUEVOS SI SE NECESITA
+        Object.keys(formErrors.value).forEach((key) => {
+            if (key !== 'productos') {
+                formErrors.value[key] = false;
+            }
+        });
+        formErrors.value.productos = [];
+
+        let sValidationErrorMsg = '';
+
+        switch (true) {
+            case !oOrden.nombre_cliente:
+                sValidationErrorMsg = 'Debe ingresar el nombre del cliente primero';
+                formErrors.value.nombre_cliente = true;
+                break;
+            case !validarEmail(oOrden.email_cliente):
+                sValidationErrorMsg = 'El correo electrónico ingresado no es válido';
+                formErrors.value.email_cliente = true;
+                break;
+            // VALIDANDO CARRITO
+            case !aCartProducts.value || aCartProducts.value.length === 0:
+                sValidationErrorMsg = 'Debe agregar al menos un producto al carrito';
+                break;
+            case !validarProductosCarrito(aCartProducts):
+                sValidationErrorMsg = 'Todos los productos deben tener número de parte, precio y cantidad válidos';
+                break;
+        }
+        if (sValidationErrorMsg) {
+            customSwal({
+                title: sValidationErrorMsg,
+                icon: 'warning',
+            });
+            return false;
+        }
+        return true;
+    };
+
     // FUNCION PRINCIPAL PARA MANEJAR EL ENVIO DEL FORMULARIO
     const handleSubmit = async (modal: string) => {
         // VALIDANDO FORMULARIO Y CARRITO
-        const esValido = validarFormularioModalYCarrito(modal);
+        const esValido = validarModal(modal);
 
         if (!esValido) return;
 

@@ -53,17 +53,16 @@ export const useConceptStore = defineStore('concept', {
                     url: '/api/conceptos',
                 });
                 modalStore.showHideDialog('hide');
-
                 this.dataConcepts.serie = data.series || [];
                 this.dataConcepts.manufacturer = data.fabricantes || [];
                 this.dataConcepts.category = data.categorias || [];
                 this.dataConcepts.subcategory = data.subcategorias || [];
                 this.dataConcepts.condition = data.condiciones || [];
                 this.dataConcepts.order_type = data.tipos_orden || [];
-                this.dataConcepts.bank_accounts = data.bank_accounts || [];
-                this.dataConcepts.companies = data.companies || [];
-                this.dataConcepts.languages = data.languages || [];
-                this.dataConcepts.couriers = data.couriers || [];
+                this.dataConcepts.bank_accounts = data.cuentas || [];
+                this.dataConcepts.companies = data.empresas || [];
+                this.dataConcepts.languages = data.idiomas || [];
+                this.dataConcepts.couriers = data.paqueterias || [];
             } catch (error: any) {
                 console.error('Error al obtener fabricantes:', error?.response?.data || error.message || 'Error desconocido');
                 modalStore.showHideDialog('hide');

@@ -276,11 +276,11 @@
     const sIdProducto = route.params.id as string;
 
     // Datos obtenidos de la API
-    const series = computed(() => conceptStore.getAllSeries);
-    const manufacturer = computed(() => conceptStore.getAllManufacturers);
-    const category = computed(() => conceptStore.getAllCategories);
-    const subcategory = computed(() => conceptStore.getAllSubcategories);
-    const condition = computed(() => conceptStore.getAllConditions);
+    const series = computed(() => conceptStore.getSeries);
+    const manufacturer = computed(() => conceptStore.getManufacturers);
+    const category = computed(() => conceptStore.getCategories);
+    const subcategory = computed(() => conceptStore.getSubcategories);
+    const condition = computed(() => conceptStore.getConditions);
 
     onMounted(async () => {
         conceptStore.readAllConcepts();
@@ -413,10 +413,18 @@
             thenFunction: async (result) => {
                 if (result.isConfirmed) {
                     openLoadingModal();
-                    let response;
+                    let response: any;
 
                     if (index < oProduct.imagenes.length) {
                         imagenPorEliminar = oProduct.imagenes[index];
+                        if (imagenPorEliminar.pivot.es_principal === 1) {
+                            closeLoadingModal();
+                            return customSwal({
+                                title: 'No puedes eliminar la imagen principal',
+                                icon: 'error',
+                            });
+                        }
+
                         response = await productStore.deleteImg(imagenPorEliminar.id_producto, imagenPorEliminar.id_imagen);
                         if (response) oProduct.imagenes.splice(index, 1);
                     }

@@ -54,7 +54,6 @@ export const useProductsStore = defineStore('products', {
 
         // Agregar el producto al carrito
         addToCart(product: Product) {
-            console.log(product);
             const existingProduct = this.cartProducts.find((item) => item.id_producto === product.id_producto);
             if (existingProduct) return;
 
