@@ -1,7 +1,7 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <a href="/productos" class="text-blue_plcco hover:underline">Producto</a>
+            <router-link to="/productos" class="text-blue_plcco hover:underline">Productos</router-link>
         </li>
         <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2">
             <span>Carrito</span>
@@ -266,7 +266,7 @@
                                 id="address-line1"
                                 name="address-line1"
                                 autocomplete="address"
-                                :class="{ 'border-red-500 border-2': formErrors.direccion1, 'form-input border-2 mb-2': true }"
+                                class="form-input border-2 mb-2"
                                 placeholder="Dirección 1..."
                                 required
                             />
@@ -276,7 +276,7 @@
                                 id="address-line2"
                                 name="address-line2"
                                 autocomplete="address-line2"
-                                :class="{ 'border-red-500 border-2': formErrors.direccion2, 'form-input border-2 mb-2': true }"
+                                class="form-input border-2 mb-2"
                                 placeholder="Dirección 2..."
                             />
                             <input
@@ -285,7 +285,7 @@
                                 id="phone"
                                 name="phone"
                                 autocomplete="tel"
-                                :class="{ 'border-red-500 border-2': formErrors.telefono, 'form-input border-2 mb-2': true }"
+                                class="form-input border-2 mb-2"
                                 placeholder="Teléfono..."
                                 required
                             />
@@ -295,7 +295,7 @@
                                 id="postal-code"
                                 name="postal-code"
                                 autocomplete="postal-code"
-                                :class="{ 'border-red-500 border-2': formErrors.codigo_postal, 'form-input border-2 mb-2': true }"
+                                class="form-input border-2 mb-2"
                                 placeholder="Código Postal..."
                                 required
                             />
@@ -304,7 +304,7 @@
                                 type="text"
                                 id="address-reference"
                                 name="address-reference"
-                                :class="{ 'border-red-500 border-2': formErrors.referencia, 'form-input border-2 mb-2': true }"
+                                class="form-input border-2 mb-2"
                                 placeholder="Referencia..."
                                 required
                             />
@@ -313,7 +313,7 @@
                                 type="text"
                                 id="cross-streets"
                                 name="cross-streets"
-                                :class="{ 'border-red-500 border-2': formErrors.entre_calles, 'form-input border-2 mb-2': true }"
+                                class="form-input border-2 mb-2"
                                 placeholder="Entre Calles..."
                                 required
                             />
@@ -323,7 +323,7 @@
                                 id="city"
                                 name="city"
                                 autocomplete="address-level2"
-                                :class="{ 'border-red-500 border-2': formErrors.ciudad, 'form-input border-2 mb-2': true }"
+                                class="form-input border-2 mb-2"
                                 placeholder="Ciudad..."
                                 required
                             />
@@ -333,7 +333,7 @@
                                 id="state"
                                 name="state"
                                 autocomplete="address-level1"
-                                :class="{ 'border-red-500 border-2': formErrors.estado, 'form-input border-2 mb-2': true }"
+                                class="form-input border-2 mb-2"
                                 placeholder="Estado..."
                                 required
                             />
@@ -342,18 +342,17 @@
                 </div>
             </div>
         </div>
-        <!-- NUEVA MODAL REMISIONES -->
+
+        <!--MODAL REMISIONES -->
         <dialog :ref="modalRemisiones.modalRef" class="rounded-lg">
             <div class="modal-content p-4 sm:p-5 rounded-lg w-full text-black dark:text-white-dark">
                 <div class="my-3 sm:my-5">
                     <div class="grid gap-2 sm:gap-3">
                         <!-- Header -->
                         <div class="border border-[#0d0f39] p-2 text-[#0d0f39] text-center rounded-xl uppercase mb-2 sm:mb-4">Remisiones</div>
-
                         <!-- Row 1 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                             <div class="mb-3 sm:mb-5">
-                                <!-- FIXME: -->
                                 <label for="empresa" class="block text-sm sm:text-base mb-1">Empresas</label>
                                 <select v-model="oOrden.id_empresa" id="empresa" class="form-select text-white-dark border-2 w-full text-sm" required>
                                     <template v-for="empresa in aEmpresas">
@@ -409,8 +408,7 @@
                                                 type="radio"
                                                 name="tipoMoneda"
                                                 class="form-radio border-2"
-                                                :value="Number(1)"
-                                                checked
+                                                :value="1"
                                                 required
                                             />
                                             <span class="text-dark ml-2 text-sm sm:text-base">Dólar</span>
@@ -423,7 +421,7 @@
                                                 type="radio"
                                                 name="tipoMoneda"
                                                 class="form-radio border-2"
-                                                :value="Number(2)"
+                                                :value="2"
                                                 required
                                             />
                                             <span class="text-dark ml-2 text-sm sm:text-base">Pesos</span>
@@ -433,7 +431,7 @@
                             </div>
                             <div class="mb-3 sm:mb-5">
                                 <label for="iva" class="block text-sm sm:text-base mb-1 sm:mb-2">IVA</label>
-                                <input v-model="oOrden.iva" type="checkbox" id="iva" name="iva" class="form-checkbox h-4 w-4 sm:h-5 sm:w-5" />
+                                <input v-model="bIVA" type="checkbox" id="iva" name="iva" class="form-checkbox h-4 w-4 sm:h-5 sm:w-5" />
                             </div>
                         </div>
 
@@ -508,7 +506,7 @@
                             <button
                                 type="button"
                                 class="btn bg-gray-300 shadow-inherit mb-2 sm:mb-0 sm:mr-2 text-black hover:bg-gray-400 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
-                                @click="cancelarRemision"
+                                @click="cancelarOrden('remisiones')"
                             >
                                 <IconX class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
                                 Cancelar
@@ -516,7 +514,7 @@
                             <button
                                 type="button"
                                 class="btn bg-primary shadow-inherit text-white hover:bg-skyblue_plcco px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
-                                @click="guardarRemision"
+                                @click="guardarOrden('remisiones')"
                             >
                                 <IconSave class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
                                 Guardar
@@ -534,32 +532,43 @@
                     <div class="grid gap-2 sm:gap-3">
                         <!-- Header -->
                         <div class="border border-[#0d0f39] p-2 text-[#0d0f39] text-center rounded-xl uppercase mb-2 sm:mb-4">Cotizaciones</div>
-
                         <!-- Row 1 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                             <div class="mb-3 sm:mb-5">
                                 <label for="empresa" class="block text-sm sm:text-base mb-1">Empresas</label>
-                                <select id="empresa" class="form-select text-white-dark border-2 w-full text-sm"></select>
+                                <select v-model="oOrden.id_empresa" id="empresa" class="form-select text-white-dark border-2 w-full text-sm" required>
+                                    <template v-for="empresa in aEmpresas">
+                                        <option :value="empresa">
+                                            {{ empresa }}
+                                        </option>
+                                    </template>
+                                </select>
                             </div>
                             <div class="mb-3 sm:mb-5">
                                 <label for="idioma" class="block text-sm sm:text-base mb-1">Idioma</label>
-                                <select id="idioma" class="form-select text-white-dark border-2 w-full text-sm"></select>
+                                <select v-model="oOrden.id_idioma" id="idioma" class="form-select text-white-dark border-2 w-full text-sm" required>
+                                    <template v-for="idioma in aIdiomas">
+                                        <option :value="idioma">
+                                            {{ idioma }}
+                                        </option>
+                                    </template>
+                                </select>
                             </div>
                             <div class="mb-3 sm:mb-5">
                                 <label for="tipoCambio" class="block text-sm sm:text-base mb-1">Tipo Cambio</label>
-                                <input type="text" id="tipoCambio" class="form-input border-2 w-full text-sm" required />
+                                <input v-model="oOrden.valor_tipo_cambio" type="number" id="tipoCambio" class="form-input border-2 w-full text-sm" required />
                             </div>
                         </div>
 
                         <!-- Row 2 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                             <div class="mb-5">
-                                <label for="terminos-pago">Términos de Pago</label>
-                                <select id="terminosPago" class="form-select text-white-dark border-2 w-full"></select>
+                                <label for="numGuia">Términos de Pago</label>
+                                <input v-model="oOrden.terminos_pago" type="text" id="terminosPago" class="form-input border-2 w-full" required />
                             </div>
                             <div class="mb-5">
-                                <label for="terminos-entrega">Términos de Entrega</label>
-                                <input type="text" id="terminosEntrega" class="form-input border-2 w-full" required />
+                                <label for="numGuia">Términos de Entrega</label>
+                                <input v-model="oOrden.terminos_entrega" type="text" id="terminosEntrega" class="form-input border-2 w-full" required />
                             </div>
                         </div>
 
@@ -570,13 +579,27 @@
                                 <div class="grid grid-cols-2 mt-1 sm:mt-2">
                                     <div>
                                         <label class="flex items-center cursor-pointer">
-                                            <input type="radio" name="tipoMoneda" class="form-radio border-2" checked />
+                                            <input
+                                                v-model="oOrden.id_tipo_moneda"
+                                                type="radio"
+                                                name="tipoMoneda"
+                                                class="form-radio border-2"
+                                                :value="1"
+                                                required
+                                            />
                                             <span class="text-dark ml-2 text-sm sm:text-base">Dólar</span>
                                         </label>
                                     </div>
                                     <div>
                                         <label class="flex items-center cursor-pointer">
-                                            <input type="radio" name="tipoMoneda" class="form-radio border-2" />
+                                            <input
+                                                v-model="oOrden.id_tipo_moneda"
+                                                type="radio"
+                                                name="tipoMoneda"
+                                                class="form-radio border-2"
+                                                :value="2"
+                                                required
+                                            />
                                             <span class="text-dark ml-2 text-sm sm:text-base">Pesos</span>
                                         </label>
                                     </div>
@@ -584,7 +607,7 @@
                             </div>
                             <div class="mb-3 sm:mb-5">
                                 <label for="iva" class="block text-sm sm:text-base mb-1 sm:mb-2">IVA</label>
-                                <input type="checkbox" id="iva" name="iva" class="form-checkbox h-4 w-4 sm:h-5 sm:w-5" />
+                                <input v-model="bIVA" type="checkbox" id="iva" name="iva" class="form-checkbox h-4 w-4 sm:h-5 sm:w-5" />
                             </div>
                         </div>
 
@@ -598,7 +621,14 @@
                                     >
                                         $
                                     </div>
-                                    <input type="text" class="form-input rounded-l-none flex-1 border-2 text-sm" inputmode="numeric" pattern="[0-9]*" />
+                                    <input
+                                        v-model="oOrden.envio"
+                                        type="number"
+                                        class="form-input rounded-l-none flex-1 border-2 text-sm"
+                                        inputmode="numeric"
+                                        pattern="[0-9]*"
+                                        required
+                                    />
                                 </div>
                             </div>
                             <div class="mb-3 sm:mb-5">
@@ -609,19 +639,42 @@
                                     >
                                         %
                                     </div>
-                                    <input type="text" class="form-input rounded-l-none flex-1 border-2 text-sm" inputmode="numeric" pattern="[0-9]*" />
+                                    <input
+                                        v-model="oOrden.descuento"
+                                        type="number"
+                                        class="form-input rounded-l-none flex-1 border-2 text-sm"
+                                        inputmode="numeric"
+                                        pattern="[0-9]*"
+                                    />
                                 </div>
                             </div>
                             <div class="mb-3 sm:mb-5">
                                 <label for="cuentaBancaria" class="block text-sm sm:text-base mb-1">Cuenta Bancaria</label>
-                                <select id="cuentaBancaria" class="form-select text-white-dark border-2 w-full text-sm"></select>
+                                <select
+                                    v-model="oOrden.id_cuenta_bancaria"
+                                    id="cuentaBancaria"
+                                    class="form-select text-white-dark border-2 w-full text-sm"
+                                    required
+                                >
+                                    <template v-for="cuenta in aCuentasBancarias">
+                                        <option :value="cuenta">
+                                            {{ cuenta }}
+                                        </option>
+                                    </template>
+                                </select>
                             </div>
                         </div>
 
                         <!-- Comentarios -->
                         <div class="mb-3 sm:mb-5">
                             <label for="comentarios" class="block text-sm sm:text-base mb-1">Comentarios</label>
-                            <textarea id="comentarios" rows="2" class="form-textarea border-2 resize-none overflow-hidden w-full text-sm" required></textarea>
+                            <textarea
+                                v-model="oOrden.comentarios"
+                                id="comentarios"
+                                rows="2"
+                                class="form-textarea border-2 resize-none overflow-hidden w-full text-sm"
+                                required
+                            ></textarea>
                         </div>
 
                         <!-- Botones -->
@@ -629,7 +682,7 @@
                             <button
                                 type="button"
                                 class="btn bg-gray-300 shadow-inherit mb-2 sm:mb-0 sm:mr-2 text-black hover:bg-gray-400 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
-                                @click="modalCotizaciones.close"
+                                @click="cancelarOrden('cotizaciones')"
                             >
                                 <IconX class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
                                 Cancelar
@@ -637,7 +690,7 @@
                             <button
                                 type="button"
                                 class="btn bg-primary shadow-inherit text-white hover:bg-skyblue_plcco px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
-                                @click="guardarCotizacion"
+                                @click="guardarOrden('cotizaciones')"
                             >
                                 <IconSave class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
                                 Guardar
@@ -649,26 +702,37 @@
         </dialog>
 
         <!-- NUEVA MODAL ESPECIALES -->
-        <dialog :ref="modalEspeciales.modalRef" class="rounded-lg w-11/12 max-w-lg">
+        <dialog :ref="modalEspeciales.modalRef" class="rounded-lg">
             <div class="modal-content p-4 sm:p-5 rounded-lg w-full text-black dark:text-white-dark">
                 <div class="my-3 sm:my-5">
                     <div class="grid gap-2 sm:gap-3">
                         <!-- Header -->
-                        <div class="border border-[#0d0f39] p-2 text-[#0d0f39] text-center rounded-xl uppercase mb-2 sm:mb-4">Orden Especial</div>
-
+                        <div class="border border-[#0d0f39] p-2 text-[#0d0f39] text-center rounded-xl uppercase mb-2 sm:mb-4">Órden Especial</div>
                         <!-- Row 1 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                             <div class="mb-3 sm:mb-5">
                                 <label for="empresa" class="block text-sm sm:text-base mb-1">Empresas</label>
-                                <select id="empresa" class="form-select text-white-dark border-2 w-full text-sm"></select>
+                                <select v-model="oOrden.id_empresa" id="empresa" class="form-select text-white-dark border-2 w-full text-sm" required>
+                                    <template v-for="empresa in aEmpresas">
+                                        <option :value="empresa">
+                                            {{ empresa }}
+                                        </option>
+                                    </template>
+                                </select>
                             </div>
                             <div class="mb-3 sm:mb-5">
                                 <label for="idioma" class="block text-sm sm:text-base mb-1">Idioma</label>
-                                <select id="idioma" class="form-select text-white-dark border-2 w-full text-sm"></select>
+                                <select v-model="oOrden.id_idioma" id="idioma" class="form-select text-white-dark border-2 w-full text-sm" required>
+                                    <template v-for="idioma in aIdiomas">
+                                        <option :value="idioma">
+                                            {{ idioma }}
+                                        </option>
+                                    </template>
+                                </select>
                             </div>
                             <div class="mb-3 sm:mb-5">
                                 <label for="tipoCambio" class="block text-sm sm:text-base mb-1">Tipo Cambio</label>
-                                <input type="text" id="tipoCambio" class="form-input border-2 w-full text-sm" required />
+                                <input v-model="oOrden.valor_tipo_cambio" type="number" id="tipoCambio" class="form-input border-2 w-full text-sm" required />
                             </div>
                         </div>
 
@@ -679,13 +743,27 @@
                                 <div class="grid grid-cols-2 mt-1 sm:mt-2">
                                     <div>
                                         <label class="flex items-center cursor-pointer">
-                                            <input type="radio" name="tipoMoneda" class="form-radio border-2" checked />
+                                            <input
+                                                v-model="oOrden.id_tipo_moneda"
+                                                type="radio"
+                                                name="tipoMoneda"
+                                                class="form-radio border-2"
+                                                :value="1"
+                                                required
+                                            />
                                             <span class="text-dark ml-2 text-sm sm:text-base">Dólar</span>
                                         </label>
                                     </div>
                                     <div>
                                         <label class="flex items-center cursor-pointer">
-                                            <input type="radio" name="tipoMoneda" class="form-radio border-2" />
+                                            <input
+                                                v-model="oOrden.id_tipo_moneda"
+                                                type="radio"
+                                                name="tipoMoneda"
+                                                class="form-radio border-2"
+                                                :value="2"
+                                                required
+                                            />
                                             <span class="text-dark ml-2 text-sm sm:text-base">Pesos</span>
                                         </label>
                                     </div>
@@ -693,7 +771,7 @@
                             </div>
                             <div class="mb-3 sm:mb-5">
                                 <label for="iva" class="block text-sm sm:text-base mb-1 sm:mb-2">IVA</label>
-                                <input type="checkbox" id="iva" name="iva" class="form-checkbox h-4 w-4 sm:h-5 sm:w-5" />
+                                <input v-model="bIVA" type="checkbox" id="iva" name="iva" class="form-checkbox h-4 w-4 sm:h-5 sm:w-5" />
                             </div>
                         </div>
 
@@ -707,7 +785,14 @@
                                     >
                                         $
                                     </div>
-                                    <input type="text" class="form-input rounded-l-none flex-1 border-2 text-sm" inputmode="numeric" pattern="[0-9]*" />
+                                    <input
+                                        v-model="oOrden.envio"
+                                        type="number"
+                                        class="form-input rounded-l-none flex-1 border-2 text-sm"
+                                        inputmode="numeric"
+                                        pattern="[0-9]*"
+                                        required
+                                    />
                                 </div>
                             </div>
                             <div class="mb-3 sm:mb-5">
@@ -718,19 +803,42 @@
                                     >
                                         %
                                     </div>
-                                    <input type="text" class="form-input rounded-l-none flex-1 border-2 text-sm" inputmode="numeric" pattern="[0-9]*" />
+                                    <input
+                                        v-model="oOrden.descuento"
+                                        type="number"
+                                        class="form-input rounded-l-none flex-1 border-2 text-sm"
+                                        inputmode="numeric"
+                                        pattern="[0-9]*"
+                                    />
                                 </div>
                             </div>
                             <div class="mb-3 sm:mb-5">
                                 <label for="cuentaBancaria" class="block text-sm sm:text-base mb-1">Cuenta Bancaria</label>
-                                <select id="cuentaBancaria" class="form-select text-white-dark border-2 w-full text-sm"></select>
+                                <select
+                                    v-model="oOrden.id_cuenta_bancaria"
+                                    id="cuentaBancaria"
+                                    class="form-select text-white-dark border-2 w-full text-sm"
+                                    required
+                                >
+                                    <template v-for="cuenta in aCuentasBancarias">
+                                        <option :value="cuenta">
+                                            {{ cuenta }}
+                                        </option>
+                                    </template>
+                                </select>
                             </div>
                         </div>
 
                         <!-- Comentarios -->
                         <div class="mb-3 sm:mb-5">
                             <label for="comentarios" class="block text-sm sm:text-base mb-1">Comentarios</label>
-                            <textarea id="comentarios" rows="2" class="form-textarea border-2 resize-none overflow-hidden w-full text-sm" required></textarea>
+                            <textarea
+                                v-model="oOrden.comentarios"
+                                id="comentarios"
+                                rows="2"
+                                class="form-textarea border-2 resize-none overflow-hidden w-full text-sm"
+                                required
+                            ></textarea>
                         </div>
 
                         <!-- Botones -->
@@ -738,7 +846,7 @@
                             <button
                                 type="button"
                                 class="btn bg-gray-300 shadow-inherit mb-2 sm:mb-0 sm:mr-2 text-black hover:bg-gray-400 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
-                                @click="modalEspeciales.close"
+                                @click="cancelarOrden('especiales')"
                             >
                                 <IconX class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
                                 Cancelar
@@ -746,7 +854,7 @@
                             <button
                                 type="button"
                                 class="btn bg-primary shadow-inherit text-white hover:bg-skyblue_plcco px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
-                                @click="guardarEspecial"
+                                @click="guardarOrden('especiales')"
                             >
                                 <IconSave class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
                                 Guardar
@@ -769,7 +877,7 @@
     import { useProductsStore } from '@/stores/productStore';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
-    import { computed, reactive, ref } from 'vue';
+    import { computed, reactive, Ref, ref, watch } from 'vue';
     import { useModal } from '@/composables/use-modal';
 
     const productStore = useProductsStore();
@@ -778,7 +886,7 @@
     useMeta({ title: 'Basic Table' });
 
     const aCartProducts = ref(JSON.parse(JSON.stringify(productStore.getCartProducts)));
-    console.log(aCartProducts);
+
     // INICIALIZANDO LA PROPIEDAD cantidad PARA QUE EL VALOR POR DEFECTO SEA 1 EN CASO DE QUE NO VALGA NADA
     aCartProducts.value.forEach((product: { cantidad: number }) => {
         if (!product.cantidad) product.cantidad = 1;
@@ -790,7 +898,7 @@
 
     const totalCost = computed(() => {
         return (
-            aCartProducts.value.reduce((sum, product) => {
+            aCartProducts.value.reduce((sum: number, product: { cantidad: number; precio_venta: string }) => {
                 const cantidad = product.cantidad || 1;
                 const price = parseFloat(product.precio_venta);
                 return sum + price * cantidad;
@@ -803,10 +911,12 @@
         aCartProducts.value.splice(index, 1);
     }
 
-    // AGREGAR OTRO PRODUCTO AL CARRITO
-
+    // AGREGAR NUEVO PRODUCTO AL CARRITO
     function addCartProduct() {
-        const bValidation = aCartProducts.value.some((oProduct) => !oProduct.precio_venta || !oProduct.numero_parte || !oProduct.cantidad);
+        const bValidation = aCartProducts.value.some(
+            (oProduct: { cantidad: number; precio_venta: string; numero_parte: string }) =>
+                !oProduct.precio_venta || !oProduct.numero_parte || !oProduct.cantidad,
+        );
         if (bValidation)
             return customSwal({
                 title: 'Llena todos los campos antes de intentar agregar un nuevo producto',
@@ -827,66 +937,87 @@
     const modalCotizaciones = useModal();
     const modalEspeciales = useModal();
 
-    // MODAL REMISIONES
-    async function guardarRemision() {
-        console.log('Funcion guardarRemision ejecutada!');
-        modalRemisiones.close();
-        await handleSubmit();
-        actualizarOrden();
-        // vaciarModalWindow();
-        console.log(oOrden);
+    async function guardarOrden(modal: string) {
+        switch (modal) {
+            case 'remisiones':
+                modalRemisiones.close();
+                break;
+            case 'cotizaciones':
+                modalCotizaciones.close();
+                break;
+            case 'especiales':
+                modalEspeciales.close();
+                break;
+            default:
+                console.error('Ocurrio un error al intentar cerrar la modal');
+                break;
+        }
+        actualizarOrden(modal);
+        await handleSubmit(modal);
     }
 
-    function cancelarRemision() {
-        console.log('Funcion cancelarRemision ejecutada!');
-        console.log(oOrden);
-        modalRemisiones.close();
-        // vaciarModalWindow();
+    function cancelarOrden(modal: string) {
+        switch (modal) {
+            case 'remisiones':
+                modalRemisiones.close();
+                break;
+            case 'cotizaciones':
+                modalCotizaciones.close();
+                break;
+            case 'especiales':
+                modalEspeciales.close();
+                break;
+            default:
+                console.error('Ocurrio un error al intentar cerrar la modal');
+                break;
+        }
+        vaciarModalWindow();
     }
 
-    // MODAL COTIZACIONES
-    function guardarCotizacion() {
-        console.log('Funcion guardarCotizacion ejecutada!');
-    }
+    // ----> MANEJANDO DATOS <----
 
-    // MODAL ESPECIALES
-    function guardarEspecial() {
-        console.log('Funcion guardarEspecial ejecutada!');
-    }
+    // MANEJANDO IVA
+    const bIVA = ref(false);
+    const nValorIVA = ref(0);
 
-    // MANEJANDO DATOS
+    const handleIVA = (aplicarIVA: boolean) => (nValorIVA.value = aplicarIVA ? 16 : 0);
+
+    // FIXME: DEBE FUNCIONAR CON V-MODEL
+    watch(bIVA, (nuevoValor) => {
+        handleIVA(nuevoValor);
+    });
 
     const oOrden = reactive({
         id_cliente: 1,
-        id_tipo_orden: 1,
-        id_tipo_moneda: null,
+        id_tipo_orden: 0,
         fecha: new Date().toISOString().split('.')[0],
-        cantidad: null,
+        cantidad: 0,
         detalles: [
             {
-                id_producto: null,
+                id_producto: 0,
                 seriales: '',
                 nombre: '',
-                cantidad: null,
-                precio: null,
+                cantidad: 0,
+                precio: 0,
             },
         ],
         nombre_cliente: '',
-        id_empresa: null,
-        valor_tipo_cambio: null,
-        descuento: null,
-        envio: null,
-        iva: 0,
-        comentarios: '',
+        id_empresa: 0,
+        id_idioma: 0,
+        valor_tipo_cambio: 0,
+        id_paqueteria: 1,
         numero_guia: '',
         terminos_pago: '',
         terminos_entrega: '',
-        id_idioma: null,
-        id_cuenta_bancaria: null,
+        id_tipo_moneda: 0,
+        iva: nValorIVA.value,
+        envio: 0,
+        descuento: 0,
+        comentarios: '',
+        id_cuenta_bancaria: 0,
         orden_especial: false,
-        id_estado_orden: null,
-        fecha_entrega: '',
-        id_paqueteria: null,
+        id_estado_orden: 1,
+        fecha_entrega: new Date().toISOString().split('.')[0],
 
         // Datos adicionales del cliente
         email_cliente: '',
@@ -901,65 +1032,6 @@
         enviar_confirmacion_email: false,
     });
 
-    const aCliente = ref([
-        {
-            nombre_cliente: 'Code Juan Pérez',
-            id_empresa: 11,
-            valor_tipo_cambio: 120.5,
-            descuento: 110.0,
-            envio: 150.0,
-            iva: 116.0,
-            comentarios: 'Code Comentarios adicionales sobre la orden',
-            numero_guia: 'Code 12345ABC',
-            terminos_pago: 'Code 30 días',
-            terminos_entrega: 'Code Entrega inmediata',
-            id_idioma: 11,
-            id_cuenta_bancaria: 11,
-            orden_especial: false,
-            id_estado_orden: 11,
-            fecha_entrega: 'Code 2025-02-01T12:00:00',
-            id_paqueteria: 11,
-        },
-    ]);
-
-    // DATOS REQUERIDOS POR LA API
-    function handleCreateOrden() {
-        const oApiOrden = reactive({
-            id_cliente: oOrden.id_cliente || 1,
-            id_tipo_orden: oOrden.id_tipo_orden || 1,
-            id_tipo_moneda: oOrden.id_tipo_moneda || 1,
-            fecha: oOrden.fecha,
-            cantidad: oOrden.cantidad || 1,
-            detalles: oOrden.detalles || [
-                {
-                    id_producto: 1,
-                    seriales: '',
-                    nombre: '',
-                    cantidad: 0,
-                    precio: 0,
-                },
-            ],
-            nombre_cliente: oOrden.nombre_cliente,
-            id_empresa: oOrden.id_empresa || 1,
-            valor_tipo_cambio: oOrden.valor_tipo_cambio || 0,
-            descuento: oOrden.descuento || 0,
-            envio: oOrden.envio || 0,
-            iva: oOrden.iva ? 16 : 0,
-            comentarios: oOrden.comentarios,
-            numero_guia: oOrden.numero_guia,
-            terminos_pago: oOrden.terminos_pago,
-            terminos_entrega: oOrden.terminos_entrega,
-            id_idioma: oOrden.id_idioma || 1,
-            id_cuenta_bancaria: oOrden.id_cuenta_bancaria || 1,
-            orden_especial: oOrden.orden_especial,
-            id_estado_orden: oOrden.id_estado_orden || 1,
-            fecha_entrega: oOrden.fecha_entrega,
-            id_paqueteria: oOrden.id_paqueteria || 1,
-        });
-        console.log(oApiOrden);
-        // productStore.createOrder(oOrden);
-    }
-
     // const aEmpresas = ref(['Nvidia', 'AMD', 'HP', 'KADOKAWA']);
     const aEmpresas = ref([1, 2, 3, 4]);
     const aIdiomas = ref([1, 2]);
@@ -969,7 +1041,6 @@
     const aCuentasBancarias = ref([1, 2, 3]);
 
     // VALIDANDO DATOS
-    // En el setup de tu componente
     const formErrors = ref({
         nombre_cliente: false,
         email_cliente: false,
@@ -985,30 +1056,63 @@
     });
 
     // Función auxiliar para validar formato de email
-    const validarEmail = (email) => {
+    const validarEmail = (email: string) => {
         const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return regex.test(email);
     };
 
-    const validarProductosCarrito = (productos) => {
-        if (!productos.value || productos.value.length === 0) return false;
-
+    const validarProductosCarrito = (productos: Ref) => {
         for (const producto of productos.value) {
-            if (!producto || !producto.numero_parte || !producto.precio_venta || !producto.cantidad) {
-                return false;
-            }
+            // VALIDANDO VALORES DE LOS PRODUCTOS DEL CARRITO
+            if (!producto || !producto.numero_parte || !producto.precio_venta || !producto.cantidad) return false;
 
             // VALIDANDO QUE PRECIO Y CANTIDAD SEAN VALORES POSITIVOS
-            if (parseFloat(producto.precio_venta) <= 0 || parseInt(producto.cantidad) <= 0) {
-                return false;
-            }
+            if (parseFloat(producto.precio_venta) <= 0 || parseInt(producto.cantidad) <= 0) return false;
         }
         return true;
     };
 
-    //
-    const validarFormularioYCarrito = () => {
-        // Resetear errores
+    // GUARDANDO LOS DATOS DE LOS PRODUCTOS EN EL CARRITO DE LA ORDEN
+    const actualizarOrden = (modal: string) => {
+        // DEJAR LIMPIO EL ARRAY ANTES DE INTENTAR ACTUALIZARLO
+        oOrden.detalles = [];
+
+        oOrden.orden_especial = modal === 'especiales';
+
+        switch (modal) {
+            case 'remisiones':
+                oOrden.id_tipo_orden = 1;
+                break;
+            case 'cotizaciones':
+                oOrden.id_tipo_orden = 2;
+                break;
+            case 'especiales':
+                oOrden.id_tipo_orden = 3;
+                break;
+            default:
+                break;
+        }
+
+        aCartProducts.value.forEach(
+            (producto: { id_producto: number; seriales: string; nombre: string; cantidad: number; precio: number; serialSeleccionado: string }) => {
+                oOrden.detalles.push({
+                    id_producto: producto.id_producto,
+                    seriales: producto.serialSeleccionado || producto.seriales,
+                    nombre: producto.nombre || '',
+                    cantidad: producto.cantidad,
+                    precio: producto.precio,
+                });
+            },
+        );
+
+        // SUMANDO LA CANTIDAD TOTAL DE CADA PRODUCTO
+        oOrden.cantidad = aCartProducts.value.reduce((acc: number, product: { cantidad: number }) => acc + Number(product.cantidad), 0);
+        // CAMBIANDO VALOR DEL IVA
+        oOrden.iva = nValorIVA.value;
+    };
+
+    const validarFormularioModalYCarrito = (modal: string) => {
+        // VACIAR LOS ERRORES CADA VEZ QUE SE EJECUTE LA FUNCION PARA AGREGAR NUEVOS SI SE NECESITA
         Object.keys(formErrors.value).forEach((key) => {
             if (key !== 'productos') {
                 formErrors.value[key] = false;
@@ -1017,6 +1121,7 @@
         formErrors.value.productos = [];
 
         let sValidationErrorMsg = '';
+        let bIsModalError = false;
 
         // VALIDANDO CAMPOS
         switch (true) {
@@ -1028,50 +1133,98 @@
                 sValidationErrorMsg = 'El correo electrónico ingresado no es válido';
                 formErrors.value.email_cliente = true;
                 break;
-            // case !oOrden.direccion1:
-            //     sValidationErrorMsg = 'Debe ingresar la dirección principal';
-            //     formErrors.value.direccion1 = true;
-            //     break;
-            // case !oOrden.direccion2:
-            //     sValidationErrorMsg = 'Debe ingresar la dirección secundaria';
-            //     formErrors.value.direccion2 = true;
-            //     break;
-            // case !oOrden.telefono:
-            //     sValidationErrorMsg = 'Debe ingresar un número de teléfono';
-            //     formErrors.value.telefono = true;
-            //     break;
-            // case !oOrden.codigo_postal:
-            //     sValidationErrorMsg = 'Debe ingresar el código postal';
-            //     formErrors.value.codigo_postal = true;
-            //     break;
-            // case !oOrden.referencia:
-            //     sValidationErrorMsg = 'Debe ingresar una referencia de dirección';
-            //     formErrors.value.referencia = true;
-            //     break;
-            // case !oOrden.entre_calles:
-            //     sValidationErrorMsg = 'Debe ingresar las calles de referencia';
-            //     formErrors.value.entre_calles = true;
-            //     break;
-            // case !oOrden.ciudad:
-            //     sValidationErrorMsg = 'Debe ingresar la ciudad';
-            //     formErrors.value.ciudad = true;
-            //     break;
-            // case !oOrden.estado:
-            //     sValidationErrorMsg = 'Debe ingresar el estado';
-            //     formErrors.value.estado = true;
-            //     break;
+            // VALIDACION DE LAS MODALES
+            case oOrden.id_empresa <= 0:
+                sValidationErrorMsg = 'Asegurate de escoger una empresa valida';
+                bIsModalError = true;
+                break;
+            case oOrden.id_idioma <= 0:
+                sValidationErrorMsg = 'Asegurate de escoger un idioma valido';
+                bIsModalError = true;
+                break;
+
+            case oOrden.valor_tipo_cambio <= 0:
+                sValidationErrorMsg = 'El valor de tipo de cambio debe ser mayor a 0';
+                bIsModalError = true;
+                break;
+            case oOrden.id_tipo_moneda <= 0:
+                sValidationErrorMsg = 'Asegurate de escoger un tipo de moneda';
+                bIsModalError = true;
+                break;
+            case oOrden.envio <= 0:
+                sValidationErrorMsg = 'El costo de envío debe ser mayor a 0';
+                bIsModalError = true;
+                break;
+            case oOrden.descuento < 0:
+                sValidationErrorMsg = 'El descuento tiene que ser positivo';
+                bIsModalError = true;
+                break;
+
+            case oOrden.id_cuenta_bancaria <= 0:
+                sValidationErrorMsg = 'Asegurate de escoger una cuenta bancaria';
+                bIsModalError = true;
+                break;
 
             // VALIDANDO CARRITO
             case !aCartProducts.value || aCartProducts.value.length === 0:
-                console.log(aCartProducts);
                 sValidationErrorMsg = 'Debe agregar al menos un producto al carrito';
                 break;
             case !validarProductosCarrito(aCartProducts):
                 sValidationErrorMsg = 'Todos los productos deben tener número de parte, precio y cantidad válidos';
-                // formErrors.value.productos = ???
                 break;
         }
 
+        switch (modal) {
+            // VALIDACIONES ESPECIFICAS EN REMISIONES
+            case 'remisiones':
+                if (oOrden.id_paqueteria <= 0) {
+                    sValidationErrorMsg = 'Asegurate de escoger una paquetería valida';
+                    bIsModalError = true;
+                }
+                if (!oOrden.numero_guia) {
+                    sValidationErrorMsg = 'El número de guía es requerido';
+                    bIsModalError = true;
+                }
+                break;
+
+            // VALIDACIONES ESPECIFICAS EN COTIZACIONES
+            case 'cotizaciones':
+                if (!oOrden.terminos_pago) {
+                    sValidationErrorMsg = 'Los términos de pago son requeridos';
+                    bIsModalError = true;
+                }
+                if (!oOrden.terminos_entrega) {
+                    sValidationErrorMsg = 'Los términos de entrega son requeridos';
+                    bIsModalError = true;
+                }
+                break;
+        }
+
+        // SI HAY UN INPUT INVALIDO EN LA MODAL, MOSTRAR EL ERROR Y LUEGO ABRIR DE NUEVO LA MODAL
+        // PARA MEJOR UX
+        if (sValidationErrorMsg && bIsModalError) {
+            customSwal({
+                title: sValidationErrorMsg,
+                icon: 'warning',
+                thenFunction: async (result) => {
+                    if (result.isConfirmed) {
+                        switch (modal) {
+                            case 'remisiones':
+                                modalRemisiones.open();
+                                break;
+                            case 'cotizaciones':
+                                modalCotizaciones.open();
+                                break;
+                            case 'especiales':
+                                modalEspeciales.open();
+                                break;
+                        }
+                    }
+                },
+            });
+
+            return false;
+        }
         if (sValidationErrorMsg) {
             customSwal({
                 title: sValidationErrorMsg,
@@ -1083,100 +1236,51 @@
         return true;
     };
 
-    // const validarFormularioYCarrito = () => {
-    //     let sValidationErrorMsg = '';
-    //     let aCamposInvalidos = [];
-    //     // VALIDACION DE LOS DATOS DEL CLIENTE
-    //     switch (true) {
-    //         case !oOrden.nombre_cliente:
-    //             sValidationErrorMsg = 'Debe ingresar el nombre del cliente';
-    //             break;
-    //         case !oOrden.email_cliente:
-    //             sValidationErrorMsg = 'Debe ingresar un correo electrónico';
-    //             break;
-    //         // case !validarEmail(oOrden.email_cliente):
-    //         //     sValidationErrorMsg = 'El correo electrónico ingresado no es válido';
-    //         //     break;
-    //         // case !oOrden.direccion1:
-    //         //     sValidationErrorMsg = 'Debe ingresar la dirección principal';
-    //         //     break;
-    //         // case !oOrden.telefono:
-    //         //     sValidationErrorMsg = 'Debe ingresar un número de teléfono';
-    //         //     break;
-    //         // case !oOrden.codigo_postal:
-    //         //     sValidationErrorMsg = 'Debe ingresar el código postal';
-    //         //     break;
-    //         // case !oOrden.referencia:
-    //         //     sValidationErrorMsg = 'Debe ingresar una referencia de dirección';
-    //         //     break;
-    //         // case !oOrden.entre_calles:
-    //         //     sValidationErrorMsg = 'Debe ingresar las calles de referencia';
-    //         //     break;
-    //         // case !oOrden.ciudad:
-    //         //     sValidationErrorMsg = 'Debe ingresar la ciudad';
-    //         //     break;
-    //         // case !oOrden.estado:
-    //         //     sValidationErrorMsg = 'Debe ingresar el estado';
-    //         //     break;
-
-    //         // VALIDANDO CARRITO
-    //         case !aCartProducts || aCartProducts.length === 0:
-    //             sValidationErrorMsg = 'Debe agregar al menos un producto al carrito';
-    //             break;
-    //         case !validarProductosCarrito(aCartProducts):
-    //             sValidationErrorMsg = 'Todos los productos deben tener número de parte, precio y cantidad válidos';
-    //             break;
-    //     }
-
-    //     if (sValidationErrorMsg) {
-    //         return customSwal({
-    //             title: sValidationErrorMsg,
-    //             icon: 'error',
-    //         });
-    //     }
-    //     return true;
-    // };
-
     // FUNCION PRINCIPAL PARA MANEJAR EL ENVIO DEL FORMULARIO
-    const handleSubmit = async () => {
+    const handleSubmit = async (modal: string) => {
         // VALIDANDO FORMULARIO Y CARRITO
-        const esValido = validarFormularioYCarrito();
+        const esValido = validarFormularioModalYCarrito(modal);
 
         if (!esValido) return;
-
-        actualizarOrden();
 
         try {
             const response = await productStore.createOrder(oOrden);
 
-            customSwal({
-                title: response.message,
-                icon: 'success',
-            });
-        } catch (error) {
+            if (response) {
+                customSwal({
+                    title: response.message || 'Orden Creada con Éxito!',
+                    icon: 'success',
+                });
+                // REINICIANDO DATOS
+                // FIXME:
+                // vaciarModalWindow();
+                // vaciarOrden();
+            }
+        } catch (error: any) {
             customSwal({
                 title: 'Error al crear la orden',
-                // message: error.message || 'Ocurrió un error inesperado',
+                message: error.message || 'Ocurrió un error inesperado',
                 icon: 'error',
             });
         }
     };
 
-    // BORRANDO DATOS PARA VOLVER A USAR TODOS LOS INPUTS
+    // BORRANDO DATOS
+    // VACIANDO MODAL PARA VOLVER A USAR TODOS LOS INPUTS
     function vaciarModalWindow() {
         // DATOS DE LA MODAL WINDOW
-        oOrden.id_empresa = null;
-        oOrden.id_idioma = null;
-        oOrden.valor_tipo_cambio = null;
-        oOrden.id_paqueteria = null;
+        oOrden.id_empresa = 0;
+        oOrden.id_idioma = 0;
+        oOrden.valor_tipo_cambio = 0;
+        oOrden.id_paqueteria = 0;
         oOrden.numero_guia = '';
-        oOrden.id_tipo_moneda = null;
-        oOrden.iva = null;
-        oOrden.envio = null;
-        oOrden.descuento = null;
+        oOrden.id_tipo_moneda = 0;
+        oOrden.iva = 0;
+        oOrden.envio = 0;
+        oOrden.descuento = 0;
         oOrden.terminos_pago = '';
         oOrden.terminos_entrega = '';
-        oOrden.id_cuenta_bancaria = null;
+        oOrden.id_cuenta_bancaria = 0;
         oOrden.comentarios = '';
         oOrden.orden_especial = false;
     }
@@ -1186,23 +1290,9 @@
         oOrden.id_cliente = 0;
         oOrden.id_tipo_orden = 0;
         oOrden.fecha = '';
-        oOrden.cantidad = null;
-        oOrden.detalles = [
-            {
-                id_producto: null,
-                seriales: '',
-                nombre: '',
-                cantidad: null,
-                precio: null,
-            },
-            {
-                id_producto: null,
-                seriales: '',
-                nombre: '',
-                cantidad: null,
-                precio: null,
-            },
-        ];
+        oOrden.cantidad = 0;
+        oOrden.detalles = [];
+
         // DATOS ADICIONALES DEL CLIENTE (DATOS DE LA FORM)
         oOrden.enviar_confirmacion_email = false;
         oOrden.nombre_cliente = '';
@@ -1216,25 +1306,6 @@
         oOrden.ciudad = '';
         oOrden.estado = '';
         oOrden.fecha_entrega = '';
-        oOrden.id_estado_orden = null;
+        oOrden.id_estado_orden = 0;
     }
-
-    // GUARDANDO LOS DATOS DEL MODAL
-    const actualizarOrden = () => {
-        // DEJAR LIMPIO EL ARRAY ANTES DE INTENTAR ACTUALIZARLO
-        oOrden.detalles = [];
-
-        aCartProducts.value.forEach((oProduct) => {
-            oOrden.detalles.push({
-                id_producto: oProduct.id_producto,
-                seriales: oProduct.serialSeleccionado || oProduct.seriales,
-                nombre: oProduct.nombre || '',
-                cantidad: oProduct.cantidad,
-                precio: oProduct.precio_venta,
-            });
-        });
-
-        // SUMANDO LA CANTIDAD TOTAL DE CADA PRODUCTO
-        oOrden.cantidad = aCartProducts.value.reduce((total, product) => total + Number(product.cantidad), 0);
-    };
 </script>
