@@ -118,7 +118,7 @@
             <!-- Sección 2 -->
             <!-- Fila 4 (Cantidad, Costo, Precio, Ubicación) -->
             <div class="row-span-1">
-                <div class="border border-[#0d0f39] p-2 text-[#0d0f39] p-2 text-black text-center rounded-xl uppercase mb-4">Cantidades y Seriales</div>
+                <div class="border border-[#0d0f39] p-2 text-black text-center rounded-xl uppercase mb-4">Cantidades y Seriales</div>
                 <div class="grid grid-cols-4 gap-3">
                     <div class="mb-5">
                         <label>Cantidad</label>

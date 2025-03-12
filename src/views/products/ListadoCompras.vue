@@ -879,7 +879,7 @@
     useMeta({ title: 'Basic Table' });
 
     // const aCartProducts = ref(JSON.parse(JSON.stringify(productStore.getCartProducts)));
-    const aCartProducts = ref(JSON.parse(JSON.stringify(cartStore.getCartProducts2)));
+    const aCartProducts = ref(JSON.parse(JSON.stringify(cartStore.getCartProducts)));
 
     // INICIALIZANDO LA PROPIEDAD cantidad PARA QUE EL VALOR POR DEFECTO SEA 1 EN CASO DE QUE NO VALGA NADA
     aCartProducts.value.forEach((product: { cantidad: number }) => {
@@ -1310,7 +1310,7 @@
         try {
             openLoadingModal();
 
-            const response = await cartStore.createOrder2(oOrden);
+            const response = await cartStore.createOrder(oOrden);
             closeLoadingModal();
             if (response) {
                 customSwal({

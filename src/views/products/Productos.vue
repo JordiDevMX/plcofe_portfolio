@@ -55,10 +55,10 @@
                     >
                         <IconShoppingCart />
                         <span
-                            v-if="productStore.getCartCount > 0"
+                            v-if="cartStore.getCartCount > 0"
                             class="absolute top-[-6px] right-[-4px] h-6 w-6 bg-red-500 text-white text-xs font-bold flex items-center justify-center rounded-full"
                         >
-                            {{ productStore.getCartCount }}
+                            {{ cartStore.getCartCount }}
                         </span>
                         <p class="md:hidden ml-2">Ir al carrito</p>
                     </router-link>
@@ -418,8 +418,7 @@
     };
 
     function handleAddToCart(product) {
-        productStore.addToCart(product);
-        cartStore.addToCart2(product);
+        cartStore.addToCart(product);
     }
 
     // PAGINACION REACTIVA
