@@ -15,7 +15,6 @@
             <div class="grid gap-6 xl:col-span-3">
                 <div class="panel">
                     <div class="pb-0 mt-8 overflow-x-auto">
-                        <!-- AQUI -->
                         <div class="overflow-x-auto max-h-[50rem] overflow-y-auto hidden md:block">
                             <table class="w-full text-left bg-white shadow-md rounded-md">
                                 <!-- Encabezado de la tabla -->
@@ -848,6 +847,13 @@
             </div>
         </dialog>
     </div>
+    <!-- INDICADOR DE CARGA DE PRODUCTOS -->
+    <dialog ref="modalWindowLoading" class="swal2-popup swal2-modal sweet-alerts swal2-show border-none">
+        <div class="flex flex-col gap-4 items-center justify-center w-48 h-40">
+            <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+            <p class="text-black dark:text-white">Cargando...</p>
+        </div>
+    </dialog>
 </template>
 
 <script lang="ts" setup>
@@ -863,14 +869,17 @@
     import { computed, onMounted, reactive, Ref, ref, watch } from 'vue';
     import { useModal } from '@/composables/use-modal';
     import { useConceptStore } from '@/stores/conceptStore';
+    import { useCartStore } from '@/stores/cartStore';
 
     const productStore = useProductsStore();
     const conceptStore = useConceptStore();
+    const cartStore = useCartStore();
 
     useMeta({ title: 'Dropdown' });
     useMeta({ title: 'Basic Table' });
 
-    const aCartProducts = ref(JSON.parse(JSON.stringify(productStore.getCartProducts)));
+    // const aCartProducts = ref(JSON.parse(JSON.stringify(productStore.getCartProducts)));
+    const aCartProducts = ref(JSON.parse(JSON.stringify(cartStore.getCartProducts2)));
 
     // INICIALIZANDO LA PROPIEDAD cantidad PARA QUE EL VALOR POR DEFECTO SEA 1 EN CASO DE QUE NO VALGA NADA
     aCartProducts.value.forEach((product: { cantidad: number }) => {
@@ -917,10 +926,20 @@
         });
     }
 
-    // MANEJANDO MODAL WINDOWS
+    // ----> MANEJANDO MODAL WINDOWS <----
     const modalRemisiones = useModal();
     const modalCotizaciones = useModal();
     const modalEspeciales = useModal();
+
+    // INDICADOR DE CARGA
+    const modalWindowLoading = ref<HTMLDialogElement | null>(null);
+
+    const openLoadingModal = () => {
+        modalWindowLoading.value?.showModal();
+    };
+    const closeLoadingModal = () => {
+        modalWindowLoading.value?.close();
+    };
 
     async function guardarOrden(modal: string) {
         switch (modal) {
@@ -1289,8 +1308,10 @@
         if (!esValido) return;
 
         try {
-            const response = await productStore.createOrder(oOrden);
+            openLoadingModal();
 
+            const response = await cartStore.createOrder2(oOrden);
+            closeLoadingModal();
             if (response) {
                 customSwal({
                     title: response.message || 'Orden Creada con Éxito!',
@@ -1310,7 +1331,7 @@
         }
     };
 
-    // BORRANDO DATOS
+    // ----> BORRANDO DATOS <----
     // VACIANDO MODAL PARA VOLVER A USAR TODOS LOS INPUTS
     function vaciarModalWindow() {
         // DATOS DE LA MODAL WINDOW

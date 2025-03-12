@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import authFunctions from '@/mixins/authFunction';
 import { useModalStore } from './modalStore';
-import { ProductState, Product, productsData, productsFilters, CartProduct } from '@/types/products';
+import { ProductState, productsData, productsFilters } from '@/types/products';
 import { Ref } from 'vue';
 const { solicitudServidor } = authFunctions();
 
@@ -15,13 +15,10 @@ export const useProductsStore = defineStore('products', {
             page: 1,
             per_page: 10,
         } as productsFilters,
-        cartProducts: [] as CartProduct[],
         isLoading: false,
     }),
     getters: {
         getAllProducts: (state): any => state.dataProducts?.products.data,
-        getCartProducts: (state): any => state.cartProducts,
-        getCartCount: (state): any => state.cartProducts.reduce((total, item) => total + item.cantidad, 0),
         getCurrentPage: (state): number => state.dataProducts?.products.current_page,
         getPerPage: (state): number => state.dataProducts?.products.per_page,
         getFilters: (state): object => state.filters,
@@ -52,23 +49,6 @@ export const useProductsStore = defineStore('products', {
             });
         },
 
-        // Agregar el producto al carrito
-        addToCart(product: Product) {
-            const existingProduct = this.cartProducts.find((item) => item.id_producto === product.id_producto);
-            if (existingProduct) return;
-
-            this.cartProducts.push({
-                id_producto: product.id_producto,
-                nombre: product.nombre,
-                numero_parte: product.numero_parte,
-                precio: product.precio,
-                precio_venta: product.precio_venta,
-                inventario: product.inventario,
-                imagen_url: product.imagen_url,
-                seriales: product.seriales,
-                cantidad: 1,
-            });
-        },
         async readDetailedProduct(id: string): Promise<any> {
             try {
                 const response = await solicitudServidor({

@@ -47,22 +47,24 @@
 
             <!-- Contenedor de los botones -->
             <div class="flex justify-end sm:col-span-1">
-                <div class="flex gap-3 items-center">
+                <div class="flex gap-3 items-center w-full sm:w-min">
                     <!-- Botón de carrito -->
-                    <router-link to="/ListadoCompras" class="flex items-center">
-                        <button type="button" class="w-full px-4 py-3 rounded-md text-white bg-primary hover:bg-blues_plcco relative">
-                            <IconShoppingCart />
-                            <span
-                                v-if="productStore.getCartCount > 0"
-                                class="absolute top-[-6px] right-[-4px] h-6 w-6 bg-red-500 text-white text-xs font-bold flex items-center justify-center rounded-full"
-                            >
-                                {{ productStore.getCartCount }}
-                            </span>
-                        </button>
+                    <router-link
+                        to="/ListadoCompras"
+                        class="flex justify-center w-full sm:w-min px-4 py-3 rounded-md text-white bg-primary hover:bg-blues_plcco relative active:bg-blue_plcco-light"
+                    >
+                        <IconShoppingCart />
+                        <span
+                            v-if="productStore.getCartCount > 0"
+                            class="absolute top-[-6px] right-[-4px] h-6 w-6 bg-red-500 text-white text-xs font-bold flex items-center justify-center rounded-full"
+                        >
+                            {{ productStore.getCartCount }}
+                        </span>
+                        <p class="md:hidden ml-2">Ir al carrito</p>
                     </router-link>
                     <!-- Botón de nuevo producto -->
                     <router-link to="/NuevoProducto" class="hidden lg:flex items-center">
-                        <button type="button" class="px-4 py-3 rounded-md bg-skyblue_plcco dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600">
+                        <button type="button" class="px-4 py-3 rounded-md bg-primary hover:bg-blues_plcco relative active:bg-blue_plcco-light">
                             <IconPlus class="text-white" />
                         </button>
                     </router-link>
@@ -354,12 +356,14 @@
     import IconSearch from '@/components/icon/icon-search.vue';
     import IconBookmark from '@/components/icon/icon-bookmark.vue';
     import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogOverlay } from '@headlessui/vue';
+    import { useCartStore } from '@/stores/cartStore';
 
     import '@bhplugin/vue3-datatable/dist/style.css';
 
-    //Métodos
+    // Métodos
     const productStore = useProductsStore();
     const conceptStore = useConceptStore();
+    const cartStore = useCartStore();
 
     // Computed para obtener categorías desde el store
     const manufacturer = computed(() => conceptStore.getManufacturers);
@@ -415,6 +419,7 @@
 
     function handleAddToCart(product) {
         productStore.addToCart(product);
+        cartStore.addToCart2(product);
     }
 
     // PAGINACION REACTIVA

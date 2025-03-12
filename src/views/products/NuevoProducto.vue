@@ -50,7 +50,7 @@
                     </div>
                     <div class="mb-5">
                         <label>Selecciona una Serie:</label>
-                        <select v-model="oProduct.id_serie" class="form-select text-white-dark border-2">
+                        <select v-model="oProduct.id_serie" class="form-select border-2">
                             <option v-for="series in series" :key="series.id_serie" :value="series.id_serie">
                                 {{ series.nombre }}
                             </option>
@@ -58,7 +58,7 @@
                     </div>
                     <div class="mb-5">
                         <label>Selecciona un Fabricante:</label>
-                        <select v-model="oProduct.id_fabricante" class="form-select text-white-dark border-2">
+                        <select v-model="oProduct.id_fabricante" class="form-select border-2">
                             <option v-for="manufacturer in manufacturer" :value="manufacturer.id_fabricante">
                                 {{ manufacturer.nombre }}
                             </option>
@@ -72,7 +72,7 @@
                 <div class="grid grid-cols-4 gap-3">
                     <div class="mb-5">
                         <label>Selecciona una Categoría:</label>
-                        <select v-model="oProduct.id_categoria" class="form-select text-white-dark border-2">
+                        <select v-model="oProduct.id_categoria" class="form-select border-2">
                             <option v-for="category in category" :value="category.id_categoria">
                                 {{ category.nombre }}
                             </option>
@@ -80,7 +80,7 @@
                     </div>
                     <div class="mb-5">
                         <label>Selecciona una Subcategoría:</label>
-                        <select v-model="oProduct.id_subcategoria" class="form-select text-white-dark border-2">
+                        <select v-model="oProduct.id_subcategoria" class="form-select border-2">
                             <option v-for="subcategory in subcategory" :value="subcategory.id_categoria">
                                 {{ subcategory.nombre }}
                             </option>
@@ -92,7 +92,7 @@
                     </div>
                     <div class="mb-5">
                         <label>Selecciona una Condición:</label>
-                        <select v-model="oProduct.id_condicion" class="form-select text-white-dark border-2">
+                        <select v-model="oProduct.id_condicion" class="form-select border-2">
                             <option v-for="condition in condition" :value="condition.id_condicion">
                                 {{ condition.nombre }}
                             </option>
@@ -421,6 +421,7 @@
                             closeLoadingModal();
                             return customSwal({
                                 title: 'No puedes eliminar la imagen principal',
+                                message: 'Convierte otra imagen en principal e intentalo de nuevo',
                                 icon: 'error',
                             });
                         }
