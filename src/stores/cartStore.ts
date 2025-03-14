@@ -29,7 +29,7 @@ export const useCartStore = defineStore('cart', {
                 cantidad: 1,
             });
         },
-        async createOrder2(orden: {
+        async createOrder(orden: {
             id_cliente: number;
             id_tipo_orden: number;
             fecha: string;

@@ -1,11 +1,11 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <a href="javascript:;" class="text-primary hover:underline">Catálogo / Tipos de Ordenes</a>
+            <a href="javascript:;" class="hover:underline">Catálogo / Tipos de Órdenes</a>
         </li>
     </ul>
 
-    <div class="bg-white p-4 my-5 rounded-md shadow-md">
+    <div class="bg-white p-4 my-5 dark:bg-slate-700 rounded-md shadow-md">
         <!-- Primera línea: botones y título -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 mb-6 text-white px-12">
             <!-- BUSCAR CON NOMBRE DE TIPO DE ORDEN -->
@@ -13,11 +13,11 @@
                 <input
                     type="text"
                     placeholder="Buscar por Nombre de Tipo de Orden"
-                    class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
+                    class="form-input border-0 border-l rounded-none bg-white dark:bg-slate-800 dark:text-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full dark:placeholder:text-gray-400"
                     v-model="filters.nombre"
                     @keyup.enter="handleSelectionFilter"
                 />
-                <button class="text-blue_plcco p-2 flex items-center justify-center" @click="handleSelectionFilter">
+                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handleSelectionFilter">
                     <IconSearch />
                 </button>
             </div>
@@ -26,7 +26,7 @@
                 <!-- BOTON PARA AGREGAR TIPO DE ORDEN EN MODAL -->
                 <button
                     type="button"
-                    class="flex items-center px-4 py-3 rounded-md bg-primary dark:bg-gray-700 hover:bg-skyblue_plcco dark:hover:bg-gray-600"
+                    class="flex items-center px-4 py-3 rounded-md bg-primary hover:bg-blues_plcco active:bg-blue_plcco"
                     @click="handleModalData('agregar')"
                 >
                     <p>Agregar Nuevo Tipo de Orden</p>
@@ -74,14 +74,16 @@
                     :pageSize="orderTypeStore.getPerPage"
                     @change="handlePageChange"
                     :loading="isLoading"
+                    skin="bh-table-striped"
+                    class="text-black dark:text-white"
                 >
                     <template #acciones="data">
-                        <div class="grid grid-cols-3 gap-2">
+                        <div class="flex justify-end gap-4 w-full">
                             <!-- EDITAR TIPO DE ORDEN -->
                             <button
                                 type="button"
                                 @click="handleModalData('editar', data)"
-                                class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
+                                class="w-fit p-2 rounded-full text-yellow_plcco dark:bg-dark/40 hover:bg-white-light/40 dark:hover:bg-dark/60"
                             >
                                 <IconEdit />
                             </button>
@@ -89,7 +91,7 @@
                             <button
                                 type="button"
                                 @click="handleDeleteCategory('eliminar', data)"
-                                class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
+                                class="w-fit p-2 rounded-full text-danger dark:bg-dark/40 hover:bg-white-light/40 dark:hover:bg-dark/60"
                             >
                                 <IconTrash />
                             </button>
@@ -127,7 +129,7 @@
     const cols =
         ref([
             { field: 'nombre', title: 'Tipo De Orden' },
-            { field: 'acciones', title: 'Acciones' },
+            { field: 'acciones', title: 'Acciones', headerClass: ' justify-end pr-4' },
         ]) || [];
 
     onMounted(async () => {
@@ -204,7 +206,7 @@
         oStateModal.idTipoOrden = data?.value?.id_tipo_orden || 0;
         customSwal({
             title: `¿Estás seguro de que quieres eliminar este tipo de orden?`,
-            icon: 'warning',
+            icon: 'question',
             showDenyButton: true,
             confirmButtonText: 'Si, eliminar',
             thenFunction: async (result) => {

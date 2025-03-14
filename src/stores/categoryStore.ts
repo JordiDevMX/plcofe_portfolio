@@ -7,7 +7,7 @@ export const useCategoriesStore = defineStore('categories', {
     state: (): categoriesState => ({
         categories: {} as categoriesData,
         filters: {
-            nombreCategoria: '',
+            nombre: '',
         } as categoriesFilters,
         isLoading: true,
         url: '/api/conceptos/categorias',

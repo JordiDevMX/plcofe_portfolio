@@ -197,6 +197,7 @@ export function customSwal(oConfig: {
     icon?: 'success' | 'error' | 'warning' | 'info' | 'question';
     confirmButtonText?: string;
     denyButtonText?: string;
+    denyButtonColor?: string;
     showDenyButton?: boolean;
     customClass?: string;
     thenFunction?: (result: any) => void;
@@ -208,6 +209,7 @@ export function customSwal(oConfig: {
         confirmButtonText: oConfig?.confirmButtonText || 'Aceptar', // Texto del botón de confirmación
         showDenyButton: oConfig?.showDenyButton || false,
         denyButtonText: oConfig?.denyButtonText || `Cancelar`,
+        denyButtonColor: oConfig?.denyButtonColor || '#dc3741',
         customClass: { popup: oConfig?.customClass || 'sweet-alerts' }, // Clase personalizada para el estilo
     }).then((result) => {
         if (oConfig?.thenFunction) {

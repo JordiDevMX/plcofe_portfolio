@@ -1,11 +1,11 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <a href="javascript:;" class="text-blue_plcco hover:underline">Ordenes / Cotizaciones</a>
+            <a href="javascript:;" class="hover:underline">Ordenes / Cotizaciones</a>
         </li>
     </ul>
 
-    <div class="bg-white p-4 my-5 rounded-md shadow-md">
+    <div class="bg-white p-4 my-5 dark:bg-slate-700 rounded-md shadow-md">
         <!-- Primera línea: botones y título -->
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-1 mb-6 text-white">
             <!-- BUSCAR CON # DE ORDEN -->
@@ -13,11 +13,11 @@
                 <input
                     type="text"
                     placeholder="Buscar Orden"
-                    class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
+                    class="form-input border-0 border-l rounded-none bg-white dark:bg-slate-800 dark:text-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full dark:placeholder:text-gray-400"
                     v-model="filters.numero_orden"
                     @keyup.enter="handleSelectionFilter"
                 />
-                <button class="text-blue_plcco p-2 flex items-center justify-center" @click="handleSelectionFilter">
+                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handleSelectionFilter">
                     <IconSearch />
                 </button>
             </div>
@@ -27,18 +27,23 @@
                     type="text"
                     placeholder="Buscar Cliente"
                     v-model="filters.nombre_cliente"
-                    class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
+                    class="form-input border-0 border-l rounded-none bg-white dark:bg-slate-800 dark:text-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full dark:placeholder:text-gray-400"
                     @keyup.enter="handleSelectionFilter"
                 />
-                <button class="text-blue_plcco p-2 flex items-center justify-center" @click="handleSelectionFilter">
+                <button class="text-blue_plcco p-2 flex items-center justify-center dark:hover:bg-slate-600" @click="handleSelectionFilter">
                     <IconSearch />
                 </button>
             </div>
 
             <!-- BUSCAR CON FABRICANTE -->
             <div class="relative w-full max-w-md">
-                <select v-model="filters.id_tipo_orden" @change="handleSelectionFilter" class="form-select text-white-dark border-2 w-full">
-                    <option value=" ">Selecciona una opción</option>
+                <select
+                    v-model="filters.id_tipo_orden"
+                    @change="handleSelectionFilter"
+                    class="form-select border-2 w-full text-black dark:text-white-dark dark:bg-slate-800 dark:border-slate-60"
+                    title="Selecciona un fabricante"
+                >
+                    <option value="">Selecciona un fabricante</option>
                     <option v-for="manufacturer in manufacturer" :key="manufacturer.id_tipo_orden" :value="manufacturer.id_tipo_orden">
                         {{ manufacturer.nombre }}
                     </option>
@@ -46,23 +51,27 @@
             </div>
             <!-- BUSQUEDA POR FECHA DE INICIO -->
             <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
-                <input
-                    type="date"
-                    placeholder="Buscar Por Fecha de Inicio"
-                    v-model="filters.fecha_inicio"
-                    class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
-                    @keyup.enter="handleSelectionFilter"
-                />
+                <div class="custom-date-icon">
+                    <input
+                        type="date"
+                        v-model="filters.fecha_inicio"
+                        class="form-input border-0 border-l rounded-none bg-white dark:bg-slate-800 dark:text-white-dark focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
+                        @keyup.enter="handleSelectionFilter"
+                        title="Fecha de Inicio"
+                    />
+                </div>
             </div>
             <!-- BUSQUEDA POR FECHA DE FINALIZACION -->
             <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
-                <input
-                    type="date"
-                    placeholder="Buscar Por Fecha de Finalizacion"
-                    v-model="filters.fecha_fin"
-                    class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
-                    @keyup.enter="handleSelectionFilter"
-                />
+                <div class="custom-date-icon">
+                    <input
+                        type="date"
+                        v-model="filters.fecha_fin"
+                        class="form-input border-0 border-l rounded-none bg-white dark:bg-slate-800 dark:text-white-dark focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
+                        @keyup.enter="handleSelectionFilter"
+                        title="Fecha Final"
+                    />
+                </div>
             </div>
         </div>
 
@@ -80,27 +89,29 @@
                     :pageSize="ordersStore.getPerPage"
                     @change="handlePageChange"
                     :loading="isLoading"
+                    skin="bh-table-striped"
+                    class="dark:bg-slate-700 text-black dark:text-white"
                 >
                     <!-- Acciones -->
                     <template #acciones="data">
-                        <div class="grid grid-cols-3 gap-2">
+                        <div class="flex justify-end gap-4 w-full">
                             <button
                                 type="button"
                                 @click="showAlert('ver')"
-                                class="w-fit p-2 rounded-full border-amarillo text-yellow_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
+                                class="w-fit p-2 rounded-full border-amarillo text-yellow_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-slate-600"
                             >
                                 <IconEye />
                             </button>
                             <button
                                 type="button"
                                 @click="showAlert('imprimir')"
-                                class="w-fit p-2 rounded-full border-verde text-green_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
+                                class="w-fit p-2 rounded-full border-verde text-green_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-slate-600"
                             >
                                 <IconPrinter />
                             </button>
                             <button
                                 type="button"
-                                class="w-fit p-2 rounded-full border-skyblue_plcco text-[#61A3BA] hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-dark/60"
+                                class="w-fit p-2 rounded-full border-skyblue_plcco text-[#61A3BA] hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-slate-600"
                                 @click="showAlert('editar')"
                             >
                                 <IconEdit />
@@ -140,7 +151,7 @@
 
     //Métodos
     // Computed para obtener categorías desde el store
-    const manufacturer = computed(() => conceptStore.getAllTypes);
+    const manufacturer = computed(() => conceptStore.getOrderTypes);
     const ordersStore = useOrdersStore();
     const conceptStore = useConceptStore();
 
@@ -174,7 +185,7 @@
             { field: 'cliente', title: 'Cliente' },
             { field: 'moneda', title: 'Moneda' },
             { field: 'total', title: 'Total' },
-            { field: 'acciones', title: 'Acciones' },
+            { field: 'acciones', title: 'Acciones', headerClass: 'justify-end pr-8' },
         ]) || [];
 
     const isLoading = computed(() => ordersStore.getIsLoading);
@@ -203,6 +214,7 @@
     const showAlert = async (accion: string) => {
         customSwal({
             title: `Quieres ${accion} esta orden?`,
+            icon: 'question',
             showDenyButton: true,
             confirmButtonText: `Si, ${accion}`,
             denyButtonText: 'No, cancelar',
@@ -213,5 +225,36 @@
 <style lang="scss" scoped>
     .card-body {
         color: inherit;
+    }
+
+    /* Estilo para el contenedor del input */
+    .custom-date-icon {
+        position: relative;
+        width: 100%;
+    }
+
+    /* Para personalizar el icono del calendario en navegadores basados en Webkit (Chrome, Safari) */
+    .custom-date-icon input[type='date']::-webkit-calendar-picker-indicator {
+        background-image: url('desactivar icono por defecto'); /* Opcional: Cambiar el icono por defecto */
+        cursor: pointer;
+        width: 20px;
+        height: 20px;
+        opacity: 0.8;
+        padding: 0px;
+    }
+
+    .custom-date-icon::before {
+        content: '📅';
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 20px;
+        pointer-events: none; /* Permite hacer clic en el input debajo */
+        background-image: url('desactivar icono por defecto');
+        background-size: contain;
+        background-repeat: no-repeat;
+        z-index: 1;
     }
 </style>

@@ -1,7 +1,7 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <router-link to="/productos" class="text-blue_plcco hover:underline">Productos</router-link>
+            <router-link to="/productos" class="hover:underline">Productos</router-link>
         </li>
         <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2">
             <span>Carrito</span>
@@ -16,9 +16,11 @@
                 <div class="panel">
                     <div class="pb-0 mt-8 overflow-x-auto">
                         <div class="overflow-x-auto max-h-[50rem] overflow-y-auto hidden md:block">
-                            <table class="w-full text-left bg-white shadow-md rounded-md">
+                            <table class="w-full text-left bg-white dark:bg-black shadow-md rounded-md">
                                 <!-- Encabezado de la tabla -->
-                                <thead class="bg-gray-100 text-gray-700 text-sm font-semibold rounded-t-lg sticky top-[-4px] z-10">
+                                <thead
+                                    class="bg-white-light dark:bg-dark text-dark dark:text-white-dark text-sm font-semibold rounded-t-lg sticky top-[-4px] z-10"
+                                >
                                     <tr>
                                         <th class="p-2 hidden lg:table-cell">Imagen</th>
                                         <th class="p-2">N° Parte</th>
@@ -40,21 +42,25 @@
                                 </thead>
 
                                 <!-- Cuerpo de la tabla -->
-                                <tbody class="text-sm text-gray-600">
-                                    <tr v-for="(oProduct, index) in aCartProducts" :key="oProduct.id_producto" class="hover:bg-gray-50 transition">
+                                <tbody class="text-sm text-black dark:text-white-dark">
+                                    <tr
+                                        v-for="(oProduct, index) in aCartProducts"
+                                        :key="oProduct.id_producto"
+                                        class="hover:bg-white-light/40 dark:hover:bg-dark/40 transition"
+                                    >
                                         <td class="p-3 hidden lg:table-cell">
                                             <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
                                         </td>
                                         <td class="p-3">
                                             <input
-                                                class="w-full border border-gray-300 rounded-md p-2 focus:ring focus:ring-blue-200"
+                                                class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                                 type="text"
                                                 v-model="oProduct.numero_parte"
                                             />
                                         </td>
                                         <td class="p-3 hidden lg:table-cell">
                                             <select
-                                                class="w-full border border-gray-300 rounded-md p-2 focus:ring focus:ring-blue-200"
+                                                class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                                 v-model="oProduct.serialSeleccionado"
                                             >
                                                 <option :value="oProduct.seriales">
@@ -65,23 +71,23 @@
                                         <td class="p-3">
                                             <input
                                                 type="number"
-                                                class="w-full border border-gray-300 rounded-md p-2 focus:ring focus:ring-blue-200"
+                                                class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                                 v-model="oProduct.precio_venta"
                                             />
                                         </td>
                                         <td class="p-3">
                                             <input
                                                 type="number"
-                                                class="w-full border border-gray-300 rounded-md p-2 focus:ring focus:ring-blue-200"
+                                                class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                                 v-model="oProduct.cantidad"
                                             />
                                         </td>
                                         <td class="p-3">{{ formatMoney(calcTotalProducts(oProduct.cantidad, oProduct.precio_venta)) }}</td>
                                         <td class="p-3 text-center hidden lg:table-cell">
                                             <button
-                                                type="button"
-                                                class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
+                                                class="w-fit p-2 rounded-full text-danger dark:bg-dark/40 hover:bg-white-light/40 dark:hover:bg-dark/60"
                                                 @click="eliminarFila(index)"
+                                                title="Eliminar"
                                             >
                                                 <IconTrash />
                                             </button>
@@ -93,13 +99,17 @@
 
                         <!-- VERSION CELULAR -->
                         <div class="md:hidden">
-                            <div v-for="(oProduct, index) in aCartProducts" :key="oProduct.id_producto" class="bg-white shadow-md rounded-md mb-4 p-4">
+                            <div
+                                v-for="(oProduct, index) in aCartProducts"
+                                :key="oProduct.id_producto"
+                                class="bg-white dark:bg-black shadow-md rounded-md mb-4 p-4"
+                            >
                                 <!-- CABECERA DE LA CARD CON IMAGEN Y BOTON DE ELIMINAR -->
                                 <div class="flex justify-between items-center mb-3">
                                     <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
                                     <button
                                         type="button"
-                                        class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
+                                        class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-danger hover:bg-white-light/90 dark:hover:bg-dark/60"
                                         @click="eliminarFila(index)"
                                     >
                                         <IconTrash />
@@ -110,18 +120,18 @@
                                 <div class="space-y-3">
                                     <!-- N° PARTE -->
                                     <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1">N° Parte</label>
+                                        <label class="block text-sm font-medium text-black dark:text-white-dark mb-1">N° Parte</label>
                                         <input
-                                            class="w-full border border-gray-300 rounded-md p-2 focus:ring focus:ring-blue-200"
+                                            class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                             type="text"
                                             v-model="oProduct.numero_parte"
                                         />
                                     </div>
                                     <!-- SERIALES -->
                                     <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1">Seriales</label>
+                                        <label class="block text-sm font-medium text-black dark:text-white-dark mb-1">Seriales</label>
                                         <select
-                                            class="w-full border border-gray-300 rounded-md p-2 focus:ring focus:ring-blue-200"
+                                            class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                             v-model="oProduct.serialSeleccionado"
                                         >
                                             <option :value="oProduct.seriales">
@@ -132,27 +142,27 @@
 
                                     <!-- PRECIO -->
                                     <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1">Precio</label>
+                                        <label class="block text-sm font-medium text-black dark:text-white-dark mb-1">Precio</label>
                                         <input
                                             type="number"
-                                            class="w-full border border-gray-300 rounded-md p-2 focus:ring focus:ring-blue-200"
+                                            class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                             v-model="oProduct.precio_venta"
                                         />
                                     </div>
 
                                     <!-- CANTIDAD -->
                                     <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1">Cantidad</label>
+                                        <label class="block text-sm font-medium text-black dark:text-white-dark mb-1">Cantidad</label>
                                         <input
                                             type="number"
-                                            class="w-full border border-gray-300 rounded-md p-2 focus:ring focus:ring-blue-200"
+                                            class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                             v-model="oProduct.cantidad"
                                         />
                                     </div>
 
                                     <!-- TOTAL -->
-                                    <div class="flex justify-between items-center border-t pt-3 mt-3">
-                                        <span class="font-semibold text-gray-700">Total:</span>
+                                    <div class="flex justify-between items-center border-t border-white-light dark:border-dark pt-3 mt-3">
+                                        <span class="font-semibold text-black dark:text-white-dark">Total:</span>
                                         <span class="font-bold text-primary">
                                             {{ formatMoney(calcTotalProducts(oProduct.cantidad, oProduct.precio_venta)) }}
                                         </span>
@@ -211,20 +221,28 @@
                     <!-- DATOS DEL CLIENTE -->
                     <div class="row-span-1">
                         <div class="border border-[#0d0f39] p-2 text-[#0d0f39] text-center rounded-xl uppercase my-4">Datos Cliente</div>
-                        <div class="mb-4 border-b pb-3">
-                            <input type="text" id="name" name="name" class="form-input border-2 mb-2" placeholder="Buscar Cliente..." required />
+                        <div class="relative border border-white-dark/20 rounded-md flex items-center w-full shadow-sm">
+                            <input
+                                type="text"
+                                placeholder="Buscar Cliente...."
+                                class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
+                            />
+
+                            <button class="flex items-center justify-center rounded-r-md p-3 text-blue_plcco dark:text-white bg-gray-50 dark:bg-slate-700">
+                                <IconSearch />
+                            </button>
                         </div>
                         <div class="mb-4 border-b pb-3">
                             <p class="block mt-1 text-gray-500">¿Recibir confirmación por email?</p>
                             <div class="flex my-2">
                                 <div class="flex items-center text-center mr-4">
                                     <input
-                                        type="radio"
-                                        id="send-email-yes"
-                                        name="send-email-confirmation"
-                                        value="true"
                                         v-model="oOrden.enviar_confirmacion_email"
+                                        type="radio"
+                                        name="send-email-confirmation"
+                                        id="send-email-yes"
                                         class="mr-2 h-4 w-4"
+                                        value="true"
                                     />
                                     <p for="send-email-yes">Sí</p>
                                 </div>
@@ -346,68 +364,98 @@
         </div>
 
         <!--MODAL REMISIONES -->
-        <dialog :ref="modalRemisiones.modalRef" class="rounded-lg">
+        <dialog :ref="modalRemisiones.modalRef" class="rounded-lg bg-white dark:bg-[#121212]">
             <div class="modal-content p-4 sm:p-5 rounded-lg w-full text-black dark:text-white-dark">
                 <div class="my-3 sm:my-5">
                     <div class="grid gap-2 sm:gap-3">
                         <!-- Header -->
-                        <div class="border border-[#0d0f39] p-2 text-[#0d0f39] text-center rounded-xl uppercase mb-2 sm:mb-4">Remisiones</div>
+                        <div class="border border-[#0d0f39] p-2 text-[#0d0f39] dark:text-white dark:border-white text-center rounded-xl uppercase mb-2 sm:mb-4">
+                            Remisiones
+                        </div>
                         <!-- Row 1 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                             <div class="mb-3 sm:mb-5">
-                                <label for="empresa" class="block text-sm sm:text-base mb-1">Empresas</label>
-                                <select v-model="oOrden.id_empresa" id="empresa" class="form-select text-white-dark border-2 w-full text-sm" required>
+                                <label for="empresa" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Empresas</label>
+                                <select
+                                    v-model="oOrden.id_empresa"
+                                    id="empresa"
+                                    class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
+                                    required
+                                >
                                     <option v-for="empresa in aEmpresas" :key="empresa.id_empresa" :value="empresa.id_empresa">
                                         {{ empresa.nombre }}
                                     </option>
                                 </select>
                             </div>
                             <div class="mb-3 sm:mb-5">
-                                <label for="idioma" class="block text-sm sm:text-base mb-1">Idioma</label>
-                                <select v-model="oOrden.id_idioma" id="idioma" class="form-select text-white-dark border-2 w-full text-sm" required>
+                                <label for="idioma" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Idioma</label>
+                                <select
+                                    v-model="oOrden.id_idioma"
+                                    id="idioma"
+                                    class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
+                                    required
+                                >
                                     <option v-for="idioma in aIdiomas" :key="idioma.id_idioma" :value="idioma.id_idioma">
                                         {{ idioma.nombre }}
                                     </option>
                                 </select>
                             </div>
                             <div class="mb-3 sm:mb-5">
-                                <label for="tipoCambio" class="block text-sm sm:text-base mb-1">Tipo Cambio</label>
-                                <input v-model="oOrden.valor_tipo_cambio" type="number" id="tipoCambio" class="form-input border-2 w-full text-sm" required />
+                                <label for="tipoCambio" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Tipo Cambio</label>
+                                <input
+                                    v-model="oOrden.valor_tipo_cambio"
+                                    type="number"
+                                    id="tipoCambio"
+                                    class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
+                                    required
+                                />
                             </div>
                         </div>
 
                         <!-- Row 2 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                             <div class="mb-5">
-                                <label for="paqueteria">Paquetería</label>
-                                <select v-model="oOrden.id_paqueteria" id="paqueteria" class="form-select text-white-dark border-2 w-full" required>
+                                <label for="paqueteria" class="dark:text-white-dark">Paquetería</label>
+                                <select
+                                    v-model="oOrden.id_paqueteria"
+                                    id="paqueteria"
+                                    class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full"
+                                    required
+                                >
                                     <option v-for="paqueteria in aPaqueterias" :key="paqueteria.id_paqueteria" :value="paqueteria.id_paqueteria">
                                         {{ paqueteria.nombre }}
                                     </option>
                                 </select>
                             </div>
                             <div class="mb-5">
-                                <label for="numGuia">N° Guía</label>
-                                <input v-model="oOrden.numero_guia" type="text" id="numGuia" class="form-input border-2 w-full" required />
+                                <label for="numGuia" class="dark:text-white-dark">N° Guía</label>
+                                <input
+                                    v-model="oOrden.numero_guia"
+                                    type="text"
+                                    id="numGuia"
+                                    class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full"
+                                    required
+                                />
                             </div>
                         </div>
 
                         <!-- Row 3 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                             <div class="mb-3 sm:mb-5">
-                                <label class="block text-sm sm:text-base mb-1">Tipo Moneda</label>
+                                <label class="block text-sm sm:text-base mb-1 dark:text-white-dark">Tipo Moneda</label>
                                 <div class="grid grid-cols-2 mt-1 sm:mt-2">
                                     <div>
                                         <label class="flex items-center cursor-pointer">
+                                            <!-- FIXME: SE NECESITA DOBLE CLICK PARA SELECCIONAR -->
                                             <input
                                                 v-model="oOrden.id_tipo_moneda"
                                                 type="radio"
                                                 name="tipoMoneda"
-                                                class="form-radio border-2"
+                                                class="form-radio border-2 dark:border-gray-700"
                                                 :value="1"
                                                 required
                                             />
-                                            <span class="text-dark ml-2 text-sm sm:text-base">Dólar</span>
+                                            <span class="text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Dólar</span>
                                         </label>
                                     </div>
                                     <div>
@@ -416,35 +464,41 @@
                                                 v-model="oOrden.id_tipo_moneda"
                                                 type="radio"
                                                 name="tipoMoneda"
-                                                class="form-radio border-2"
+                                                class="form-radio border-2 dark:border-gray-700"
                                                 :value="2"
                                                 required
                                             />
-                                            <span class="text-dark ml-2 text-sm sm:text-base">Pesos</span>
+                                            <span class="text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Pesos</span>
                                         </label>
                                     </div>
                                 </div>
                             </div>
                             <div class="mb-3 sm:mb-5">
-                                <label for="iva" class="block text-sm sm:text-base mb-1 sm:mb-2">IVA</label>
-                                <input v-model="bIVA" type="checkbox" id="iva" name="iva" class="form-checkbox h-4 w-4 sm:h-5 sm:w-5" />
+                                <label for="iva" class="block text-sm sm:text-base mb-1 sm:mb-2 dark:text-white-dark">IVA</label>
+                                <input
+                                    v-model="bIVA"
+                                    type="checkbox"
+                                    id="iva"
+                                    name="iva"
+                                    class="form-checkbox h-4 w-4 sm:h-5 sm:w-5 dark:border-gray-700 dark:bg-gray-700"
+                                />
                             </div>
                         </div>
 
                         <!-- Row 4 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                             <div class="mb-3 sm:mb-5">
-                                <label class="block text-sm sm:text-base mb-1">Envio</label>
+                                <label class="block text-sm sm:text-base mb-1 dark:text-white-dark">Envio</label>
                                 <div class="flex">
                                     <div
-                                        class="bg-[#eee] flex justify-center items-center rounded-l-md px-2 sm:px-3 font-semibold border border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]"
+                                        class="bg-[#eee] dark:bg-[#2d2d2d] flex justify-center items-center rounded-l-md px-2 sm:px-3 font-semibold border border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:text-white-dark"
                                     >
                                         $
                                     </div>
                                     <input
                                         v-model="oOrden.envio"
                                         type="number"
-                                        class="form-input rounded-l-none flex-1 border-2 text-sm"
+                                        class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
                                         inputmode="numeric"
                                         pattern="[0-9]*"
                                         required
@@ -452,28 +506,28 @@
                                 </div>
                             </div>
                             <div class="mb-3 sm:mb-5">
-                                <label class="block text-sm sm:text-base mb-1">Descuento</label>
+                                <label class="block text-sm sm:text-base mb-1 dark:text-white-dark">Descuento</label>
                                 <div class="flex">
                                     <div
-                                        class="bg-[#eee] flex justify-center items-center rounded-l-md px-2 sm:px-3 font-semibold border border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]"
+                                        class="bg-[#eee] dark:bg-[#2d2d2d] flex justify-center items-center rounded-l-md px-2 sm:px-3 font-semibold border border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:text-white-dark"
                                     >
                                         %
                                     </div>
                                     <input
                                         v-model="oOrden.descuento"
                                         type="number"
-                                        class="form-input rounded-l-none flex-1 border-2 text-sm"
+                                        class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
                                         inputmode="numeric"
                                         pattern="[0-9]*"
                                     />
                                 </div>
                             </div>
                             <div class="mb-3 sm:mb-5">
-                                <label for="cuentaBancaria" class="block text-sm sm:text-base mb-1">Cuenta Bancaria</label>
+                                <label for="cuentaBancaria" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Cuenta Bancaria</label>
                                 <select
                                     v-model="oOrden.id_cuenta_bancaria"
                                     id="cuentaBancaria"
-                                    class="form-select text-white-dark border-2 w-full text-sm"
+                                    class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
                                     required
                                 >
                                     <option v-for="cuenta in aCuentasBancarias" :key="cuenta.id_cuenta_bancaria" :value="cuenta.id_cuenta_bancaria">
@@ -485,12 +539,12 @@
 
                         <!-- Comentarios -->
                         <div class="mb-3 sm:mb-5">
-                            <label for="comentarios" class="block text-sm sm:text-base mb-1">Comentarios</label>
+                            <label for="comentarios" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Comentarios</label>
                             <textarea
                                 v-model="oOrden.comentarios"
                                 id="comentarios"
                                 rows="2"
-                                class="form-textarea border-2 resize-none overflow-hidden w-full text-sm"
+                                class="form-textarea border-2 resize-none overflow-hidden w-full text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
                                 required
                             ></textarea>
                         </div>
@@ -499,7 +553,7 @@
                         <div class="flex flex-col sm:flex-row justify-center gap-2 sm:gap-0 mt-2 sm:mt-4">
                             <button
                                 type="button"
-                                class="btn bg-gray-300 shadow-inherit mb-2 sm:mb-0 sm:mr-2 text-black hover:bg-gray-400 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
+                                class="btn border-none bg-white-light shadow-inherit mb-2 sm:mb-0 sm:mr-2 text-black hover:bg-gray-400 active:bg-white-dark px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
                                 @click="cancelarOrden('remisiones')"
                             >
                                 <IconX class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
@@ -507,7 +561,7 @@
                             </button>
                             <button
                                 type="button"
-                                class="btn bg-primary shadow-inherit text-white hover:bg-skyblue_plcco px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
+                                class="btn border-none bg-primary shadow-inherit text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
                                 @click="guardarOrden('remisiones')"
                             >
                                 <IconSave class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
@@ -519,18 +573,25 @@
             </div>
         </dialog>
 
-        <!-- NUEVA MODAL COTIZACIONES -->
-        <dialog :ref="modalCotizaciones.modalRef" class="rounded-lg">
+        <!-- MODAL COTIZACIONES -->
+        <dialog :ref="modalCotizaciones.modalRef" class="rounded-lg bg-white dark:bg-[#121212]">
             <div class="modal-content p-4 sm:p-5 rounded-lg w-full text-black dark:text-white-dark">
                 <div class="my-3 sm:my-5">
                     <div class="grid gap-2 sm:gap-3">
                         <!-- Header -->
-                        <div class="border border-[#0d0f39] p-2 text-[#0d0f39] text-center rounded-xl uppercase mb-2 sm:mb-4">Cotizaciones</div>
+                        <div class="border border-[#0d0f39] p-2 text-[#0d0f39] dark:text-white dark:border-white text-center rounded-xl uppercase mb-2 sm:mb-4">
+                            Cotizaciones
+                        </div>
                         <!-- Row 1 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                             <div class="mb-3 sm:mb-5">
                                 <label for="empresa" class="block text-sm sm:text-base mb-1">Empresas</label>
-                                <select v-model="oOrden.id_empresa" id="empresa" class="form-select text-white-dark border-2 w-full text-sm" required>
+                                <select
+                                    v-model="oOrden.id_empresa"
+                                    id="empresa"
+                                    class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
+                                    required
+                                >
                                     <option v-for="empresa in aEmpresas" :key="empresa.id_empresa" :value="empresa.id_empresa">
                                         {{ empresa.nombre }}
                                     </option>
@@ -538,7 +599,12 @@
                             </div>
                             <div class="mb-3 sm:mb-5">
                                 <label for="idioma" class="block text-sm sm:text-base mb-1">Idioma</label>
-                                <select v-model="oOrden.id_idioma" id="idioma" class="form-select text-white-dark border-2 w-full text-sm" required>
+                                <select
+                                    v-model="oOrden.id_idioma"
+                                    id="idioma"
+                                    class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
+                                    required
+                                >
                                     <option v-for="idioma in aIdiomas" :key="idioma.id_idioma" :value="idioma.id_idioma">
                                         {{ idioma.nombre }}
                                     </option>
@@ -546,7 +612,13 @@
                             </div>
                             <div class="mb-3 sm:mb-5">
                                 <label for="tipoCambio" class="block text-sm sm:text-base mb-1">Tipo Cambio</label>
-                                <input v-model="oOrden.valor_tipo_cambio" type="number" id="tipoCambio" class="form-input border-2 w-full text-sm" required />
+                                <input
+                                    v-model="oOrden.valor_tipo_cambio"
+                                    type="number"
+                                    id="tipoCambio"
+                                    class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
+                                    required
+                                />
                             </div>
                         </div>
 
@@ -554,11 +626,23 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                             <div class="mb-5">
                                 <label for="numGuia">Términos de Pago</label>
-                                <input v-model="oOrden.terminos_pago" type="text" id="terminosPago" class="form-input border-2 w-full" required />
+                                <input
+                                    v-model="oOrden.terminos_pago"
+                                    type="text"
+                                    id="terminosPago"
+                                    class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
+                                    required
+                                />
                             </div>
                             <div class="mb-5">
                                 <label for="numGuia">Términos de Entrega</label>
-                                <input v-model="oOrden.terminos_entrega" type="text" id="terminosEntrega" class="form-input border-2 w-full" required />
+                                <input
+                                    v-model="oOrden.terminos_entrega"
+                                    type="text"
+                                    id="terminosEntrega"
+                                    class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
+                                    required
+                                />
                             </div>
                         </div>
 
@@ -573,11 +657,11 @@
                                                 v-model="oOrden.id_tipo_moneda"
                                                 type="radio"
                                                 name="tipoMoneda"
-                                                class="form-radio border-2"
+                                                class="form-radio border-2 dark:border-gray-700"
                                                 :value="1"
                                                 required
                                             />
-                                            <span class="text-dark ml-2 text-sm sm:text-base">Dólar</span>
+                                            <span class="text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Dólar</span>
                                         </label>
                                     </div>
                                     <div>
@@ -586,35 +670,41 @@
                                                 v-model="oOrden.id_tipo_moneda"
                                                 type="radio"
                                                 name="tipoMoneda"
-                                                class="form-radio border-2"
+                                                class="form-radio border-2 dark:border-gray-700"
                                                 :value="2"
                                                 required
                                             />
-                                            <span class="text-dark ml-2 text-sm sm:text-base">Pesos</span>
+                                            <span class="text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Pesos</span>
                                         </label>
                                     </div>
                                 </div>
                             </div>
                             <div class="mb-3 sm:mb-5">
-                                <label for="iva" class="block text-sm sm:text-base mb-1 sm:mb-2">IVA</label>
-                                <input v-model="bIVA" type="checkbox" id="iva" name="iva" class="form-checkbox h-4 w-4 sm:h-5 sm:w-5" />
+                                <label for="iva" class="block text-sm sm:text-base mb-1 sm:mb-2 dark:text-white-dark">IVA</label>
+                                <input
+                                    v-model="bIVA"
+                                    type="checkbox"
+                                    id="iva"
+                                    name="iva"
+                                    class="form-checkbox h-4 w-4 sm:h-5 sm:w-5 dark:border-gray-700 dark:bg-gray-700"
+                                />
                             </div>
                         </div>
 
                         <!-- Row 4 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                             <div class="mb-3 sm:mb-5">
-                                <label class="block text-sm sm:text-base mb-1">Envio</label>
+                                <label class="block text-sm sm:text-base mb-1 dark:text-white-dark">Envio</label>
                                 <div class="flex">
                                     <div
-                                        class="bg-[#eee] flex justify-center items-center rounded-l-md px-2 sm:px-3 font-semibold border border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]"
+                                        class="bg-[#eee] dark:bg-[#2d2d2d] flex justify-center items-center rounded-l-md px-2 sm:px-3 font-semibold border border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:text-white-dark"
                                     >
                                         $
                                     </div>
                                     <input
                                         v-model="oOrden.envio"
                                         type="number"
-                                        class="form-input rounded-l-none flex-1 border-2 text-sm"
+                                        class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
                                         inputmode="numeric"
                                         pattern="[0-9]*"
                                         required
@@ -622,28 +712,28 @@
                                 </div>
                             </div>
                             <div class="mb-3 sm:mb-5">
-                                <label class="block text-sm sm:text-base mb-1">Descuento</label>
+                                <label class="block text-sm sm:text-base mb-1 dark:text-white-dark">Descuento</label>
                                 <div class="flex">
                                     <div
-                                        class="bg-[#eee] flex justify-center items-center rounded-l-md px-2 sm:px-3 font-semibold border border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]"
+                                        class="bg-[#eee] dark:bg-[#2d2d2d] flex justify-center items-center rounded-l-md px-2 sm:px-3 font-semibold border border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:text-white-dark"
                                     >
                                         %
                                     </div>
                                     <input
                                         v-model="oOrden.descuento"
                                         type="number"
-                                        class="form-input rounded-l-none flex-1 border-2 text-sm"
+                                        class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
                                         inputmode="numeric"
                                         pattern="[0-9]*"
                                     />
                                 </div>
                             </div>
                             <div class="mb-3 sm:mb-5">
-                                <label for="cuentaBancaria" class="block text-sm sm:text-base mb-1">Cuenta Bancaria</label>
+                                <label for="cuentaBancaria" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Cuenta Bancaria</label>
                                 <select
                                     v-model="oOrden.id_cuenta_bancaria"
                                     id="cuentaBancaria"
-                                    class="form-select text-white-dark border-2 w-full text-sm"
+                                    class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
                                     required
                                 >
                                     <option v-for="cuenta in aCuentasBancarias" :key="cuenta.id_cuenta_bancaria" :value="cuenta.id_cuenta_bancaria">
@@ -655,12 +745,12 @@
 
                         <!-- Comentarios -->
                         <div class="mb-3 sm:mb-5">
-                            <label for="comentarios" class="block text-sm sm:text-base mb-1">Comentarios</label>
+                            <label for="comentarios" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Comentarios</label>
                             <textarea
                                 v-model="oOrden.comentarios"
                                 id="comentarios"
                                 rows="2"
-                                class="form-textarea border-2 resize-none overflow-hidden w-full text-sm"
+                                class="form-textarea border-2 resize-none overflow-hidden w-full text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
                                 required
                             ></textarea>
                         </div>
@@ -669,7 +759,7 @@
                         <div class="flex flex-col sm:flex-row justify-center gap-2 sm:gap-0 mt-2 sm:mt-4">
                             <button
                                 type="button"
-                                class="btn bg-gray-300 shadow-inherit mb-2 sm:mb-0 sm:mr-2 text-black hover:bg-gray-400 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
+                                class="btn border-none bg-white-light shadow-inherit mb-2 sm:mb-0 sm:mr-2 text-black hover:bg-gray-400 active:bg-white-dark px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
                                 @click="cancelarOrden('cotizaciones')"
                             >
                                 <IconX class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
@@ -677,7 +767,7 @@
                             </button>
                             <button
                                 type="button"
-                                class="btn bg-primary shadow-inherit text-white hover:bg-skyblue_plcco px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
+                                class="btn border-none bg-primary shadow-inherit text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
                                 @click="guardarOrden('cotizaciones')"
                             >
                                 <IconSave class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
@@ -690,40 +780,58 @@
         </dialog>
 
         <!-- NUEVA MODAL ESPECIALES -->
-        <dialog :ref="modalEspeciales.modalRef" class="rounded-lg">
+        <dialog :ref="modalEspeciales.modalRef" class="rounded-lg bg-white dark:bg-[#121212]">
             <div class="modal-content p-4 sm:p-5 rounded-lg w-full text-black dark:text-white-dark">
                 <div class="my-3 sm:my-5">
                     <div class="grid gap-2 sm:gap-3">
                         <!-- Header -->
-                        <div class="border border-[#0d0f39] p-2 text-[#0d0f39] text-center rounded-xl uppercase mb-2 sm:mb-4">Órden Especial</div>
+                        <div class="border border-[#0d0f39] p-2 text-[#0d0f39] dark:text-white dark:border-white text-center rounded-xl uppercase mb-2 sm:mb-4">
+                            Órden Especial
+                        </div>
                         <!-- Row 1 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                             <div class="mb-3 sm:mb-5">
-                                <label for="empresa" class="block text-sm sm:text-base mb-1">Empresas</label>
-                                <select v-model="oOrden.id_empresa" id="empresa" class="form-select text-white-dark border-2 w-full text-sm" required>
+                                <label for="empresa" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Empresas</label>
+                                <select
+                                    v-model="oOrden.id_empresa"
+                                    id="empresa"
+                                    class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
+                                    required
+                                >
                                     <option v-for="empresa in aEmpresas" :key="empresa.id_empresa" :value="empresa.id_empresa">
                                         {{ empresa.nombre }}
                                     </option>
                                 </select>
                             </div>
                             <div class="mb-3 sm:mb-5">
-                                <label for="idioma" class="block text-sm sm:text-base mb-1">Idioma</label>
-                                <select v-model="oOrden.id_idioma" id="idioma" class="form-select text-white-dark border-2 w-full text-sm" required>
+                                <label for="idioma" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Idioma</label>
+                                <select
+                                    v-model="oOrden.id_idioma"
+                                    id="idioma"
+                                    class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
+                                    required
+                                >
                                     <option v-for="idioma in aIdiomas" :key="idioma.id_idioma" :value="idioma.id_idioma">
                                         {{ idioma.nombre }}
                                     </option>
                                 </select>
                             </div>
                             <div class="mb-3 sm:mb-5">
-                                <label for="tipoCambio" class="block text-sm sm:text-base mb-1">Tipo Cambio</label>
-                                <input v-model="oOrden.valor_tipo_cambio" type="number" id="tipoCambio" class="form-input border-2 w-full text-sm" required />
+                                <label for="tipoCambio" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Tipo Cambio</label>
+                                <input
+                                    v-model="oOrden.valor_tipo_cambio"
+                                    type="number"
+                                    id="tipoCambio"
+                                    class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
+                                    required
+                                />
                             </div>
                         </div>
 
                         <!-- Row 3 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                             <div class="mb-3 sm:mb-5">
-                                <label class="block text-sm sm:text-base mb-1">Tipo Moneda</label>
+                                <label class="block text-sm sm:text-base mb-1 dark:text-white-dark">Tipo Moneda</label>
                                 <div class="grid grid-cols-2 mt-1 sm:mt-2">
                                     <div>
                                         <label class="flex items-center cursor-pointer">
@@ -731,11 +839,11 @@
                                                 v-model="oOrden.id_tipo_moneda"
                                                 type="radio"
                                                 name="tipoMoneda"
-                                                class="form-radio border-2"
+                                                class="form-radio border-2 dark:border-gray-700"
                                                 :value="1"
                                                 required
                                             />
-                                            <span class="text-dark ml-2 text-sm sm:text-base">Dólar</span>
+                                            <span class="text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Dólar</span>
                                         </label>
                                     </div>
                                     <div>
@@ -744,35 +852,41 @@
                                                 v-model="oOrden.id_tipo_moneda"
                                                 type="radio"
                                                 name="tipoMoneda"
-                                                class="form-radio border-2"
+                                                class="form-radio border-2 dark:border-gray-700"
                                                 :value="2"
                                                 required
                                             />
-                                            <span class="text-dark ml-2 text-sm sm:text-base">Pesos</span>
+                                            <span class="text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Pesos</span>
                                         </label>
                                     </div>
                                 </div>
                             </div>
                             <div class="mb-3 sm:mb-5">
-                                <label for="iva" class="block text-sm sm:text-base mb-1 sm:mb-2">IVA</label>
-                                <input v-model="bIVA" type="checkbox" id="iva" name="iva" class="form-checkbox h-4 w-4 sm:h-5 sm:w-5" />
+                                <label for="iva" class="block text-sm sm:text-base mb-1 sm:mb-2 dark:text-white-dark">IVA</label>
+                                <input
+                                    v-model="bIVA"
+                                    type="checkbox"
+                                    id="iva"
+                                    name="iva"
+                                    class="form-checkbox h-4 w-4 sm:h-5 sm:w-5 dark:border-gray-700 dark:bg-gray-700"
+                                />
                             </div>
                         </div>
 
                         <!-- Row 4 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                             <div class="mb-3 sm:mb-5">
-                                <label class="block text-sm sm:text-base mb-1">Envio</label>
+                                <label class="block text-sm sm:text-base mb-1 dark:text-white-dark">Envio</label>
                                 <div class="flex">
                                     <div
-                                        class="bg-[#eee] flex justify-center items-center rounded-l-md px-2 sm:px-3 font-semibold border border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]"
+                                        class="bg-[#eee] dark:bg-[#2d2d2d] flex justify-center items-center rounded-l-md px-2 sm:px-3 font-semibold border border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:text-white-dark"
                                     >
                                         $
                                     </div>
                                     <input
                                         v-model="oOrden.envio"
                                         type="number"
-                                        class="form-input rounded-l-none flex-1 border-2 text-sm"
+                                        class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
                                         inputmode="numeric"
                                         pattern="[0-9]*"
                                         required
@@ -780,28 +894,28 @@
                                 </div>
                             </div>
                             <div class="mb-3 sm:mb-5">
-                                <label class="block text-sm sm:text-base mb-1">Descuento</label>
+                                <label class="block text-sm sm:text-base mb-1 dark:text-white-dark">Descuento</label>
                                 <div class="flex">
                                     <div
-                                        class="bg-[#eee] flex justify-center items-center rounded-l-md px-2 sm:px-3 font-semibold border border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]"
+                                        class="bg-[#eee] dark:bg-[#2d2d2d] flex justify-center items-center rounded-l-md px-2 sm:px-3 font-semibold border border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:text-white-dark"
                                     >
                                         %
                                     </div>
                                     <input
                                         v-model="oOrden.descuento"
                                         type="number"
-                                        class="form-input rounded-l-none flex-1 border-2 text-sm"
+                                        class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
                                         inputmode="numeric"
                                         pattern="[0-9]*"
                                     />
                                 </div>
                             </div>
                             <div class="mb-3 sm:mb-5">
-                                <label for="cuentaBancaria" class="block text-sm sm:text-base mb-1">Cuenta Bancaria</label>
+                                <label for="cuentaBancaria" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Cuenta Bancaria</label>
                                 <select
                                     v-model="oOrden.id_cuenta_bancaria"
                                     id="cuentaBancaria"
-                                    class="form-select text-white-dark border-2 w-full text-sm"
+                                    class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
                                     required
                                 >
                                     <option v-for="cuenta in aCuentasBancarias" :key="cuenta.id_cuenta_bancaria" :value="cuenta.id_cuenta_bancaria">
@@ -813,12 +927,12 @@
 
                         <!-- Comentarios -->
                         <div class="mb-3 sm:mb-5">
-                            <label for="comentarios" class="block text-sm sm:text-base mb-1">Comentarios</label>
+                            <label for="comentarios" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Comentarios</label>
                             <textarea
                                 v-model="oOrden.comentarios"
                                 id="comentarios"
                                 rows="2"
-                                class="form-textarea border-2 resize-none overflow-hidden w-full text-sm"
+                                class="form-textarea border-2 resize-none overflow-hidden w-full text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
                                 required
                             ></textarea>
                         </div>
@@ -827,7 +941,7 @@
                         <div class="flex flex-col sm:flex-row justify-center gap-2 sm:gap-0 mt-2 sm:mt-4">
                             <button
                                 type="button"
-                                class="btn bg-gray-300 shadow-inherit mb-2 sm:mb-0 sm:mr-2 text-black hover:bg-gray-400 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
+                                class="btn border-none bg-white-light shadow-inherit mb-2 sm:mb-0 sm:mr-2 text-black hover:bg-gray-400 active:bg-white-dark px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
                                 @click="cancelarOrden('especiales')"
                             >
                                 <IconX class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
@@ -835,7 +949,7 @@
                             </button>
                             <button
                                 type="button"
-                                class="btn bg-primary shadow-inherit text-white hover:bg-skyblue_plcco px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
+                                class="btn border-none bg-primary shadow-inherit text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
                                 @click="guardarOrden('especiales')"
                             >
                                 <IconSave class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
@@ -847,7 +961,7 @@
             </div>
         </dialog>
     </div>
-    <!-- INDICADOR DE CARGA DE PRODUCTOS -->
+    <!-- INDICADOR DE CARGA -->
     <dialog ref="modalWindowLoading" class="swal2-popup swal2-modal sweet-alerts swal2-show border-none">
         <div class="flex flex-col gap-4 items-center justify-center w-48 h-40">
             <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
@@ -860,10 +974,10 @@
     import IconPlus from '@/components/icon/icon-plus.vue';
     import IconSave from '@/components/icon/icon-save.vue';
     import IconTrash from '@/components/icon/icon-trash.vue';
+    import IconSearch from '@/components/icon/icon-search.vue';
     import IconX from '@/components/icon/icon-x.vue';
     import { useMeta } from '@/composables/use-meta';
     import { formatMoney, customSwal } from '@/mixins/generalfunctions';
-    import { useProductsStore } from '@/stores/productStore';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
     import { computed, onMounted, reactive, Ref, ref, watch } from 'vue';
@@ -871,14 +985,12 @@
     import { useConceptStore } from '@/stores/conceptStore';
     import { useCartStore } from '@/stores/cartStore';
 
-    const productStore = useProductsStore();
     const conceptStore = useConceptStore();
     const cartStore = useCartStore();
 
     useMeta({ title: 'Dropdown' });
     useMeta({ title: 'Basic Table' });
 
-    // const aCartProducts = ref(JSON.parse(JSON.stringify(productStore.getCartProducts)));
     const aCartProducts = ref(JSON.parse(JSON.stringify(cartStore.getCartProducts)));
 
     // INICIALIZANDO LA PROPIEDAD cantidad PARA QUE EL VALOR POR DEFECTO SEA 1 EN CASO DE QUE NO VALGA NADA
@@ -901,7 +1013,7 @@
     });
 
     function eliminarFila(index: number) {
-        productStore.cartProducts.splice(index, 1);
+        cartStore.cartProducts.splice(index, 1);
         aCartProducts.value.splice(index, 1);
     }
 

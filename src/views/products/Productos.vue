@@ -12,17 +12,17 @@
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-start sm:col-span-3 gap-4 w-full mb-6">
                 <!-- Búsqueda -->
                 <div class="relative w-full">
-                    <label class="text-gray-700 flex items-center justify-start dark:text-white rounded-r-md">Buscar Productos</label>
                     <div class="relative border border-white-dark/20 rounded-md flex items-center w-full shadow-sm">
                         <input
                             type="text"
                             v-model="filters.nombre"
+                            placeholder="Buscar Producto"
                             class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
                             @keyup.enter="handleSelectionFilter(filters.nombre, 'nombre')"
                         />
 
                         <button
-                            class="text-blue_plcco p-3 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-r-md"
+                            class="text-blue_plcco dark:text-white p-3 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-r-md"
                             @click="handleSelectionFilter(filters.nombre, 'nombre')"
                         >
                             <IconSearch />
@@ -31,13 +31,12 @@
                 </div>
                 <!-- Select de fabricantes -->
                 <div class="relative w-full">
-                    <label class="text-gray-700 flex items-center justify-start dark:text-white rounded-r-md">Buscar por Fabricante</label>
                     <select
                         v-model="filters.id_fabricante"
                         @change="handleSelectionFilter(filters.id_fabricante, 'id_fabricante')"
                         class="form-select text-gray-700 dark:text-white border border-white-dark/20 rounded-md py-3 px-4 w-full bg-white dark:bg-slate-800 shadow-sm"
                     >
-                        <option>Selecciona una opción</option>
+                        <option value="">Selecciona un Fabricante</option>
                         <option v-for="manufacturer in manufacturer" :key="manufacturer.id_fabricante" :value="manufacturer.id_fabricante">
                             {{ manufacturer.nombre }}
                         </option>
@@ -336,7 +335,7 @@
             </Dialog>
         </TransitionRoot>
         <!-- INDICADOR DE CARGA DE PRODUCTOS -->
-        <dialog ref="modalWindowLoading" class="swal2-popup swal2-modal sweet-alerts swal2-show border-none">
+        <dialog ref="modalWindowLoading" class="swal2-popup swal2-modal sweet-alerts swal2-show">
             <div class="flex flex-col gap-4 items-center justify-center w-48 h-40">
                 <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
                 <p class="text-black dark:text-white">Cargando...</p>

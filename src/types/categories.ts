@@ -17,7 +17,7 @@ export interface categoriesData {
 }
 // LOS DATOS QUE MANDO A LA API
 export interface categoriesFilters {
-    nombreCategoria: string;
+    nombre: string;
     page: number;
     per_page: number;
 }
