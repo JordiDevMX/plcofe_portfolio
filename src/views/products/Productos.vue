@@ -7,9 +7,9 @@
 
     <div class="bg-white dark:bg-slate-700 p-4 my-5 rounded-md shadow-md transition-colors duration-200">
         <!-- Primera línea: botones y título -->
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-1 mb-6 text-white dark:text-white">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-1 mb-6 text-white dark:text-white">
             <!-- Contenedor de los inputs, select y botones -->
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-start sm:col-span-3 gap-4 w-full mb-6">
+            <div class="flex flex-col md:flex-row items-start sm:items-center justify-start md:col-span-3 gap-4 w-full mb-6 md:mb-0">
                 <!-- Búsqueda -->
                 <div class="relative w-full">
                     <div class="relative border border-white-dark/20 rounded-md flex items-center w-full shadow-sm">
@@ -45,12 +45,12 @@
             </div>
 
             <!-- Contenedor de los botones -->
-            <div class="flex justify-end sm:col-span-1">
-                <div class="flex gap-3 items-center w-full sm:w-min">
+            <div class="flex justify-end md:col-span-1">
+                <div class="flex gap-3 items-center w-full md:w-min">
                     <!-- Botón de carrito -->
                     <router-link
                         to="/ListadoCompras"
-                        class="flex justify-center w-full sm:w-min px-4 py-3 rounded-md text-white bg-primary hover:bg-blues_plcco relative active:bg-blue_plcco-light"
+                        class="flex justify-center w-full md:w-min px-4 py-3 rounded-md text-white bg-primary hover:bg-blues_plcco relative active:bg-blue_plcco-light"
                     >
                         <IconShoppingCart />
                         <span
@@ -63,7 +63,7 @@
                     </router-link>
                     <!-- Botón de nuevo producto -->
                     <router-link to="/NuevoProducto" class="hidden lg:flex items-center">
-                        <button type="button" class="px-4 py-3 rounded-md bg-primary hover:bg-blues_plcco relative active:bg-blue_plcco-light">
+                        <button class="px-4 py-3 rounded-md bg-primary hover:bg-blues_plcco relative active:bg-blue_plcco-light">
                             <IconPlus class="text-white" />
                         </button>
                     </router-link>
@@ -111,7 +111,7 @@
                         <!-- CONDICION -->
                         <td class="p-3">{{ oProduct.condicion.nombre }}</td>
                         <!-- PRECIO -->
-                        <td class="p-3 font-medium text-blue_plcco dark:text-blue-400">{{ oProduct.precio_venta }}</td>
+                        <td class="text-right p-3 font-medium text-blue_plcco dark:text-blue-400">{{ formatMoney(oProduct.precio_venta) }}</td>
                         <!-- UBICACION -->
                         <td class="p-3 hidden xl:table-cell">{{ oProduct.ubicacion }}</td>
                         <!-- ACCIONES -->
@@ -120,28 +120,26 @@
                                 <!-- EDITAR -->
                                 <router-link
                                     :to="{ name: 'EditarProducto', params: { id: oProduct.id_producto } }"
-                                    class="flex items-center justify-center w-8 h-8 rounded-full text-yellow_plcco hover:bg-gray-100 dark:hover:bg-slate-600"
+                                    class="flex items-center justify-center w-8 h-8 rounded-full dark:bg-dark/40 hover:bg-gray-100 dark:hover:bg-slate-600"
                                     title="Editar"
                                 >
-                                    <IconEdit />
+                                    <IconEdit class="text-yellow_plcco" />
                                 </router-link>
                                 <!-- BOOKMARK -->
                                 <button
-                                    type="button"
                                     @click="modal1 = true"
-                                    class="flex items-center justify-center w-8 h-8 rounded-full text-green_plcco hover:bg-gray-100 dark:hover:bg-slate-600"
+                                    class="flex items-center justify-center w-8 h-8 rounded-full dark:bg-dark/40 hover:bg-gray-100 dark:hover:bg-slate-600"
                                     title="Guardar"
                                 >
-                                    <IconBookmark />
+                                    <IconBookmark class="text-green_plcco" />
                                 </button>
                                 <!-- CARRITO -->
                                 <button
-                                    type="button"
-                                    class="flex items-center justify-center w-8 h-8 rounded-full text-skyblue_plcco hover:bg-gray-100 dark:hover:bg-slate-600"
+                                    class="flex items-center justify-center w-8 h-8 rounded-full dark:bg-dark/40 hover:bg-gray-100 dark:hover:bg-slate-600"
                                     @click="handleAddToCart(oProduct)"
                                     title="Añadir al carrito"
                                 >
-                                    <IconShoppingCart />
+                                    <IconShoppingCart class="text-skyblue_plcco hover:bg-gray-100 dark:hover:bg-slate-600" />
                                 </button>
                             </div>
                         </td>
@@ -162,7 +160,7 @@
                     <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
                     <div class="ml-4 flex-grow">
                         <h3 class="font-semibold text-lg text-gray-800 dark:text-white">{{ oProduct.numero_parte }}</h3>
-                        <p class="text-blue_plcco">{{ oProduct.fabricante.nombre }}</p>
+                        <p class="text-primary">{{ oProduct.fabricante.nombre }}</p>
                     </div>
                 </div>
 
@@ -213,8 +211,8 @@
                         <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center">
                             <span class="font-medium text-sm text-gray-700 dark:text-gray-300">Precio</span>
                         </div>
-                        <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center font-medium text-blue_plcco">
-                            <span>{{ oProduct.precio_venta }}</span>
+                        <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center font-medium text-primary dark:text-white">
+                            <span>{{ formatMoney(oProduct.precio_venta) }}</span>
                         </div>
                     </div>
 
@@ -232,7 +230,6 @@
                 <!-- ACCIONES -->
                 <div class="p-4 bg-gray-50 dark:bg-slate-700 border-t border-gray-100 dark:border-slate-600">
                     <button
-                        type="button"
                         class="w-full bg-primary text-white rounded-md px-4 py-3 hover:bg-blues_plcco active:bg-blue_plcco flex items-center justify-center transition duration-200"
                         @click="handleAddToCart(oProduct)"
                         title="Añadir al carrito"
@@ -305,7 +302,6 @@
                         >
                             <DialogPanel class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-sm text-black dark:text-white-dark">
                                 <button
-                                    type="button"
                                     class="absolute top-4 ltr:right-4 rtl:left-4 text-gray-400 hover:text-gray-800 dark:hover:text-gray-600 outline-none"
                                     @click="modal1 = false"
                                 >
@@ -324,8 +320,8 @@
                                         required
                                     />
                                     <div class="flex justify-center items-center mt-8">
-                                        <button type="button" @click="modal1 = false" class="btn bg-[#46ac63] text-white">Aceptar</button>
-                                        <button type="button" @click="modal1 = false" class="btn btn-outline-danger ltr:ml-4 rtl:mr-4">Cancelar</button>
+                                        <button @click="modal1 = false" class="btn bg-[#46ac63] text-white">Aceptar</button>
+                                        <button @click="modal1 = false" class="btn btn-outline-danger ltr:ml-4 rtl:mr-4">Cancelar</button>
                                     </div>
                                 </div>
                             </DialogPanel>
@@ -356,6 +352,7 @@
     import IconBookmark from '@/components/icon/icon-bookmark.vue';
     import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogOverlay } from '@headlessui/vue';
     import { useCartStore } from '@/stores/cartStore';
+    import { formatMoney } from '@/mixins/generalfunctions';
 
     import '@bhplugin/vue3-datatable/dist/style.css';
 

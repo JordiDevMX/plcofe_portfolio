@@ -39,7 +39,6 @@
                     <!-- Boton Capturar Pago -->
                     <template #pagos="data">
                         <button
-                            type="button"
                             @click="capturarPago = true"
                             class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
                         >
@@ -49,7 +48,6 @@
                     <!-- Boton Capturar Envio -->
                     <template #envio="data">
                         <button
-                            type="button"
                             @click="capturarEnvio = true"
                             class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
                         >
@@ -62,25 +60,24 @@
                         <div class="flex justify-end gap-4 w-full">
                             <button
                                 @click="modalVisualizar = true"
-                                class="flex items-center justify-center w-8 h-8 rounded-full text-yellow_plcco hover:bg-gray-100 dark:hover:bg-slate-600"
+                                class="flex items-center justify-center w-8 h-8 rounded-full dark:bg-dark/40 hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-slate-600"
                                 title="Ver"
                             >
-                                <IconEye />
+                                <IconEye class="text-blues_plcco-light" />
                             </button>
                             <button
-                                type="button"
                                 @click="modalImpresion = true"
-                                class="flex items-center justify-center w-8 h-8 rounded-full text-green_plcco hover:bg-gray-100 dark:hover:bg-slate-600"
+                                class="flex items-center justify-center w-8 h-8 rounded-full dark:bg-dark/40 hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-slate-600"
                                 title="Imprimir"
                             >
-                                <IconPrinter />
+                                <IconPrinter class="text-white-dark" />
                             </button>
                             <button
                                 @click="modalEliminar = true"
-                                class="w-fit p-2 rounded-full text-danger dark:bg-dark/40 hover:bg-white-light/40 dark:hover:bg-dark/60"
+                                class="w-fit p-2 rounded-full dark:bg-dark/40 hover:bg-white-light/40 dark:hover:bg-dark/60"
                                 title="Eliminar"
                             >
-                                <IconTrash />
+                                <IconTrash class="text-danger" />
                             </button>
                         </div>
                     </template>
@@ -116,7 +113,6 @@
                                 class="panel border-0 p-4 rounded-lg overflow-hidden w-full max-w-sm text-black dark:text-white-dark bg-white dark:bg-black"
                             >
                                 <button
-                                    type="button"
                                     class="absolute top-4 right-4 text-gray-400 hover:text-gray-800 dark:hover:text-gray-600 outline-none"
                                     @click="capturarPago = false"
                                 >
@@ -154,8 +150,8 @@
                                     </div>
                                     <!-- Botones -->
                                     <div class="flex justify-center items-center mt-8 space-x-4">
-                                        <button type="button" @click="capturarPago = false" class="btn bg-[#46ac63] text-white">Guardar Pago</button>
-                                        <button type="button" @click="capturarPago = false" class="btn btn-outline-danger">Cancelar</button>
+                                        <button @click="capturarPago = false" class="btn bg-[#46ac63] text-white">Guardar Pago</button>
+                                        <button @click="capturarPago = false" class="btn btn-outline-danger">Cancelar</button>
                                     </div>
                                 </div>
                             </DialogPanel>
@@ -191,7 +187,6 @@
                         >
                             <DialogPanel class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-sm text-black dark:text-white-dark">
                                 <button
-                                    type="button"
                                     class="absolute top-4 ltr:right-4 rtl:left-4 text-gray-400 hover:text-gray-800 dark:hover:text-gray-600 outline-none"
                                     @click="capturarEnvio = false"
                                 >
@@ -226,8 +221,8 @@
                                         </div>
                                     </div>
                                     <div class="flex justify-center items-center mt-8">
-                                        <button type="button" @click="capturarEnvio = false" class="btn bg-[#46ac63] text-white">Aceptar</button>
-                                        <button type="button" @click="capturarEnvio = false" class="btn btn-outline-danger ltr:ml-4 rtl:mr-4">Cancelar</button>
+                                        <button @click="capturarEnvio = false" class="btn bg-[#46ac63] text-white">Aceptar</button>
+                                        <button @click="capturarEnvio = false" class="btn btn-outline-danger ltr:ml-4 rtl:mr-4">Cancelar</button>
                                     </div>
                                 </div>
                             </DialogPanel>
@@ -264,7 +259,6 @@
                         >
                             <DialogPanel class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-sm text-black dark:text-white-dark">
                                 <button
-                                    type="button"
                                     class="absolute top-4 ltr:right-4 rtl:left-4 text-gray-400 hover:text-gray-800 dark:hover:text-gray-600 outline-none"
                                     @click="modalVisualizar = false"
                                 >
@@ -273,10 +267,8 @@
                                 <div class="p-5 text-center">
                                     <p>¿Desea ver la orden?</p>
                                     <div class="flex justify-center items-center mt-8">
-                                        <button type="button" @click="modalVisualizar = false" class="btn bg-[#46ac63] text-white">Aceptar</button>
-                                        <button type="button" @click="modalVisualizar = false" class="btn btn-outline-danger ltr:ml-4 rtl:mr-4">
-                                            Cancelar
-                                        </button>
+                                        <button @click="modalVisualizar = false" class="btn bg-[#46ac63] text-white">Aceptar</button>
+                                        <button @click="modalVisualizar = false" class="btn btn-outline-danger ltr:ml-4 rtl:mr-4">Cancelar</button>
                                     </div>
                                 </div>
                             </DialogPanel>
@@ -312,7 +304,6 @@
                         >
                             <DialogPanel class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-sm text-black dark:text-white-dark">
                                 <button
-                                    type="button"
                                     class="absolute top-4 ltr:right-4 rtl:left-4 text-gray-400 hover:text-gray-800 dark:hover:text-gray-600 outline-none"
                                     @click="modalImpresion = false"
                                 >
@@ -321,8 +312,8 @@
                                 <div class="p-5 text-center">
                                     <p>¿Desea imprimir la orden?</p>
                                     <div class="flex justify-center items-center mt-8">
-                                        <button type="button" @click="modalImpresion = false" class="btn bg-[#46ac63] text-white">Aceptar</button>
-                                        <button type="button" @click="modalImpresion = false" class="btn btn-outline-danger ltr:ml-4 rtl:mr-4">Cancelar</button>
+                                        <button @click="modalImpresion = false" class="btn bg-[#46ac63] text-white">Aceptar</button>
+                                        <button @click="modalImpresion = false" class="btn btn-outline-danger ltr:ml-4 rtl:mr-4">Cancelar</button>
                                     </div>
                                 </div>
                             </DialogPanel>
@@ -358,7 +349,6 @@
                         >
                             <DialogPanel class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-sm text-black dark:text-white-dark">
                                 <button
-                                    type="button"
                                     class="absolute top-4 ltr:right-4 rtl:left-4 text-gray-400 hover:text-gray-800 dark:hover:text-gray-600 outline-none"
                                     @click="modalEditar = false"
                                 >
@@ -367,8 +357,8 @@
                                 <div class="p-5 text-center">
                                     <p>¿Desea editar la informacion de la orden #002576?</p>
                                     <div class="flex justify-center items-center mt-8">
-                                        <button type="button" @click="modalEditar = false" class="btn bg-[#46ac63] text-white">Aceptar</button>
-                                        <button type="button" @click="modalEditar = false" class="btn btn-outline-danger ltr:ml-4 rtl:mr-4">Cancelar</button>
+                                        <button @click="modalEditar = false" class="btn bg-[#46ac63] text-white">Aceptar</button>
+                                        <button @click="modalEditar = false" class="btn btn-outline-danger ltr:ml-4 rtl:mr-4">Cancelar</button>
                                     </div>
                                 </div>
                             </DialogPanel>

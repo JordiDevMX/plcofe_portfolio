@@ -30,11 +30,10 @@
                                     class="form-input ltr:pl-9 rtl:pr-9 ltr:sm:pr-4 rtl:sm:pl-4 ltr:pr-9 rtl:pl-9 peer sm:bg-transparent bg-gray-100 placeholder:tracking-widest"
                                     placeholder="Search..."
                                 />
-                                <button type="button" class="absolute w-9 h-9 inset-0 ltr:right-auto rtl:left-auto appearance-none peer-focus:text-primary">
+                                <button class="absolute w-9 h-9 inset-0 ltr:right-auto rtl:left-auto appearance-none peer-focus:text-primary">
                                     <icon-search class="mx-auto" />
                                 </button>
                                 <button
-                                    type="button"
                                     class="hover:opacity-80 sm:hidden block absolute top-1/2 -translate-y-1/2 ltr:right-2 rtl:left-2"
                                     @click="search = false"
                                 >
@@ -44,7 +43,6 @@
                         </form>
 
                         <button
-                            type="button"
                             class="search_btn sm:hidden p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:bg-white-light/90 dark:hover:bg-dark/60"
                             @click="search = !search"
                         >
@@ -78,43 +76,10 @@
                         </a>
                     </div>
 
-                    <!-- <div class="dropdown shrink-0">
-                        <Popper :placement="store.rtlClass === 'rtl' ? 'bottom-end' : 'bottom-start'" offsetDistance="8">
-                            <button
-                                type="button"
-                                class="block p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"
-                            >
-                                <img :src="currentFlag" alt="flag" class="w-5 h-5 object-cover rounded-full" />
-                            </button>
-                            <template #content="{ close }">
-                                <ul class="!px-2 text-dark dark:text-white-dark grid grid-cols-2 gap-2 font-semibold dark:text-white-light/90 w-[280px]">
-                                    <template v-for="item in store.languageList" :key="item.code">
-                                        <li>
-                                            <button
-                                                type="button"
-                                                class="w-full hover:text-primary"
-                                                :class="{
-                                                    'bg-primary/10 text-primary': i18n.locale === item.code,
-                                                }"
-                                                @click="changeLanguage(item), close()"
-                                            >
-                                                <img
-                                                    class="w-5 h-5 object-cover rounded-full"
-                                                    :src="`/assets/images/flags/${item.code.toUpperCase()}.svg`"
-                                                    alt=""
-                                                />
-                                                <span class="ltr:ml-3 rtl:mr-3">{{ item.name }}</span>
-                                            </button>
-                                        </li>
-                                    </template>
-                                </ul>
-                            </template>
-                        </Popper>
-                    </div> -->
                     <!-- AVATAR / PERFIL -->
                     <div class="dropdown shrink-0">
                         <Popper :placement="store.rtlClass === 'rtl' ? 'bottom-end' : 'bottom-start'" offsetDistance="8" class="!block">
-                            <button type="button" class="relative group block">
+                            <button class="relative group block">
                                 <img
                                     class="w-9 h-9 rounded-full object-cover saturate-50 group-hover:saturate-100"
                                     src="/assets/images/user-profile.jpeg"

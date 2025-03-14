@@ -30,7 +30,7 @@
                     class="form-input border-0 border-l rounded-none bg-white dark:bg-slate-800 dark:text-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full dark:placeholder:text-gray-400"
                     @keyup.enter="handleSelectionFilter"
                 />
-                <button class="text-blue_plcco p-2 flex items-center justify-center dark:hover:bg-slate-600" @click="handleSelectionFilter">
+                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handleSelectionFilter">
                     <IconSearch />
                 </button>
             </div>
@@ -92,29 +92,29 @@
                     skin="bh-table-striped"
                     class="dark:bg-slate-700 text-black dark:text-white"
                 >
+                    <template #total="data">
+                        <div class="text-right text-blue_plcco dark:text-blue-400">{{ formatMoney(data.value.total) }}</div>
+                    </template>
                     <!-- Acciones -->
                     <template #acciones="data">
                         <div class="flex justify-end gap-4 w-full">
                             <button
-                                type="button"
                                 @click="showAlert('ver')"
-                                class="w-fit p-2 rounded-full border-amarillo text-yellow_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-slate-600"
+                                class="w-fit p-2 rounded-full dark:bg-dark/40 hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-slate-600"
                             >
-                                <IconEye />
+                                <IconEye class="border-amarillo text-blues_plcco-light" />
                             </button>
                             <button
-                                type="button"
                                 @click="showAlert('imprimir')"
-                                class="w-fit p-2 rounded-full border-verde text-green_plcco hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-slate-600"
+                                class="w-fit p-2 rounded-full dark:bg-dark/40 hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-slate-600"
                             >
-                                <IconPrinter />
+                                <IconPrinter class="border-verde text-white-dark" />
                             </button>
                             <button
-                                type="button"
-                                class="w-fit p-2 rounded-full border-skyblue_plcco text-[#61A3BA] hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-slate-600"
+                                class="w-fit p-2 rounded-full dark:bg-dark/40 hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-slate-600"
                                 @click="showAlert('editar')"
                             >
-                                <IconEdit />
+                                <IconEdit class="text-yellow_plcco" />
                             </button>
                         </div>
                     </template>
@@ -138,6 +138,7 @@
     import { useOrdersStore } from '@/stores/orderStore';
     import { useConceptStore } from '@/stores/conceptStore';
     import { ordersFilters } from '@/types/orders';
+    import { formatMoney } from '@/mixins/generalfunctions';
 
     // SWEET ALERTS
     import Swal from 'sweetalert2';

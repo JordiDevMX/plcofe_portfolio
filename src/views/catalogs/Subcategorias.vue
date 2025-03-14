@@ -24,11 +24,7 @@
 
             <div class="flex w-full justify-end items-center">
                 <!-- BOTON PARA AGREGAR SUBCATEGORIA EN MODAL -->
-                <button
-                    type="button"
-                    class="flex items-center px-4 py-3 rounded-md bg-primary hover:bg-blues_plcco active:bg-blue_plcco"
-                    @click="handleModalData('agregar')"
-                >
+                <button class="flex items-center px-4 py-3 rounded-md bg-primary hover:bg-blues_plcco active:bg-blue_plcco" @click="handleModalData('agregar')">
                     <p>Agregar Nueva Subcategoria</p>
                 </button>
             </div>
@@ -56,9 +52,8 @@
                         <option class="text-black" v-for="categoria in categoriesStore.getAll" :value="categoria.id_categoria">{{ categoria.nombre }}</option>
                     </select>
                     <div class="flex justify-end mt-4">
-                        <button type="button" class="px-4 py-2 rounded-md bg-gray-300 hover:bg-gray-400 mr-2" @click="closeModal">Cancelar</button>
+                        <button class="px-4 py-2 rounded-md bg-gray-300 hover:bg-gray-400 mr-2" @click="closeModal">Cancelar</button>
                         <button
-                            type="button"
                             class="px-4 py-2 rounded-md bg-primary dark:bg-gray-700 hover:bg-skyblue_plcco dark:hover:bg-gray-600"
                             @click="handleModalWindow()"
                         >
@@ -89,19 +84,17 @@
                         <div class="flex justify-end gap-4 w-full">
                             <!-- EDITAR SUBCATEGORIA -->
                             <button
-                                type="button"
                                 @click="handleModalData('editar', data)"
-                                class="w-fit p-2 rounded-full text-yellow_plcco dark:bg-dark/40 hover:bg-white-light/40 dark:hover:bg-dark/60"
+                                class="w-fit p-2 rounded-full dark:bg-dark/40 hover:bg-white-light/40 dark:hover:bg-dark/60"
                             >
-                                <IconEdit />
+                                <IconEdit class="text-green_plcco" />
                             </button>
                             <!-- ELIMINAR SUBCATEGORIA -->
                             <button
-                                type="button"
                                 @click="handleDeleteSubCategory('eliminar', data)"
                                 class="w-fit p-2 rounded-full text-danger dark:bg-dark/40 hover:bg-white-light/40 dark:hover:bg-dark/60"
                             >
-                                <IconTrash />
+                                <IconTrash class="text-danger" />
                             </button>
                         </div>
                     </template>

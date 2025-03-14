@@ -23,18 +23,15 @@ export function countDecimals(nCantidad: number): number {
  * @returns The formatted string.
  * @throws TypeError if nCantidad is not a number or null.
  */
-export function formatMoney(nCantidad: any): string {
-    if (nCantidad !== null && typeof nCantidad !== 'number') {
-        throw new TypeError('nCantidad must be a number or null');
-    }
-
-    let nCantidadProcesa: number = nCantidad === null ? 0 : Number(nCantidad);
-    let nDecimales: number = countDecimals(nCantidadProcesa) > 2 ? 3 : 2;
-    let numero: string = nCantidadProcesa.toString();
-    let cantidad: string = numero.split('.')[0] || '';
-    let cents: string = (numero.split('.')[1] || '').padEnd(2, '0');
-    cents = Number(cents.slice(0, nDecimales)).toString().padStart(nDecimales, '0');
-    cantidad = cantidad
+export function formatMoney(nCantidad: number, nDecimales: number = 2, simbolo = '$') {
+    // Asegurarse de que el valor sea un número válido
+    let cantidadProcesada: any = Number(nCantidad) || 0; // Si no es número, usar 0 como predeterminado
+    // Redondear a dos decimales
+    cantidadProcesada = cantidadProcesada.toFixed(nDecimales);
+    // Separar la parte entera y los decimales
+    const [parteEntera, parteDecimal] = cantidadProcesada.split('.');
+    // Formatear la parte entera con separadores de miles
+    const parteEnteraFormateada = parteEntera
         .split('')
         .reverse()
         .join('')
@@ -42,8 +39,8 @@ export function formatMoney(nCantidad: any): string {
         .split('')
         .reverse()
         .join('');
-
-    return isNaN(nCantidad) ? nCantidad.toString() : '$ ' + cantidad + (cents !== '00' ? '.' + cents : '');
+    // Retornar el valor formateado como dinero
+    return `${simbolo} ${parteEnteraFormateada}${parteDecimal ? `.${parteDecimal}` : ''}`;
 }
 
 /**
