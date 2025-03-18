@@ -66,7 +66,7 @@ export const useCartStore = defineStore('cart', {
             // CODIGO TEMPORAL PARA ASIGNAR ID DE PRODUCTO A NUEVOS PRODUCTOS
             // CREADOS EN EL CARRITO
             orden.detalles.find((producto: { id_producto?: number }, i) => {
-                if (!producto.id_producto) producto.id_producto = i + 100;
+                if (!producto.id_producto) producto.id_producto = i + 10;
             });
 
             try {

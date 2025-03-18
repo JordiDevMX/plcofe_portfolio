@@ -84,6 +84,7 @@
                 </vue3-datatable>
             </div>
         </div>
+
         <!-- Modal Capturar Pago -->
         <TransitionRoot appear :show="capturarPago" as="template">
             <Dialog as="div" @close="capturarPago = false" class="relative z-50">
@@ -368,10 +369,12 @@
             </Dialog>
         </TransitionRoot>
     </div>
+    <!-- INDICADOR DE CARGA -->
+    <ModalWindow ref="modalLoading" is-loading-modal="true"></ModalWindow>
 </template>
 
 <script lang="ts" setup>
-    import { ref } from 'vue';
+    import { onMounted, ref } from 'vue';
     import { useMeta } from '@/composables/use-meta';
     import { useAppStore } from '@/stores/index';
     import Vue3Datatable from '@bhplugin/vue3-datatable';
@@ -384,6 +387,9 @@
     import IconX from '@/components/icon/icon-x.vue';
     import iconTrash from '@/components/icon/icon-trash.vue';
     import IconTrash from '@/components/icon/icon-trash.vue';
+    import LoadingModal from '@/components/LoadingModal.vue';
+    import { useModal } from '@/composables/use-modal';
+    import ModalWindow from '@/components/ModalWindow.vue';
 
     // Variables
     const store = useAppStore();
@@ -397,6 +403,16 @@
     // Meta
     useMeta({ title: 'Dropdown' });
     useMeta({ title: 'Basic Table' });
+
+    // INDICADOR DE CARGA
+    const modalLoading = ref<InstanceType<typeof ModalWindow> | null>(null);
+    const openLoadingModal = () => modalLoading.value?.open();
+    const closeLoadingModal = () => modalLoading.value?.close();
+
+    onMounted(() => {
+        openLoadingModal();
+        closeLoadingModal();
+    });
 
     // Columnas y filas de la tabla
     const cols = ref([
@@ -432,6 +448,8 @@
             total: '$ 19,000.80',
         },
     ]);
+
+    const modalCapturarPago = useModal();
 </script>
 
 <style lang="scss" scoped>

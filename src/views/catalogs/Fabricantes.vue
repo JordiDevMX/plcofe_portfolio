@@ -28,8 +28,8 @@
                 </button>
             </div>
 
-            <dialog ref="modalWindowCategory" class="modal">
-                <div class="modal-content">
+            <dialog ref="modalWindowCategory" class="modal bg-white dark:bg-[#121212]">
+                <div class="modal-content text-black dark:text-white-dark">
                     <h2 class="text-lg font-bold mb-4">
                         {{ oStateModal.modo === 'agregar' ? 'Agregar Nuevo Fabricante' : 'Editar Fabricante' }}
                     </h2>
@@ -39,13 +39,18 @@
                             placeholder="Nombre Fabricante"
                             v-model="oStateModal.nombreFabricante"
                             @keyup.enter="handleModalWindow()"
-                            class="form-input border-0 border-l rounded-none bg-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none h-1 w-full py-4"
+                            class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
                         />
                     </div>
                     <div class="flex justify-end mt-4">
-                        <button class="px-4 py-2 rounded-md bg-gray-300 hover:bg-gray-400 mr-2" @click="closeModal">Cancelar</button>
                         <button
-                            class="px-4 py-2 rounded-md bg-primary dark:bg-gray-700 hover:bg-skyblue_plcco dark:hover:bg-gray-600"
+                            class="btn border-none bg-white-light shadow-inherit mb-2 sm:mb-0 sm:mr-2 text-black hover:bg-gray-400 active:bg-white-dark px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
+                            @click="closeModal"
+                        >
+                            Cancelar
+                        </button>
+                        <button
+                            class="btn border-none bg-primary shadow-inherit text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
                             @click="handleModalWindow()"
                         >
                             {{ oStateModal.modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}

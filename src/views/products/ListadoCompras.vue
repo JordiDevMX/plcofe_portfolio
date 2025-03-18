@@ -72,7 +72,7 @@
                                             <input
                                                 type="number"
                                                 class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
-                                                v-model="oProduct.precio_venta"
+                                                v-model="oProduct.precio"
                                             />
                                         </td>
                                         <td class="p-3">
@@ -82,7 +82,7 @@
                                                 v-model="oProduct.cantidad"
                                             />
                                         </td>
-                                        <td class="p-3">{{ formatMoney(calcTotalProducts(oProduct.cantidad, oProduct.precio_venta)) }}</td>
+                                        <td class="p-3">{{ formatMoney(calcTotalProducts(oProduct.cantidad, oProduct.precio)) }}</td>
                                         <td class="p-3 text-center hidden lg:table-cell">
                                             <button
                                                 class="w-fit p-2 rounded-full text-danger dark:bg-dark/40 hover:bg-white-light/40 dark:hover:bg-dark/60"
@@ -146,7 +146,7 @@
                                         <input
                                             type="number"
                                             class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
-                                            v-model="oProduct.precio_venta"
+                                            v-model="oProduct.precio"
                                         />
                                     </div>
 
@@ -164,7 +164,7 @@
                                     <div class="flex justify-between items-center border-t border-white-light dark:border-dark pt-3 mt-3">
                                         <span class="font-semibold text-black dark:text-white-dark">Total:</span>
                                         <span class="font-bold text-primary">
-                                            {{ formatMoney(calcTotalProducts(oProduct.cantidad, oProduct.precio_venta)) }}
+                                            {{ formatMoney(calcTotalProducts(oProduct.cantidad, oProduct.precio)) }}
                                         </span>
                                     </div>
                                 </div>
@@ -364,218 +364,216 @@
         </div>
 
         <!--MODAL REMISIONES -->
-        <dialog :ref="modalRemisiones.modalRef" class="rounded-lg bg-white dark:bg-[#121212]">
-            <div class="modal-content p-4 sm:p-5 rounded-lg w-full text-black dark:text-white-dark">
-                <div class="my-3 sm:my-5">
-                    <div class="grid gap-2 sm:gap-3">
-                        <!-- Header -->
-                        <div class="border border-[#0d0f39] p-2 text-[#0d0f39] dark:text-white dark:border-white text-center rounded-xl uppercase mb-2 sm:mb-4">
-                            Remisiones
-                        </div>
-                        <!-- Row 1 -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
-                            <div class="mb-3 sm:mb-5">
-                                <label for="empresa" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Empresas</label>
-                                <select
-                                    v-model="oOrden.id_empresa"
-                                    id="empresa"
-                                    class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
-                                    required
-                                >
-                                    <option v-for="empresa in aEmpresas" :key="empresa.id_empresa" :value="empresa.id_empresa">
-                                        {{ empresa.nombre }}
-                                    </option>
-                                </select>
-                            </div>
-                            <div class="mb-3 sm:mb-5">
-                                <label for="idioma" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Idioma</label>
-                                <select
-                                    v-model="oOrden.id_idioma"
-                                    id="idioma"
-                                    class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
-                                    required
-                                >
-                                    <option v-for="idioma in aIdiomas" :key="idioma.id_idioma" :value="idioma.id_idioma">
-                                        {{ idioma.nombre }}
-                                    </option>
-                                </select>
-                            </div>
-                            <div class="mb-3 sm:mb-5">
-                                <label for="tipoCambio" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Tipo Cambio</label>
-                                <input
-                                    v-model="oOrden.valor_tipo_cambio"
-                                    type="number"
-                                    id="tipoCambio"
-                                    class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
-                                    required
-                                />
-                            </div>
-                        </div>
-
-                        <!-- Row 2 -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
-                            <div class="mb-5">
-                                <label for="paqueteria" class="dark:text-white-dark">Paquetería</label>
-                                <select
-                                    v-model="oOrden.id_paqueteria"
-                                    id="paqueteria"
-                                    class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full"
-                                    required
-                                >
-                                    <option v-for="paqueteria in aPaqueterias" :key="paqueteria.id_paqueteria" :value="paqueteria.id_paqueteria">
-                                        {{ paqueteria.nombre }}
-                                    </option>
-                                </select>
-                            </div>
-                            <div class="mb-5">
-                                <label for="numGuia" class="dark:text-white-dark">N° Guía</label>
-                                <input
-                                    v-model="oOrden.numero_guia"
-                                    type="text"
-                                    id="numGuia"
-                                    class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full"
-                                    required
-                                />
-                            </div>
-                        </div>
-
-                        <!-- Row 3 -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
-                            <div class="mb-3 sm:mb-5">
-                                <label class="block text-sm sm:text-base mb-1 dark:text-white-dark">Tipo Moneda</label>
-                                <div class="grid grid-cols-2 mt-1 sm:mt-2">
-                                    <div>
-                                        <label class="flex items-center cursor-pointer">
-                                            <!-- FIXME: SE NECESITA DOBLE CLICK PARA SELECCIONAR -->
-                                            <input
-                                                v-model="oOrden.id_tipo_moneda"
-                                                type="radio"
-                                                name="tipoMoneda"
-                                                class="form-radio border-2 dark:border-gray-700"
-                                                :value="1"
-                                                required
-                                            />
-                                            <span class="text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Dólar</span>
-                                        </label>
-                                    </div>
-                                    <div>
-                                        <label class="flex items-center cursor-pointer">
-                                            <input
-                                                v-model="oOrden.id_tipo_moneda"
-                                                type="radio"
-                                                name="tipoMoneda"
-                                                class="form-radio border-2 dark:border-gray-700"
-                                                :value="2"
-                                                required
-                                            />
-                                            <span class="text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Pesos</span>
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="mb-3 sm:mb-5">
-                                <label for="iva" class="block text-sm sm:text-base mb-1 sm:mb-2 dark:text-white-dark">IVA</label>
-                                <input
-                                    v-model="bIVA"
-                                    type="checkbox"
-                                    id="iva"
-                                    name="iva"
-                                    class="form-checkbox h-4 w-4 sm:h-5 sm:w-5 dark:border-gray-700 dark:bg-gray-700"
-                                />
-                            </div>
-                        </div>
-
-                        <!-- Row 4 -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
-                            <div class="mb-3 sm:mb-5">
-                                <label class="block text-sm sm:text-base mb-1 dark:text-white-dark">Envio</label>
-                                <div class="flex">
-                                    <div
-                                        class="bg-[#eee] dark:bg-[#2d2d2d] flex justify-center items-center rounded-l-md px-2 sm:px-3 font-semibold border border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:text-white-dark"
-                                    >
-                                        $
-                                    </div>
-                                    <input
-                                        v-model="oOrden.envio"
-                                        type="number"
-                                        class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
-                                        inputmode="numeric"
-                                        pattern="[0-9]*"
-                                        required
-                                    />
-                                </div>
-                            </div>
-                            <div class="mb-3 sm:mb-5">
-                                <label class="block text-sm sm:text-base mb-1 dark:text-white-dark">Descuento</label>
-                                <div class="flex">
-                                    <div
-                                        class="bg-[#eee] dark:bg-[#2d2d2d] flex justify-center items-center rounded-l-md px-2 sm:px-3 font-semibold border border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:text-white-dark"
-                                    >
-                                        %
-                                    </div>
-                                    <input
-                                        v-model="oOrden.descuento"
-                                        type="number"
-                                        class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
-                                        inputmode="numeric"
-                                        pattern="[0-9]*"
-                                    />
-                                </div>
-                            </div>
-                            <div class="mb-3 sm:mb-5">
-                                <label for="cuentaBancaria" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Cuenta Bancaria</label>
-                                <select
-                                    v-model="oOrden.id_cuenta_bancaria"
-                                    id="cuentaBancaria"
-                                    class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
-                                    required
-                                >
-                                    <option v-for="cuenta in aCuentasBancarias" :key="cuenta.id_cuenta_bancaria" :value="cuenta.id_cuenta_bancaria">
-                                        {{ cuenta.nombre_cuenta }}
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- Comentarios -->
+        <ModalWindow ref="modalRemisiones">
+            <div class="my-3 sm:my-5">
+                <div class="grid gap-2 sm:gap-3">
+                    <!-- Header -->
+                    <div class="border border-[#0d0f39] p-2 text-[#0d0f39] dark:text-white dark:border-white text-center rounded-xl uppercase mb-2 sm:mb-4">
+                        Remisiones
+                    </div>
+                    <!-- Row 1 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                         <div class="mb-3 sm:mb-5">
-                            <label for="comentarios" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Comentarios</label>
-                            <textarea
-                                v-model="oOrden.comentarios"
-                                id="comentarios"
-                                rows="2"
-                                class="form-textarea border-2 resize-none overflow-hidden w-full text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
+                            <label for="empresa" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Empresas</label>
+                            <select
+                                v-model="oOrden.id_empresa"
+                                id="empresa"
+                                class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
                                 required
-                            ></textarea>
+                            >
+                                <option v-for="empresa in aEmpresas" :key="empresa.id_empresa" :value="empresa.id_empresa">
+                                    {{ empresa.nombre }}
+                                </option>
+                            </select>
                         </div>
+                        <div class="mb-3 sm:mb-5">
+                            <label for="idioma" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Idioma</label>
+                            <select
+                                v-model="oOrden.id_idioma"
+                                id="idioma"
+                                class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
+                                required
+                            >
+                                <option v-for="idioma in aIdiomas" :key="idioma.id_idioma" :value="idioma.id_idioma">
+                                    {{ idioma.nombre }}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="mb-3 sm:mb-5">
+                            <label for="tipoCambio" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Tipo Cambio</label>
+                            <input
+                                v-model="oOrden.valor_tipo_cambio"
+                                type="number"
+                                id="tipoCambio"
+                                class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
+                                required
+                            />
+                        </div>
+                    </div>
 
-                        <!-- Botones -->
-                        <div class="flex flex-col sm:flex-row justify-center gap-2 sm:gap-0 mt-2 sm:mt-4">
-                            <button
-                                type="button"
-                                class="btn border-none bg-white-light shadow-inherit mb-2 sm:mb-0 sm:mr-2 text-black hover:bg-gray-400 active:bg-white-dark px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
-                                @click="cancelarOrden('remisiones')"
+                    <!-- Row 2 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
+                        <div class="mb-5">
+                            <label for="paqueteria" class="dark:text-white-dark">Paquetería</label>
+                            <select
+                                v-model="oOrden.id_paqueteria"
+                                id="paqueteria"
+                                class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full"
+                                required
                             >
-                                <IconX class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
-                                Cancelar
-                            </button>
-                            <button
-                                type="button"
-                                class="btn border-none bg-primary shadow-inherit text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
-                                @click="guardarOrden('remisiones')"
-                            >
-                                <IconSave class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
-                                Guardar
-                            </button>
+                                <option v-for="paqueteria in aPaqueterias" :key="paqueteria.id_paqueteria" :value="paqueteria.id_paqueteria">
+                                    {{ paqueteria.nombre }}
+                                </option>
+                            </select>
                         </div>
+                        <div class="mb-5">
+                            <label for="numGuia" class="dark:text-white-dark">N° Guía</label>
+                            <input
+                                v-model="oOrden.numero_guia"
+                                type="text"
+                                id="numGuia"
+                                class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full"
+                                required
+                            />
+                        </div>
+                    </div>
+
+                    <!-- Row 3 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+                        <div class="mb-3 sm:mb-5">
+                            <label class="block text-sm sm:text-base mb-1 dark:text-white-dark">Tipo Moneda</label>
+                            <div class="grid grid-cols-2 mt-1 sm:mt-2">
+                                <div>
+                                    <label class="flex items-center cursor-pointer">
+                                        <!-- FIXME: SE NECESITA DOBLE CLICK PARA SELECCIONAR -->
+                                        <input
+                                            v-model="oOrden.id_tipo_moneda"
+                                            type="radio"
+                                            name="tipoMoneda"
+                                            class="form-radio border-2 dark:border-gray-700"
+                                            :value="1"
+                                            required
+                                        />
+                                        <span class="text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Dólar</span>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="flex items-center cursor-pointer">
+                                        <input
+                                            v-model="oOrden.id_tipo_moneda"
+                                            type="radio"
+                                            name="tipoMoneda"
+                                            class="form-radio border-2 dark:border-gray-700"
+                                            :value="2"
+                                            required
+                                        />
+                                        <span class="text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Pesos</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3 sm:mb-5">
+                            <label for="iva" class="block text-sm sm:text-base mb-1 sm:mb-2 dark:text-white-dark">IVA</label>
+                            <input
+                                v-model="bIVA"
+                                type="checkbox"
+                                id="iva"
+                                name="iva"
+                                class="form-checkbox h-4 w-4 sm:h-5 sm:w-5 dark:border-gray-700 dark:bg-gray-700"
+                            />
+                        </div>
+                    </div>
+
+                    <!-- Row 4 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
+                        <div class="mb-3 sm:mb-5">
+                            <label class="block text-sm sm:text-base mb-1 dark:text-white-dark">Envio</label>
+                            <div class="flex">
+                                <div
+                                    class="bg-[#eee] dark:bg-[#2d2d2d] flex justify-center items-center rounded-l-md px-2 sm:px-3 font-semibold border border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:text-white-dark"
+                                >
+                                    $
+                                </div>
+                                <input
+                                    v-model="oOrden.envio"
+                                    type="number"
+                                    class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
+                                    inputmode="numeric"
+                                    pattern="[0-9]*"
+                                    required
+                                />
+                            </div>
+                        </div>
+                        <div class="mb-3 sm:mb-5">
+                            <label class="block text-sm sm:text-base mb-1 dark:text-white-dark">Descuento</label>
+                            <div class="flex">
+                                <div
+                                    class="bg-[#eee] dark:bg-[#2d2d2d] flex justify-center items-center rounded-l-md px-2 sm:px-3 font-semibold border border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:text-white-dark"
+                                >
+                                    %
+                                </div>
+                                <input
+                                    v-model="oOrden.descuento"
+                                    type="number"
+                                    class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
+                                    inputmode="numeric"
+                                    pattern="[0-9]*"
+                                />
+                            </div>
+                        </div>
+                        <div class="mb-3 sm:mb-5">
+                            <label for="cuentaBancaria" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Cuenta Bancaria</label>
+                            <select
+                                v-model="oOrden.id_cuenta_bancaria"
+                                id="cuentaBancaria"
+                                class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
+                                required
+                            >
+                                <option v-for="cuenta in aCuentasBancarias" :key="cuenta.id_cuenta_bancaria" :value="cuenta.id_cuenta_bancaria">
+                                    {{ cuenta.nombre_cuenta }}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Comentarios -->
+                    <div class="mb-3 sm:mb-5">
+                        <label for="comentarios" class="block text-sm sm:text-base mb-1 dark:text-white-dark">Comentarios</label>
+                        <textarea
+                            v-model="oOrden.comentarios"
+                            id="comentarios"
+                            rows="2"
+                            class="form-textarea border-2 resize-none overflow-hidden w-full text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <!-- Botones -->
+                    <div class="flex flex-col sm:flex-row justify-center gap-2 sm:gap-0 mt-2 sm:mt-4">
+                        <button
+                            type="button"
+                            class="btn border-none bg-white-light shadow-inherit mb-2 sm:mb-0 sm:mr-2 text-black hover:bg-gray-400 active:bg-white-dark px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
+                            @click="cancelarOrden('remisiones')"
+                        >
+                            <IconX class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
+                            Cancelar
+                        </button>
+                        <button
+                            type="button"
+                            class="btn border-none bg-primary shadow-inherit text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
+                            @click="guardarOrden('remisiones')"
+                        >
+                            <IconSave class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
+                            Guardar
+                        </button>
                     </div>
                 </div>
             </div>
-        </dialog>
+        </ModalWindow>
 
         <!-- MODAL COTIZACIONES -->
-        <dialog :ref="modalCotizaciones.modalRef" class="rounded-lg bg-white dark:bg-[#121212]">
-            <div class="modal-content p-4 sm:p-5 rounded-lg w-full text-black dark:text-white-dark">
+        <ModalWindow ref="modalCotizaciones">
+            <div class="p-4 sm:p-5 rounded-lg w-full text-black dark:text-white-dark">
                 <div class="my-3 sm:my-5">
                     <div class="grid gap-2 sm:gap-3">
                         <!-- Header -->
@@ -777,11 +775,11 @@
                     </div>
                 </div>
             </div>
-        </dialog>
+        </ModalWindow>
 
-        <!-- NUEVA MODAL ESPECIALES -->
-        <dialog :ref="modalEspeciales.modalRef" class="rounded-lg bg-white dark:bg-[#121212]">
-            <div class="modal-content p-4 sm:p-5 rounded-lg w-full text-black dark:text-white-dark">
+        <!-- MODAL ESPECIALES -->
+        <ModalWindow ref="modalEspeciales">
+            <div class="p-4 sm:p-5 rounded-lg w-full text-black dark:text-white-dark">
                 <div class="my-3 sm:my-5">
                     <div class="grid gap-2 sm:gap-3">
                         <!-- Header -->
@@ -959,15 +957,15 @@
                     </div>
                 </div>
             </div>
-        </dialog>
+        </ModalWindow>
     </div>
     <!-- INDICADOR DE CARGA -->
-    <dialog ref="modalWindowLoading" class="swal2-popup swal2-modal sweet-alerts swal2-show border-none">
+    <ModalWindow ref="modalLoading">
         <div class="flex flex-col gap-4 items-center justify-center w-48 h-40">
             <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
             <p class="text-black dark:text-white">Cargando...</p>
         </div>
-    </dialog>
+    </ModalWindow>
 </template>
 
 <script lang="ts" setup>
@@ -984,6 +982,7 @@
     import { useModal } from '@/composables/use-modal';
     import { useConceptStore } from '@/stores/conceptStore';
     import { useCartStore } from '@/stores/cartStore';
+    import ModalWindow from '@/components/ModalWindow.vue';
 
     const conceptStore = useConceptStore();
     const cartStore = useCartStore();
@@ -998,15 +997,15 @@
         if (!product.cantidad) product.cantidad = 1;
     });
 
-    const calcTotalProducts = (precio_venta: number, cantidad: number) => {
-        return Number(precio_venta) * Number(cantidad);
+    const calcTotalProducts = (precio: number, cantidad: number) => {
+        return Number(precio) * Number(cantidad);
     };
 
     const totalCost = computed(() => {
         return (
-            aCartProducts.value.reduce((sum: number, product: { cantidad: number; precio_venta: string }) => {
+            aCartProducts.value.reduce((sum: number, product: { cantidad: number; precio: string }) => {
                 const cantidad = product.cantidad || 1;
-                const price = parseFloat(product.precio_venta);
+                const price = parseFloat(product.precio);
                 return sum + price * cantidad;
             }, 0) || 0
         );
@@ -1020,8 +1019,7 @@
     // AGREGAR NUEVO PRODUCTO AL CARRITO
     function addCartProduct() {
         const bValidation = aCartProducts.value.some(
-            (oProduct: { cantidad: number; precio_venta: string; numero_parte: string }) =>
-                !oProduct.precio_venta || !oProduct.numero_parte || !oProduct.cantidad,
+            (oProduct: { cantidad: number; precio: string; numero_parte: string }) => !oProduct.precio || !oProduct.numero_parte || !oProduct.cantidad,
         );
         if (bValidation)
             return customSwal({
@@ -1030,8 +1028,9 @@
             });
 
         aCartProducts.value.push({
+            // FIXME: SE NECESITA UNA IMAGEN POR DEFECTO REAL
             imagen_url: 'https:\/\/api.plccompany.com.mx\/storage\/productos\/Huohuo_3_1740797892.png',
-            precio_venta: 0,
+            precio: 0,
             numero_parte: '',
             seriales: '',
             cantidad: 1,
@@ -1039,30 +1038,38 @@
     }
 
     // ----> MANEJANDO MODAL WINDOWS <----
-    const modalRemisiones = useModal();
-    const modalCotizaciones = useModal();
-    const modalEspeciales = useModal();
+    const modalRemisiones = ref<InstanceType<typeof ModalWindow> | null>(null);
+    const openModalRemisiones = () => modalRemisiones.value?.open();
+    const closeModalRemisiones = () => modalRemisiones.value?.close();
+
+    const modalCotizaciones = ref<InstanceType<typeof ModalWindow> | null>(null);
+    const openModalCotizaciones = () => modalCotizaciones.value?.open();
+    const closeModalCotizaciones = () => modalCotizaciones.value?.close();
+
+    const modalEspeciales = ref<InstanceType<typeof ModalWindow> | null>(null);
+    const openModalEspeciales = () => modalEspeciales.value?.open();
+    const closeModalEspeciales = () => modalEspeciales.value?.close();
 
     // INDICADOR DE CARGA
-    const modalWindowLoading = ref<HTMLDialogElement | null>(null);
+    const modalLoading = ref<InstanceType<typeof ModalWindow> | null>(null);
 
     const openLoadingModal = () => {
-        modalWindowLoading.value?.showModal();
+        modalLoading.value?.open();
     };
     const closeLoadingModal = () => {
-        modalWindowLoading.value?.close();
+        modalLoading.value?.close();
     };
 
     async function guardarOrden(modal: string) {
         switch (modal) {
             case 'remisiones':
-                modalRemisiones.close();
+                closeModalRemisiones();
                 break;
             case 'cotizaciones':
-                modalCotizaciones.close();
+                closeModalCotizaciones();
                 break;
             case 'especiales':
-                modalEspeciales.close();
+                closeModalEspeciales();
                 break;
             default:
                 console.error('Ocurrio un error al intentar cerrar la modal');
@@ -1075,13 +1082,13 @@
     function cancelarOrden(modal: string) {
         switch (modal) {
             case 'remisiones':
-                modalRemisiones.close();
+                closeModalRemisiones();
                 break;
             case 'cotizaciones':
-                modalCotizaciones.close();
+                closeModalCotizaciones();
                 break;
             case 'especiales':
-                modalEspeciales.close();
+                closeModalEspeciales();
                 break;
             default:
                 console.error('Ocurrio un error al intentar cerrar la modal');
@@ -1095,13 +1102,15 @@
         if (esValido) {
             switch (modal) {
                 case 'remisiones':
-                    modalRemisiones.open();
+                    openModalRemisiones();
                     break;
                 case 'cotizaciones':
-                    modalCotizaciones.open();
+                    openModalCotizaciones();
+
                     break;
                 case 'especiales':
-                    modalEspeciales.open();
+                    openModalEspeciales();
+
                     break;
                 default:
                     console.error('Ocurrio un error al intentar abrir la modal');
@@ -1124,6 +1133,7 @@
     });
 
     const oOrden = reactive({
+        // FIXME: ID CLIENTE
         id_cliente: 1,
         id_tipo_orden: 0,
         fecha: new Date().toISOString().split('.')[0],
@@ -1141,6 +1151,7 @@
         id_empresa: 0,
         id_idioma: 0,
         valor_tipo_cambio: 0,
+        // FIXME: ID PAQUETERIA DEBE SER OPCIONAL SU EL TIPO DE ORDEN ES 1 (REMISION)
         id_paqueteria: 1,
         numero_guia: '',
         terminos_pago: '',
@@ -1152,10 +1163,11 @@
         comentarios: '',
         id_cuenta_bancaria: 0,
         orden_especial: false,
+        // FIXME: MANEJO ESTADO DE ORDEN
         id_estado_orden: 1,
         fecha_entrega: new Date().toISOString().split('.')[0],
 
-        // Datos adicionales del cliente
+        // DATOS ADICIONALES DEL CLIENTE
         email_cliente: '',
         direccion1: '',
         direccion2: '',
@@ -1169,23 +1181,7 @@
     });
 
     // USANDO DATOS DE LA API
-    const aEmpresas = computed<
-        {
-            ciudad: string;
-            codigo_postal: string;
-            correo_electronico: string;
-            direccion1: string;
-            direccion2: string;
-            estado: string;
-            id_empresa: number;
-            logo: string;
-            nombre: string;
-            nombre_fiscal: string;
-            pagina_web: string;
-            rfc: string;
-            telefono: string;
-        }[]
-    >(() => conceptStore.getCompanies);
+    const aEmpresas = computed(() => conceptStore.getCompanies);
     const aCuentasBancarias = computed(() => conceptStore.getBankAccounts);
     const aIdiomas = computed(() => conceptStore.getLanguages);
     const aPaqueterias = computed(() => conceptStore.getCouriers);
@@ -1197,16 +1193,9 @@
     // VALIDANDO DATOS
     const formErrors = ref({
         nombre_cliente: false,
-        email_cliente: false,
-        direccion1: false,
-        direccion2: false,
-        telefono: false,
-        codigo_postal: false,
-        referencia: false,
-        entre_calles: false,
-        ciudad: false,
-        estado: false,
         productos: [],
+        email_cliente: false,
+        // OTROS CAMPOS...
     });
 
     // Función auxiliar para validar formato de email
@@ -1218,10 +1207,10 @@
     const validarProductosCarrito = (productos: Ref) => {
         for (const producto of productos.value) {
             // VALIDANDO VALORES DE LOS PRODUCTOS DEL CARRITO
-            if (!producto || !producto.numero_parte || !producto.precio_venta || !producto.cantidad) return false;
+            if (!producto || !producto.numero_parte || !producto.precio || !producto.cantidad) return false;
 
             // VALIDANDO QUE PRECIO Y CANTIDAD SEAN VALORES POSITIVOS
-            if (parseFloat(producto.precio_venta) <= 0 || parseInt(producto.cantidad) <= 0) return false;
+            if (parseFloat(producto.precio) <= 0 || parseInt(producto.cantidad) <= 0) return false;
         }
         return true;
     };
@@ -1347,13 +1336,13 @@
                     if (result.isConfirmed) {
                         switch (modal) {
                             case 'remisiones':
-                                modalRemisiones.open();
+                                openModalRemisiones();
                                 break;
                             case 'cotizaciones':
-                                modalCotizaciones.open();
+                                openModalCotizaciones();
                                 break;
                             case 'especiales':
-                                modalEspeciales.open();
+                                openModalEspeciales();
                                 break;
                         }
                     }
@@ -1428,11 +1417,12 @@
                 customSwal({
                     title: response.message || 'Orden Creada con Éxito!',
                     icon: 'success',
+                    thenFunction: async (result) => {
+                        // REINICIANDO DATOS
+                        vaciarModalWindow();
+                        vaciarOrden();
+                    },
                 });
-                // REINICIANDO DATOS
-                // FIXME:
-                // vaciarModalWindow();
-                // vaciarOrden();
             }
         } catch (error: any) {
             customSwal({
@@ -1450,10 +1440,11 @@
         oOrden.id_empresa = 0;
         oOrden.id_idioma = 0;
         oOrden.valor_tipo_cambio = 0;
-        oOrden.id_paqueteria = 0;
+        oOrden.id_paqueteria = 1;
         oOrden.numero_guia = '';
         oOrden.id_tipo_moneda = 0;
-        oOrden.iva = 0;
+        // REINICIANDO IVA
+        bIVA.value = false;
         oOrden.envio = 0;
         oOrden.descuento = 0;
         oOrden.terminos_pago = '';
@@ -1465,12 +1456,14 @@
 
     function vaciarOrden() {
         // DATOS DEL RESTO DE LA PAGINA
-        oOrden.id_cliente = 0;
+        oOrden.id_cliente = 1;
         oOrden.id_tipo_orden = 0;
-        oOrden.fecha = '';
+        // oOrden.fecha = '';
         oOrden.cantidad = 0;
+        // VACIANDO CARRITO
         oOrden.detalles = [];
-
+        aCartProducts.value = [];
+        cartStore.cartProducts = [];
         // DATOS ADICIONALES DEL CLIENTE (DATOS DE LA FORM)
         oOrden.enviar_confirmacion_email = false;
         oOrden.nombre_cliente = '';
@@ -1483,7 +1476,7 @@
         oOrden.entre_calles = '';
         oOrden.ciudad = '';
         oOrden.estado = '';
-        oOrden.fecha_entrega = '';
-        oOrden.id_estado_orden = 0;
+        // oOrden.fecha_entrega = '';
+        oOrden.id_estado_orden = 1;
     }
 </script>

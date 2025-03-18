@@ -247,16 +247,13 @@
                         </button>
                     </div>
                 </div>
-                <!-- INDICADOR DE CARGA DE IMAGENES -->
-                <dialog ref="modalWindowLoading" class="swal2-popup swal2-modal sweet-alerts swal2-show">
-                    <div class="flex flex-col gap-4 items-center justify-center w-48 h-40">
-                        <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-                        <p>Cargando...</p>
-                    </div>
-                </dialog>
             </div>
         </form>
     </section>
+    <!-- INDICADOR DE CARGA GENERAL-->
+    <ModalWindow ref="modalLoading" is-loading-modal="true"></ModalWindow>
+    <!-- INDICADOR DE CARGA DE IMAGENES -->
+    <ModalWindow ref="modalLoadingImgs" is-loading-modal="true" loading-text="Cargando Imágenes..."></ModalWindow>
 </template>
 
 <script setup lang="ts">
@@ -268,6 +265,7 @@
     import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
     import { useProductsStore } from '@/stores/productStore';
     import { RouteLocation, useRoute, useRouter } from 'vue-router';
+    import ModalWindow from '@/components/ModalWindow.vue';
 
     const conceptStore = useConceptStore();
     const productStore = useProductsStore();
@@ -283,12 +281,14 @@
     const condition = computed(() => conceptStore.getConditions);
 
     onMounted(async () => {
-        conceptStore.readAllConcepts();
+        openLoadingModal();
         // VALIDACION PARA SABER SI VOY A EDITAR
         if (route.name === 'EditarProducto') {
             if (!sIdProducto) return console.error('No se recibio el ID del producto a editar');
             handleUpdateProduct(sIdProducto as string);
         }
+        await conceptStore.readAllConcepts();
+        closeLoadingModal();
     });
 
     // ----> MANEJO DE IMAGENES <----
@@ -298,20 +298,18 @@
     const newImages = ref<{ url: string; file: File; id_imagen?: number; thumbnail_url?: string }[]>([]);
     const uploadImages = ref<{ url: string; file: File; id_imagen?: number; thumbnail_url?: string; es_principal: number }[]>([]);
 
-    // INDICADORES DE CARGA DE IMAGENES
-    const modalWindowLoading = ref<HTMLDialogElement | null>(null);
+    // INDICADOR DE CARGA GENERAL
+    const modalLoading = ref<InstanceType<typeof ModalWindow> | null>(null);
+    const openLoadingModal = () => modalLoading.value?.open();
+    const closeLoadingModal = () => modalLoading.value?.close();
 
-    const openLoadingModal = () => {
-        modalWindowLoading.value?.showModal();
-    };
+    // INDICADOR DE CARGA DE IMAGENES
+    const modalLoadingImgs = ref<InstanceType<typeof ModalWindow> | null>(null);
+    const openLoadingImgsModal = () => modalLoadingImgs.value?.open();
+    const closeLoadingImgsModal = () => modalLoadingImgs.value?.close();
 
-    const closeLoadingModal = () => {
-        modalWindowLoading.value?.close();
-    };
-
-    const triggerFileInput = () => {
-        fileInput.value?.click();
-    };
+    // CARGA DE ARCHIVOS DE IMAGENES
+    const triggerFileInput = () => fileInput.value?.click();
 
     // INTERFAZ DE TYPESCRIPT PARA QUE DEJE DE LLORAR >:C
     interface ProductImgs {
@@ -340,7 +338,7 @@
 
     async function handleImageUpload(files: any) {
         if (files) {
-            openLoadingModal();
+            openLoadingImgsModal();
 
             const fileArray = Array.from(files);
 
@@ -386,7 +384,7 @@
                 // VACIANDO EL CONTENIDO DE uploadImages PARA EVITAR QUE LAS IMAGENES SUBIDAS
                 // ANTES SE GUARDEN CONTINUAMENTE AHI
                 uploadImages.value = [];
-                closeLoadingModal();
+                closeLoadingImgsModal();
             }
         }
     }
@@ -412,13 +410,13 @@
             showDenyButton: true,
             thenFunction: async (result) => {
                 if (result.isConfirmed) {
-                    openLoadingModal();
+                    openLoadingImgsModal();
                     let response: any;
 
                     if (index < oProduct.imagenes.length) {
                         imagenPorEliminar = oProduct.imagenes[index];
                         if (imagenPorEliminar.pivot.es_principal === 1) {
-                            closeLoadingModal();
+                            closeLoadingImgsModal();
                             return customSwal({
                                 title: 'No puedes eliminar la imagen principal',
                                 message: 'Convierte otra imagen en principal e intentalo de nuevo',
@@ -430,7 +428,7 @@
                         if (response) oProduct.imagenes.splice(index, 1);
                     }
 
-                    closeLoadingModal();
+                    closeLoadingImgsModal();
 
                     customSwal({
                         title: response.data.message,
@@ -461,11 +459,11 @@
                 showDenyButton: true,
                 thenFunction: async (result) => {
                     if (result.isConfirmed) {
-                        openLoadingModal();
+                        openLoadingImgsModal();
                         const response = await productStore.setMainImg(imgToSet.id_producto, imgToSet.id_imagen);
 
                         if (response) await handleUpdateProduct(sIdProducto);
-                        closeLoadingModal();
+                        closeLoadingImgsModal();
                         showActionTakenModal({
                             title: response.message,
                             icon: `${response ? 'success' : 'error'}`,
@@ -535,7 +533,7 @@
         if (response) {
             // SI SE ESTA EDITANDO UN PRODUCTO, HACER LO SIGUIENTE:
             if (oModo.name === 'EditarProducto') {
-                openLoadingModal();
+                openLoadingImgsModal();
                 const productData = {
                     ...oProduct,
                     imagenes: oProduct.imagenes.map((image) => image.url),
@@ -544,7 +542,7 @@
                 showActionTakenModal({
                     title: response.message,
                 });
-                closeLoadingModal();
+                closeLoadingImgsModal();
             }
             // REGRESA AL USUARIO A LA PAGINA PRODUCTOS
             router.push('/productos');

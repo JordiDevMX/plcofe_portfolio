@@ -330,14 +330,9 @@
                 </div>
             </Dialog>
         </TransitionRoot>
-        <!-- INDICADOR DE CARGA DE PRODUCTOS -->
-        <dialog ref="modalWindowLoading" class="swal2-popup swal2-modal sweet-alerts swal2-show">
-            <div class="flex flex-col gap-4 items-center justify-center w-48 h-40">
-                <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-                <p class="text-black dark:text-white">Cargando...</p>
-            </div>
-        </dialog>
     </div>
+    <!-- INDICADOR DE CARGA -->
+    <ModalWindow ref="modalLoading" is-loading-modal="true"></ModalWindow>
 </template>
 
 <script lang="ts" setup>
@@ -353,8 +348,7 @@
     import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogOverlay } from '@headlessui/vue';
     import { useCartStore } from '@/stores/cartStore';
     import { formatMoney } from '@/mixins/generalfunctions';
-
-    import '@bhplugin/vue3-datatable/dist/style.css';
+    import ModalWindow from '@/components/ModalWindow.vue';
 
     // Métodos
     const productStore = useProductsStore();
@@ -404,14 +398,9 @@
     });
 
     // INDICADORES DE CARGA DE PRODUCTOS
-    const modalWindowLoading = ref<HTMLDialogElement | null>(null);
-
-    const openLoadingModal = () => {
-        modalWindowLoading.value?.showModal();
-    };
-    const closeLoadingModal = () => {
-        modalWindowLoading.value?.close();
-    };
+    const modalLoading = ref<InstanceType<typeof ModalWindow> | null>(null);
+    const openLoadingModal = () => modalLoading.value?.open();
+    const closeLoadingModal = () => modalLoading.value?.close();
 
     function handleAddToCart(product) {
         cartStore.addToCart(product);
