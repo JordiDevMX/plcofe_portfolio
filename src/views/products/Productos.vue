@@ -159,7 +159,7 @@
                 <div class="flex justify-between items-center p-4 bg-gray-50 dark:bg-slate-700 border-b border-gray-100 dark:border-slate-600">
                     <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
                     <div class="ml-4 flex-grow">
-                        <h3 class="font-semibold text-lg text-gray-800 dark:text-white">{{ oProduct.numero_parte }}</h3>
+                        <h3 class="font-semibold text-lg text-gray-800 dark:text-white">{{ oProduct.nombre }}</h3>
                         <p class="text-primary">{{ oProduct.fabricante.nombre }}</p>
                     </div>
                 </div>

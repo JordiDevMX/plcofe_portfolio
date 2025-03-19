@@ -71,6 +71,10 @@
                                         <td class="p-3">
                                             <input
                                                 type="number"
+                                                inputmode="decimal"
+                                                pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
+                                                min="0"
+                                                max="100"
                                                 class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                                 v-model="oProduct.precio"
                                             />
@@ -78,12 +82,16 @@
                                         <td class="p-3">
                                             <input
                                                 type="number"
+                                                inputmode="decimal"
+                                                pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
+                                                min="0"
+                                                max="100"
                                                 class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                                 v-model="oProduct.cantidad"
                                             />
                                         </td>
                                         <td class="p-3">{{ formatMoney(calcTotalProducts(oProduct.cantidad, oProduct.precio)) }}</td>
-                                        <td class="p-3 text-center hidden lg:table-cell">
+                                        <td class="p-3 text-center lg:table-cell">
                                             <button
                                                 class="w-fit p-2 rounded-full text-danger dark:bg-dark/40 hover:bg-white-light/40 dark:hover:bg-dark/60"
                                                 @click="eliminarFila(index)"
@@ -107,9 +115,13 @@
                                 <!-- CABECERA DE LA CARD CON IMAGEN Y BOTON DE ELIMINAR -->
                                 <div class="flex justify-between items-center mb-3">
                                     <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
+                                    <div class="ml-4 flex-grow">
+                                        <h3 class="font-semibold text-lg text-gray-800 dark:text-white">{{ oProduct.nombre }}</h3>
+                                        <p class="text-primary">{{ oProduct.id_fabricante.nombre }}</p>
+                                    </div>
                                     <button
                                         type="button"
-                                        class="w-fit p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-danger hover:bg-white-light/90 dark:hover:bg-dark/60"
+                                        class="w-fit ml-4 p-2 rounded-full bg-white-light/40 dark:bg-dark/40 text-danger hover:bg-white-light/90 dark:hover:bg-dark/60"
                                         @click="eliminarFila(index)"
                                     >
                                         <IconTrash />
@@ -145,6 +157,10 @@
                                         <label class="block text-sm font-medium text-black dark:text-white-dark mb-1">Precio</label>
                                         <input
                                             type="number"
+                                            inputmode="decimal"
+                                            pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
+                                            min="0"
+                                            max="100"
                                             class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                             v-model="oProduct.precio"
                                         />
@@ -155,6 +171,10 @@
                                         <label class="block text-sm font-medium text-black dark:text-white-dark mb-1">Cantidad</label>
                                         <input
                                             type="number"
+                                            inputmode="decimal"
+                                            pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
+                                            min="0"
+                                            max="100"
                                             class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                             v-model="oProduct.cantidad"
                                         />
@@ -248,12 +268,12 @@
                                 </div>
                                 <div class="flex items-center text-center">
                                     <input
+                                        v-model="oOrden.enviar_confirmacion_email"
                                         type="radio"
                                         id="send-email-no"
                                         name="send-email-confirmation"
-                                        value="false"
-                                        v-model="oOrden.enviar_confirmacion_email"
                                         class="mr-2 h-4 w-4"
+                                        value="false"
                                     />
                                     <p for="send-email-no">No</p>
                                 </div>
@@ -368,9 +388,9 @@
             <div class="my-3 sm:my-5">
                 <div class="grid gap-2 sm:gap-3">
                     <!-- Header -->
-                    <div class="border border-[#0d0f39] p-2 text-[#0d0f39] dark:text-white dark:border-white text-center rounded-xl uppercase mb-2 sm:mb-4">
+                    <h2 class="border border-[#0d0f39] p-2 text-[#0d0f39] dark:text-white dark:border-white text-center rounded-xl uppercase mb-2 sm:mb-4">
                         Remisiones
-                    </div>
+                    </h2>
                     <!-- Row 1 -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                         <div class="mb-3 sm:mb-5">
@@ -404,6 +424,10 @@
                             <input
                                 v-model="oOrden.valor_tipo_cambio"
                                 type="number"
+                                inputmode="decimal"
+                                pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
+                                min="0"
+                                max="100"
                                 id="tipoCambio"
                                 class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
                                 required
@@ -443,32 +467,27 @@
                         <div class="mb-3 sm:mb-5">
                             <label class="block text-sm sm:text-base mb-1 dark:text-white-dark">Tipo Moneda</label>
                             <div class="grid grid-cols-2 mt-1 sm:mt-2">
-                                <div>
-                                    <label class="flex items-center cursor-pointer">
-                                        <!-- FIXME: SE NECESITA DOBLE CLICK PARA SELECCIONAR -->
-                                        <input
-                                            v-model="oOrden.id_tipo_moneda"
-                                            type="radio"
-                                            name="tipoMoneda"
-                                            class="form-radio border-2 dark:border-gray-700"
-                                            :value="1"
-                                            required
-                                        />
-                                        <span class="text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Dólar</span>
-                                    </label>
+                                <div class="flex items-center">
+                                    <input
+                                        v-model="oOrden.id_tipo_moneda"
+                                        id="USD"
+                                        type="radio"
+                                        class="form-radio border-2 dark:border-gray-700"
+                                        :value="1"
+                                        required
+                                    />
+                                    <label for="USD" class="mt-1 cursor-pointer text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Dólar</label>
                                 </div>
-                                <div>
-                                    <label class="flex items-center cursor-pointer">
-                                        <input
-                                            v-model="oOrden.id_tipo_moneda"
-                                            type="radio"
-                                            name="tipoMoneda"
-                                            class="form-radio border-2 dark:border-gray-700"
-                                            :value="2"
-                                            required
-                                        />
-                                        <span class="text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Pesos</span>
-                                    </label>
+                                <div class="flex items-center">
+                                    <input
+                                        v-model="oOrden.id_tipo_moneda"
+                                        id="MXN"
+                                        type="radio"
+                                        class="form-radio border-2 dark:border-gray-700"
+                                        :value="2"
+                                        required
+                                    />
+                                    <label for="MXN" class="mt-1 cursor-pointer text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Pesos</label>
                                 </div>
                             </div>
                         </div>
@@ -497,9 +516,11 @@
                                 <input
                                     v-model="oOrden.envio"
                                     type="number"
+                                    inputmode="decimal"
+                                    pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
+                                    min="0"
+                                    max="100"
                                     class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
-                                    inputmode="numeric"
-                                    pattern="[0-9]*"
                                     required
                                 />
                             </div>
@@ -515,9 +536,11 @@
                                 <input
                                     v-model="oOrden.descuento"
                                     type="number"
+                                    inputmode="decimal"
+                                    pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
+                                    min="0"
+                                    max="100"
                                     class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
-                                    inputmode="numeric"
-                                    pattern="[0-9]*"
                                 />
                             </div>
                         </div>
@@ -577,9 +600,9 @@
                 <div class="my-3 sm:my-5">
                     <div class="grid gap-2 sm:gap-3">
                         <!-- Header -->
-                        <div class="border border-[#0d0f39] p-2 text-[#0d0f39] dark:text-white dark:border-white text-center rounded-xl uppercase mb-2 sm:mb-4">
+                        <h2 class="border border-[#0d0f39] p-2 text-[#0d0f39] dark:text-white dark:border-white text-center rounded-xl uppercase mb-2 sm:mb-4">
                             Cotizaciones
-                        </div>
+                        </h2>
                         <!-- Row 1 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                             <div class="mb-3 sm:mb-5">
@@ -649,31 +672,27 @@
                             <div class="mb-3 sm:mb-5">
                                 <label class="block text-sm sm:text-base mb-1">Tipo Moneda</label>
                                 <div class="grid grid-cols-2 mt-1 sm:mt-2">
-                                    <div>
-                                        <label class="flex items-center cursor-pointer">
-                                            <input
-                                                v-model="oOrden.id_tipo_moneda"
-                                                type="radio"
-                                                name="tipoMoneda"
-                                                class="form-radio border-2 dark:border-gray-700"
-                                                :value="1"
-                                                required
-                                            />
-                                            <span class="text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Dólar</span>
-                                        </label>
+                                    <div class="flex items-center">
+                                        <input
+                                            v-model="oOrden.id_tipo_moneda"
+                                            id="USD"
+                                            type="radio"
+                                            class="form-radio border-2 dark:border-gray-700"
+                                            :value="1"
+                                            required
+                                        />
+                                        <label for="USD" class="mt-1 cursor-pointer text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Dólar</label>
                                     </div>
-                                    <div>
-                                        <label class="flex items-center cursor-pointer">
-                                            <input
-                                                v-model="oOrden.id_tipo_moneda"
-                                                type="radio"
-                                                name="tipoMoneda"
-                                                class="form-radio border-2 dark:border-gray-700"
-                                                :value="2"
-                                                required
-                                            />
-                                            <span class="text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Pesos</span>
-                                        </label>
+                                    <div class="flex items-center">
+                                        <input
+                                            v-model="oOrden.id_tipo_moneda"
+                                            id="MXN"
+                                            type="radio"
+                                            class="form-radio border-2 dark:border-gray-700"
+                                            :value="2"
+                                            required
+                                        />
+                                        <label for="MXN" class="mt-1 cursor-pointer text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Pesos</label>
                                     </div>
                                 </div>
                             </div>
@@ -702,6 +721,7 @@
                                     <input
                                         v-model="oOrden.envio"
                                         type="number"
+                                        min="0"
                                         class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
                                         inputmode="numeric"
                                         pattern="[0-9]*"
@@ -717,12 +737,16 @@
                                     >
                                         %
                                     </div>
+                                    <!-- ESTE PATTERN PERMITE NUMEROS DESDE EL 0 AL 99 CON HASTA 2 DECIMALES
+                                     O SOLO 100 EXACTOS. ADEMAS ACTIVA EL TECLADO NUMERICO EN CELULARES-->
                                     <input
                                         v-model="oOrden.descuento"
-                                        type="number"
                                         class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
-                                        inputmode="numeric"
-                                        pattern="[0-9]*"
+                                        type="number"
+                                        inputmode="decimal"
+                                        pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
+                                        min="0"
+                                        max="100"
                                     />
                                 </div>
                             </div>
@@ -783,9 +807,9 @@
                 <div class="my-3 sm:my-5">
                     <div class="grid gap-2 sm:gap-3">
                         <!-- Header -->
-                        <div class="border border-[#0d0f39] p-2 text-[#0d0f39] dark:text-white dark:border-white text-center rounded-xl uppercase mb-2 sm:mb-4">
+                        <h2 class="border border-[#0d0f39] p-2 text-[#0d0f39] dark:text-white dark:border-white text-center rounded-xl uppercase mb-2 sm:mb-4">
                             Órden Especial
-                        </div>
+                        </h2>
                         <!-- Row 1 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                             <div class="mb-3 sm:mb-5">
@@ -831,31 +855,27 @@
                             <div class="mb-3 sm:mb-5">
                                 <label class="block text-sm sm:text-base mb-1 dark:text-white-dark">Tipo Moneda</label>
                                 <div class="grid grid-cols-2 mt-1 sm:mt-2">
-                                    <div>
-                                        <label class="flex items-center cursor-pointer">
-                                            <input
-                                                v-model="oOrden.id_tipo_moneda"
-                                                type="radio"
-                                                name="tipoMoneda"
-                                                class="form-radio border-2 dark:border-gray-700"
-                                                :value="1"
-                                                required
-                                            />
-                                            <span class="text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Dólar</span>
-                                        </label>
+                                    <div class="flex items-center">
+                                        <input
+                                            v-model="oOrden.id_tipo_moneda"
+                                            id="USD"
+                                            type="radio"
+                                            class="form-radio border-2 dark:border-gray-700"
+                                            :value="1"
+                                            required
+                                        />
+                                        <label for="USD" class="mt-1 cursor-pointer text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Dólar</label>
                                     </div>
-                                    <div>
-                                        <label class="flex items-center cursor-pointer">
-                                            <input
-                                                v-model="oOrden.id_tipo_moneda"
-                                                type="radio"
-                                                name="tipoMoneda"
-                                                class="form-radio border-2 dark:border-gray-700"
-                                                :value="2"
-                                                required
-                                            />
-                                            <span class="text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Pesos</span>
-                                        </label>
+                                    <div class="flex items-center">
+                                        <input
+                                            v-model="oOrden.id_tipo_moneda"
+                                            id="MXN"
+                                            type="radio"
+                                            class="form-radio border-2 dark:border-gray-700"
+                                            :value="2"
+                                            required
+                                        />
+                                        <label for="MXN" class="mt-1 cursor-pointer text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Pesos</label>
                                     </div>
                                 </div>
                             </div>
@@ -960,12 +980,7 @@
         </ModalWindow>
     </div>
     <!-- INDICADOR DE CARGA -->
-    <ModalWindow ref="modalLoading">
-        <div class="flex flex-col gap-4 items-center justify-center w-48 h-40">
-            <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-            <p class="text-black dark:text-white">Cargando...</p>
-        </div>
-    </ModalWindow>
+    <ModalWindow ref="modalLoading" is-loading-modal="true"></ModalWindow>
 </template>
 
 <script lang="ts" setup>
@@ -979,7 +994,6 @@
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
     import { computed, onMounted, reactive, Ref, ref, watch } from 'vue';
-    import { useModal } from '@/composables/use-modal';
     import { useConceptStore } from '@/stores/conceptStore';
     import { useCartStore } from '@/stores/cartStore';
     import ModalWindow from '@/components/ModalWindow.vue';
@@ -997,9 +1011,7 @@
         if (!product.cantidad) product.cantidad = 1;
     });
 
-    const calcTotalProducts = (precio: number, cantidad: number) => {
-        return Number(precio) * Number(cantidad);
-    };
+    const calcTotalProducts = (precio: number, cantidad: number) => Number(precio) * Number(cantidad);
 
     const totalCost = computed(() => {
         return (
@@ -1053,12 +1065,9 @@
     // INDICADOR DE CARGA
     const modalLoading = ref<InstanceType<typeof ModalWindow> | null>(null);
 
-    const openLoadingModal = () => {
-        modalLoading.value?.open();
-    };
-    const closeLoadingModal = () => {
-        modalLoading.value?.close();
-    };
+    const openLoadingModal = () => modalLoading.value?.open();
+
+    const closeLoadingModal = () => modalLoading.value?.close();
 
     async function guardarOrden(modal: string) {
         switch (modal) {
@@ -1099,6 +1108,7 @@
 
     function handleOpenModal(modal: string) {
         const esValido = validarFormularioYCarrito();
+
         if (esValido) {
             switch (modal) {
                 case 'remisiones':
@@ -1106,11 +1116,9 @@
                     break;
                 case 'cotizaciones':
                     openModalCotizaciones();
-
                     break;
                 case 'especiales':
                     openModalEspeciales();
-
                     break;
                 default:
                     console.error('Ocurrio un error al intentar abrir la modal');
@@ -1121,19 +1129,11 @@
 
     // ----> MANEJANDO DATOS <----
 
-    // MANEJANDO IVA
+    // VARIABLES PARA MANEJAR IVA Y TIPO DE MONEDA
     const bIVA = ref(false);
-    const nValorIVA = ref(0);
-
-    const handleIVA = (aplicarIVA: boolean) => (nValorIVA.value = aplicarIVA ? 16 : 0);
-
-    // FIXME: DEBE FUNCIONAR CON V-MODEL
-    watch(bIVA, (nuevoValor) => {
-        handleIVA(nuevoValor);
-    });
 
     const oOrden = reactive({
-        // FIXME: ID CLIENTE
+        // FIXME: SE DEBE USAR UN ID CLIENTE REAL
         id_cliente: 1,
         id_tipo_orden: 0,
         fecha: new Date().toISOString().split('.')[0],
@@ -1157,13 +1157,13 @@
         terminos_pago: '',
         terminos_entrega: '',
         id_tipo_moneda: 0,
-        iva: nValorIVA.value,
+        iva: 0,
         envio: 0,
         descuento: 0,
         comentarios: '',
         id_cuenta_bancaria: 0,
         orden_especial: false,
-        // FIXME: MANEJO ESTADO DE ORDEN
+        // FIXME: SE DEBE USAR UN ESTADO DE ORDEN REAL
         id_estado_orden: 1,
         fecha_entrega: new Date().toISOString().split('.')[0],
 
@@ -1251,7 +1251,7 @@
         // SUMANDO LA CANTIDAD TOTAL DE CADA PRODUCTO
         oOrden.cantidad = aCartProducts.value.reduce((acc: number, product: { cantidad: number }) => acc + Number(product.cantidad), 0);
         // CAMBIANDO VALOR DEL IVA
-        oOrden.iva = nValorIVA.value;
+        bIVA.value === true ? (oOrden.iva = 16) : (oOrden.iva = 0);
     };
 
     const validarModal = (modal: string) => {
@@ -1276,11 +1276,7 @@
                 sValidationErrorMsg = 'Asegurate de escoger un idioma valido';
                 bIsModalError = true;
                 break;
-            case oOrden.valor_tipo_cambio <= 0:
-                sValidationErrorMsg = 'El valor de tipo de cambio debe ser mayor a 0';
-                bIsModalError = true;
-                break;
-            case oOrden.id_tipo_moneda <= 0:
+            case oOrden.id_tipo_moneda <= 0 || !oOrden.id_tipo_moneda:
                 sValidationErrorMsg = 'Asegurate de escoger un tipo de moneda';
                 bIsModalError = true;
                 break;
@@ -1290,6 +1286,10 @@
                 break;
             case oOrden.descuento < 0:
                 sValidationErrorMsg = 'El descuento tiene que ser positivo';
+                bIsModalError = true;
+                break;
+            case oOrden.descuento > 100:
+                sValidationErrorMsg = 'El descuento no puede ser mayor a 100';
                 bIsModalError = true;
                 break;
 
@@ -1375,20 +1375,20 @@
         let sValidationErrorMsg = '';
 
         switch (true) {
-            case !oOrden.nombre_cliente:
-                sValidationErrorMsg = 'Debe ingresar el nombre del cliente primero';
-                formErrors.value.nombre_cliente = true;
-                break;
-            case !validarEmail(oOrden.email_cliente):
-                sValidationErrorMsg = 'El correo electrónico ingresado no es válido';
-                formErrors.value.email_cliente = true;
-                break;
             // VALIDANDO CARRITO
             case !aCartProducts.value || aCartProducts.value.length === 0:
                 sValidationErrorMsg = 'Debe agregar al menos un producto al carrito';
                 break;
             case !validarProductosCarrito(aCartProducts):
                 sValidationErrorMsg = 'Todos los productos deben tener número de parte, precio y cantidad válidos';
+                break;
+            case !oOrden.nombre_cliente:
+                sValidationErrorMsg = 'Ingresa el nombre del cliente';
+                formErrors.value.nombre_cliente = true;
+                break;
+            case !validarEmail(oOrden.email_cliente):
+                sValidationErrorMsg = 'El correo electrónico ingresado no es válido';
+                formErrors.value.email_cliente = true;
                 break;
         }
         if (sValidationErrorMsg) {
@@ -1419,8 +1419,8 @@
                     icon: 'success',
                     thenFunction: async (result) => {
                         // REINICIANDO DATOS
-                        vaciarModalWindow();
-                        vaciarOrden();
+                        // vaciarModalWindow();
+                        // vaciarOrden();
                     },
                 });
             }
@@ -1443,6 +1443,7 @@
         oOrden.id_paqueteria = 1;
         oOrden.numero_guia = '';
         oOrden.id_tipo_moneda = 0;
+        // sTipoMoneda.value = '';
         // REINICIANDO IVA
         bIVA.value = false;
         oOrden.envio = 0;

@@ -27,6 +27,7 @@ export const useCartStore = defineStore('cart', {
                 imagen_url: product.imagen_url,
                 seriales: product.seriales,
                 cantidad: 1,
+                id_fabricante: product.fabricante,
             });
         },
         async createOrder(orden: {

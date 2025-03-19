@@ -13,4 +13,5 @@ export interface Cart {
     imagen_url?: string;
     cantidad: number;
     seriales: string;
+    id_fabricante: number;
 }
