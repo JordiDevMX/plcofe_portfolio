@@ -111,15 +111,10 @@
         (e: 'guardar'): void;
     }>();
 
-    function open() {
-        modalRef.value?.showModal();
-    }
+    const open = () => modalRef.value?.showModal();
 
-    function close() {
-        modalRef.value?.close();
-    }
+    const close = () => modalRef.value?.close();
 
-    // Exposición de métodos y propiedades para uso externo
     defineExpose({
         open,
         close,

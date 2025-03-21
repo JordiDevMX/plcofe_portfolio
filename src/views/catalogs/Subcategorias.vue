@@ -5,7 +5,7 @@
         </li>
     </ul>
 
-    <div class="bg-white dark:bg-slate-700 p-4 my-5 rounded-md shadow-md">
+    <div class="dark:bg-black p-4 my-5 rounded-md shadow-md">
         <!-- Primera línea: botones y título -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 mb-6 text-white px-12">
             <!-- BUSCAR POR NOMBRE DE SUBCATEGORIA -->
@@ -13,7 +13,7 @@
                 <input
                     type="text"
                     placeholder="Buscar por Nombre de Subcategoria"
-                    class="form-input border-0 border-l rounded-none bg-white dark:bg-slate-800 dark:text-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full dark:placeholder:text-gray-400"
+                    class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
                     v-model="filters.nombre"
                     @keyup.enter="handleSelectionFilter"
                 />
@@ -29,8 +29,8 @@
                 </button>
             </div>
 
-            <dialog ref="modalWindowCategory" class="modal bg-white dark:bg-[#121212]">
-                <div class="modal-content text-black dark:text-white-dark">
+            <ModalWindow ref="modalSubcategorias">
+                <div class="flex flex-col gap-4 text-black dark:text-white-dark">
                     <h2 class="text-lg font-bold mb-4 text-center">
                         {{ oStateModal.modo === 'agregar' ? 'Agregar Nueva Subcategoria' : 'Editar Subcategoria' }}
                     </h2>
@@ -51,22 +51,23 @@
                         <option value="">Selecciona una Categoria</option>
                         <option v-for="categoria in categoriesStore.getAll" :value="categoria.id_categoria">{{ categoria.nombre }}</option>
                     </select>
-                    <div class="flex justify-end mt-4">
+                    <!-- BOTONES -->
+                    <div class="flex flex-col sm:flex-row justify-center gap-2 sm:gap-3 mt-6">
                         <button
-                            class="btn border-none bg-white-light shadow-inherit mb-2 sm:mb-0 sm:mr-2 text-black hover:bg-gray-400 active:bg-white-dark px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
+                            class="btn border-none bg-white-light shadow-none mb-2 sm:mb-0 text-black hover:bg-gray-400 active:bg-white-dark px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
                             @click="closeModal"
                         >
                             Cancelar
                         </button>
                         <button
-                            class="btn border-none bg-primary shadow-inherit text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
+                            class="btn border-none bg-primary shadow-none text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
                             @click="handleModalWindow()"
                         >
                             {{ oStateModal.modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}
                         </button>
                     </div>
                 </div>
-            </dialog>
+            </ModalWindow>
         </div>
 
         <!-- Tabla -->
@@ -82,8 +83,9 @@
                     :pageSize="subcategoriesStore.getPerPage"
                     @change="handlePageChange"
                     :loading="isLoading"
-                    skin="bh-table-striped"
-                    class="text-black dark:text-white"
+                    :rowClass="getRowClass"
+                    skin=""
+                    class="bg-white dark:bg-black text-dark dark:text-white-dark"
                 >
                     <template #acciones="data">
                         <div class="flex justify-end gap-4 w-full">
@@ -122,16 +124,16 @@
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
     import { computed, onMounted, reactive, ref } from 'vue';
     import { useCategoriesStore } from '@/stores/categoryStore';
-    import { all } from 'axios';
+    import ModalWindow from '@/components/ModalWindow.vue';
 
     // VARIABLES
     const subcategoriesStore = useSubcategoriesStore();
     const filters = computed(() => subcategoriesStore.getFilters as subcategoriesFilters);
     const isLoading = computed(() => subcategoriesStore.getIsLoading);
     const categoriesStore = useCategoriesStore();
-    const allCategories =
-        // Meta
-        useMeta({ title: 'Dropdown' });
+
+    // Meta
+    useMeta({ title: 'Dropdown' });
     useMeta({ title: 'Basic Table' });
 
     // Columnas y filas de la tabla
@@ -140,6 +142,9 @@
             { field: 'nombre', title: 'Subcategoria' },
             { field: 'acciones', title: 'Acciones', headerClass: 'justify-end pr-4' },
         ]) || [];
+
+    // ASIGNA LAS SIGUIENTES CLASES A TODAS LAS ROWS QUE RECIBA DINAMICAMENTE
+    const getRowClass = (row: any) => 'hover:bg-white-light/40 dark:hover:bg-dark/40 transition';
 
     onMounted(async () => {
         await subcategoriesStore.read();
@@ -191,17 +196,9 @@
         modo: '',
     });
 
-    // MODAL WINDOW QUE CONFIRMA LA ACCION REALIZADA
-
-    const modalWindowCategory = ref<HTMLDialogElement | null>(null);
-
-    const openModal = () => {
-        modalWindowCategory.value?.showModal();
-    };
-
-    const closeModal = () => {
-        modalWindowCategory.value?.close();
-    };
+    const modalSubcategorias = ref<InstanceType<typeof ModalWindow> | null>(null);
+    const openModal = () => modalSubcategorias.value?.open();
+    const closeModal = () => modalSubcategorias.value?.close();
 
     const cleanModal = () => {
         oStateModal.idSubcategoria = 0;
@@ -224,7 +221,7 @@
         oStateModal.idSubcategoria = data?.value?.id_subcategoria || 0;
         customSwal({
             title: `¿Estás seguro de que quieres eliminar esta SubCategoría?`,
-            icon: 'warning',
+            icon: 'question',
             showDenyButton: true,
             confirmButtonText: 'Si, eliminar',
             thenFunction: async (result) => {
@@ -262,23 +259,3 @@
         cleanModal();
     };
 </script>
-
-<style lang="scss" scoped>
-    .card-body {
-        color: inherit;
-    }
-
-    .modal {
-        border: none;
-        padding: 20px;
-        background-color: white;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        border-radius: 8px;
-    }
-
-    .modal-content {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-    }
-</style>

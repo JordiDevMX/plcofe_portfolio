@@ -8,7 +8,7 @@
         </li>
     </ul>
 
-    <!-- AQUI EMPIEZA LA TABLA -->
+    <!-- TABLA VERSION ESCRITORIO -->
     <div class="pt-5">
         <div class="grid grid-cols-1 xl:grid-cols-4 gap-6 mb-6">
             <!-- Tarjeta 1 -->
@@ -48,9 +48,11 @@
                                         :key="oProduct.id_producto"
                                         class="hover:bg-white-light/40 dark:hover:bg-dark/40 transition"
                                     >
+                                        <!-- IMAGEN -->
                                         <td class="p-3 hidden lg:table-cell">
                                             <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
                                         </td>
+                                        <!-- # DE PARTE -->
                                         <td class="p-3">
                                             <input
                                                 class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
@@ -58,6 +60,7 @@
                                                 v-model="oProduct.numero_parte"
                                             />
                                         </td>
+                                        <!-- SERIALES -->
                                         <td class="p-3 hidden lg:table-cell">
                                             <select
                                                 class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
@@ -68,6 +71,7 @@
                                                 </option>
                                             </select>
                                         </td>
+                                        <!-- PRECIO -->
                                         <td class="p-3">
                                             <input
                                                 type="number"
@@ -79,6 +83,7 @@
                                                 v-model="oProduct.precio"
                                             />
                                         </td>
+                                        <!-- CANTIDAD -->
                                         <td class="p-3">
                                             <input
                                                 type="number"
@@ -90,7 +95,9 @@
                                                 v-model="oProduct.cantidad"
                                             />
                                         </td>
+                                        <!-- TOTAL DEL PRODUCTO -->
                                         <td class="p-3">{{ formatMoney(calcTotalProducts(oProduct.cantidad, oProduct.precio)) }}</td>
+                                        <!-- ACCIONES -->
                                         <td class="p-3 text-center lg:table-cell">
                                             <button
                                                 class="w-fit p-2 rounded-full text-danger dark:bg-dark/40 hover:bg-white-light/40 dark:hover:bg-dark/60"
@@ -110,14 +117,14 @@
                             <div
                                 v-for="(oProduct, index) in aCartProducts"
                                 :key="oProduct.id_producto"
-                                class="bg-white dark:bg-black shadow-md rounded-md mb-4 p-4"
+                                class="bg-white dark:bg-black shadow-md rounded-lg mb-4 p-4 border border-gray-100 dark:border-slate-700"
                             >
                                 <!-- CABECERA DE LA CARD CON IMAGEN Y BOTON DE ELIMINAR -->
                                 <div class="flex justify-between items-center mb-3">
                                     <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
                                     <div class="ml-4 flex-grow">
-                                        <h3 class="font-semibold text-lg text-gray-800 dark:text-white">{{ oProduct.nombre }}</h3>
-                                        <p class="text-primary">{{ oProduct.id_fabricante.nombre }}</p>
+                                        <h3 class="font-semibold text-lg text-gray-800 dark:text-white">{{ oProduct?.nombre || 'Nuevo Producto' }}</h3>
+                                        <p class="text-primary">{{ oProduct.id_fabricante?.nombre || 'Sin Fabricante' }}</p>
                                     </div>
                                     <button
                                         type="button"
@@ -242,13 +249,14 @@
                     <div class="row-span-1">
                         <div class="border border-[#0d0f39] p-2 text-[#0d0f39] text-center rounded-xl uppercase my-4">Datos Cliente</div>
                         <div class="relative border border-white-dark/20 rounded-md flex items-center w-full shadow-sm">
+                            <!-- BUSCAR AL CLIENTE -->
                             <input
                                 type="text"
                                 placeholder="Buscar Cliente...."
-                                class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
+                                class="form-input border-0 rounded-l-md focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-primary placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
                             />
 
-                            <button class="flex items-center justify-center rounded-r-md p-3 text-blue_plcco dark:text-white bg-gray-50 dark:bg-slate-700">
+                            <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center">
                                 <IconSearch />
                             </button>
                         </div>
@@ -571,11 +579,11 @@
                         ></textarea>
                     </div>
 
-                    <!-- Botones -->
-                    <div class="flex flex-col sm:flex-row justify-center gap-2 sm:gap-0 mt-2 sm:mt-4">
+                    <!-- BOTONES -->
+                    <div class="flex flex-col sm:flex-row justify-center gap-2 sm:gap-3 mt-6">
                         <button
                             type="button"
-                            class="btn border-none bg-white-light shadow-inherit mb-2 sm:mb-0 sm:mr-2 text-black hover:bg-gray-400 active:bg-white-dark px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
+                            class="btn border-none shadow-none mb-2 sm:mb-0 bg-white-light text-black hover:bg-gray-400 active:bg-white-dark px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
                             @click="cancelarOrden('remisiones')"
                         >
                             <IconX class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
@@ -583,7 +591,7 @@
                         </button>
                         <button
                             type="button"
-                            class="btn border-none bg-primary shadow-inherit text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
+                            class="btn border-none bg-primary shadow-none text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
                             @click="guardarOrden('remisiones')"
                         >
                             <IconSave class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
@@ -777,11 +785,11 @@
                             ></textarea>
                         </div>
 
-                        <!-- Botones -->
-                        <div class="flex flex-col sm:flex-row justify-center gap-2 sm:gap-0 mt-2 sm:mt-4">
+                        <!-- BOTONES -->
+                        <div class="flex flex-col sm:flex-row justify-center gap-2 sm:gap-3 mt-6">
                             <button
                                 type="button"
-                                class="btn border-none bg-white-light shadow-inherit mb-2 sm:mb-0 sm:mr-2 text-black hover:bg-gray-400 active:bg-white-dark px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
+                                class="btn border-none bg-white-light shadow-none mb-2 sm:mb-0 text-black hover:bg-gray-400 active:bg-white-dark px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
                                 @click="cancelarOrden('cotizaciones')"
                             >
                                 <IconX class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
@@ -789,7 +797,7 @@
                             </button>
                             <button
                                 type="button"
-                                class="btn border-none bg-primary shadow-inherit text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
+                                class="btn border-none bg-primary shadow-none text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
                                 @click="guardarOrden('cotizaciones')"
                             >
                                 <IconSave class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
@@ -956,10 +964,10 @@
                         </div>
 
                         <!-- Botones -->
-                        <div class="flex flex-col sm:flex-row justify-center gap-2 sm:gap-0 mt-2 sm:mt-4">
+                        <div class="flex flex-col sm:flex-row justify-center gap-2 sm:gap-3 mt-6">
                             <button
                                 type="button"
-                                class="btn border-none bg-white-light shadow-inherit mb-2 sm:mb-0 sm:mr-2 text-black hover:bg-gray-400 active:bg-white-dark px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
+                                class="btn border-none bg-white-light shadow-none mb-2 sm:mb-0 text-black hover:bg-gray-400 active:bg-white-dark px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
                                 @click="cancelarOrden('especiales')"
                             >
                                 <IconX class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
@@ -967,7 +975,7 @@
                             </button>
                             <button
                                 type="button"
-                                class="btn border-none bg-primary shadow-inherit text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-3 sm:px-4 py-1.5 sm:py-2 rounded-md flex items-center justify-center text-sm"
+                                class="btn border-none bg-primary shadow-none text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
                                 @click="guardarOrden('especiales')"
                             >
                                 <IconSave class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
@@ -980,7 +988,7 @@
         </ModalWindow>
     </div>
     <!-- INDICADOR DE CARGA -->
-    <ModalWindow ref="modalLoading" is-loading-modal="true"></ModalWindow>
+    <ModalWindow ref="modalLoading" is-loading-modal="true" />
 </template>
 
 <script lang="ts" setup>
@@ -1133,7 +1141,7 @@
     const bIVA = ref(false);
 
     const oOrden = reactive({
-        // FIXME: SE DEBE USAR UN ID CLIENTE REAL
+        // FIXME: SE DEBE USAR UN ID DE CLIENTE REAL
         id_cliente: 1,
         id_tipo_orden: 0,
         fecha: new Date().toISOString().split('.')[0],
@@ -1151,7 +1159,8 @@
         id_empresa: 0,
         id_idioma: 0,
         valor_tipo_cambio: 0,
-        // FIXME: ID PAQUETERIA DEBE SER OPCIONAL SU EL TIPO DE ORDEN ES 1 (REMISION)
+        // FIXME: ID PAQUETERIA DEBE SER OPCIONAL PORQUE SOLO EL TIPO DE ORDEN ES 1 (REMISION)
+        // LO ESTA USANDO
         id_paqueteria: 1,
         numero_guia: '',
         terminos_pago: '',

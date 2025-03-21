@@ -5,15 +5,15 @@
         </li>
     </ul>
 
-    <div class="bg-white p-4 my-5 dark:bg-slate-700 rounded-md shadow-md">
+    <div class="dark:bg-black p-4 my-5 rounded-md shadow-md">
         <!-- Primera línea: botones y título -->
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-1 mb-6 text-white">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6 text-white">
             <!-- BUSCAR CON # DE ORDEN -->
             <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
                 <input
                     type="text"
                     placeholder="Buscar Orden"
-                    class="form-input border-0 border-l rounded-none bg-white dark:bg-slate-800 dark:text-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full dark:placeholder:text-gray-400"
+                    class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
                     v-model="filters.numero_orden"
                     @keyup.enter="handleSelectionFilter"
                 />
@@ -27,7 +27,7 @@
                     type="text"
                     placeholder="Buscar Cliente"
                     v-model="filters.nombre_cliente"
-                    class="form-input border-0 border-l rounded-none bg-white dark:bg-slate-800 dark:text-white focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full dark:placeholder:text-gray-400"
+                    class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
                     @keyup.enter="handleSelectionFilter"
                 />
                 <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handleSelectionFilter">
@@ -40,7 +40,7 @@
                 <select
                     v-model="filters.id_tipo_orden"
                     @change="handleSelectionFilter"
-                    class="form-select border-2 w-full text-black dark:text-white-dark dark:bg-slate-800 dark:border-slate-60"
+                    class="form-select border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
                     title="Selecciona un fabricante"
                 >
                     <option value="">Selecciona un fabricante</option>
@@ -54,10 +54,10 @@
                 <div class="custom-date-icon">
                     <input
                         type="date"
-                        v-model="filters.fecha_inicio"
-                        class="form-input border-0 border-l rounded-none bg-white dark:bg-slate-800 dark:text-white-dark focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
+                        v-model="filters.fecha_fin"
+                        class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
                         @keyup.enter="handleSelectionFilter"
-                        title="Fecha de Inicio"
+                        title="Fecha Final"
                     />
                 </div>
             </div>
@@ -67,7 +67,7 @@
                     <input
                         type="date"
                         v-model="filters.fecha_fin"
-                        class="form-input border-0 border-l rounded-none bg-white dark:bg-slate-800 dark:text-white-dark focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco placeholder:tracking-wider focus:outline-none py-2 px-2 w-full"
+                        class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
                         @keyup.enter="handleSelectionFilter"
                         title="Fecha Final"
                     />
@@ -89,17 +89,18 @@
                     :pageSize="ordersStore.getPerPage"
                     @change="handlePageChange"
                     :loading="isLoading"
-                    skin="bh-table-striped"
-                    class="dark:bg-slate-700 text-black dark:text-white"
+                    :rowClass="getRowClass"
+                    skin=""
+                    class="bg-white dark:bg-black text-dark dark:text-white-dark"
                 >
                     <template #total="data">
-                        <div class="text-right text-blue_plcco dark:text-blue-400">{{ formatMoney(data.value.total) }}</div>
+                        <div class="text-right text-primary">{{ formatMoney(data.value.total) }}</div>
                     </template>
                     <!-- Acciones -->
                     <template #acciones="data">
                         <div class="flex justify-end gap-4 w-full">
                             <button
-                                @click="showAlert('ver')"
+                                @click="showAlert('revisar')"
                                 class="w-fit p-2 rounded-full dark:bg-dark/40 hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-slate-600"
                             >
                                 <IconEye class="border-amarillo text-blues_plcco-light" />
@@ -139,9 +140,9 @@
     import { useConceptStore } from '@/stores/conceptStore';
     import { ordersFilters } from '@/types/orders';
     import { formatMoney } from '@/mixins/generalfunctions';
+    import ModalWindow from '@/components/ModalWindow.vue';
 
     // SWEET ALERTS
-    import Swal from 'sweetalert2';
     import { customSwal } from '@/mixins/generalfunctions';
 
     // Variables
@@ -170,8 +171,10 @@
     };
 
     onMounted(async () => {
+        openModalLoading();
         await ordersStore.readOrders();
         await conceptStore.readAllConcepts(); // get manufacter
+        closeModalLoading();
     });
 
     // Meta
@@ -185,9 +188,12 @@
             { field: 'id_tipo_orden', title: 'Tipo' },
             { field: 'cliente', title: 'Cliente' },
             { field: 'moneda', title: 'Moneda' },
-            { field: 'total', title: 'Total' },
+            { field: 'total', title: 'Total', headerClass: 'justify-end' },
             { field: 'acciones', title: 'Acciones', headerClass: 'justify-end pr-8' },
         ]) || [];
+
+    // ASIGNA LAS SIGUIENTES CLASES A TODAS LAS ROWS QUE RECIBA DINAMICAMENTE
+    const getRowClass = (row: any) => 'hover:bg-white-light/40 dark:hover:bg-dark/40 transition';
 
     const isLoading = computed(() => ordersStore.getIsLoading);
 
@@ -221,6 +227,10 @@
             denyButtonText: 'No, cancelar',
         });
     };
+
+    const loadingModal = ref<InstanceType<typeof ModalWindow> | null>(null);
+    const openModalLoading = () => loadingModal.value?.open();
+    const closeModalLoading = () => loadingModal.value?.close();
 </script>
 
 <style lang="scss" scoped>

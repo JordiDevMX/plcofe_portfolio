@@ -5,7 +5,7 @@
         </li>
     </ul>
 
-    <div class="bg-white dark:bg-slate-700 p-4 my-5 rounded-md shadow-md transition-colors duration-200">
+    <div class="dark:bg-black p-4 my-5 rounded-md shadow-md transition-colors duration-200">
         <!-- Primera línea: botones y título -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-1 mb-6 text-white dark:text-white">
             <!-- Contenedor de los inputs, select y botones -->
@@ -22,7 +22,7 @@
                         />
 
                         <button
-                            class="text-blue_plcco dark:text-white p-3 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-r-md"
+                            class="text-blue_plcco dark:text-white p-2 flex items-center justify-center"
                             @click="handleSelectionFilter(filters.nombre, 'nombre')"
                         >
                             <IconSearch />
@@ -34,7 +34,7 @@
                     <select
                         v-model="filters.id_fabricante"
                         @change="handleSelectionFilter(filters.id_fabricante, 'id_fabricante')"
-                        class="form-select text-gray-700 dark:text-white border border-white-dark/20 rounded-md py-3 px-4 w-full bg-white dark:bg-slate-800 shadow-sm"
+                        class="form-select border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
                     >
                         <option value="">Selecciona un Fabricante</option>
                         <option v-for="manufacturer in manufacturer" :key="manufacturer.id_fabricante" :value="manufacturer.id_fabricante">
@@ -72,9 +72,9 @@
         </div>
 
         <!-- TABLA VERSION ESCRITORIO -->
-        <div class="bg-white dark:bg-slate-700 overflow-x-auto hidden md:block transition-colors duration-200">
-            <table class="w-full text-left bg-white dark:bg-slate-800 shadow-md rounded-md">
-                <thead class="bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-gray-200 text-sm font-semibold rounded-t-lg sticky top-0 z-10">
+        <div class="overflow-x-auto hidden md:block transition-colors duration-200">
+            <table class="w-full text-left bg-white dark:bg-black shadow-md rounded-md">
+                <thead class="bg-white-light dark:bg-dark text-dark dark:text-white-dark text-sm font-semibold rounded-t-lg sticky top-0 z-10">
                     <!-- Encabezado de la tabla -->
                     <tr>
                         <th class="p-2 hidden xl:table-cell">Imagen</th>
@@ -83,19 +83,15 @@
                         <th class="p-2">Inventario</th>
                         <th class="p-2">Fabricante</th>
                         <th class="p-2">Condición</th>
-                        <th class="p-2">Precio</th>
+                        <th class="p-2 text-center">Precio</th>
                         <th class="p-2 hidden xl:table-cell">Ubicación</th>
                         <th class="p-2 text-center">Acciones</th>
                     </tr>
                 </thead>
 
                 <!-- CUERPO DE LA TABLA -->
-                <tbody class="text-sm text-gray-600 dark:text-gray-300">
-                    <tr
-                        v-for="oProduct in paginatedProducts"
-                        :key="oProduct.id_producto"
-                        class="hover:bg-gray-50 dark:hover:bg-slate-700 transition border-b border-gray-100 dark:border-slate-700"
-                    >
+                <tbody class="text-sm text-black dark:text-white-dark">
+                    <tr v-for="oProduct in paginatedProducts" :key="oProduct.id_producto" class="hover:bg-white-light/40 dark:hover:bg-dark/40 transition">
                         <!-- IMAGEN -->
                         <td class="p-3 hidden xl:table-cell">
                             <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
@@ -111,7 +107,7 @@
                         <!-- CONDICION -->
                         <td class="p-3">{{ oProduct.condicion.nombre }}</td>
                         <!-- PRECIO -->
-                        <td class="text-right p-3 font-medium text-blue_plcco dark:text-blue-400">{{ formatMoney(oProduct.precio_venta) }}</td>
+                        <td class="text-right p-3 font-medium text-blue_plcco dark:text-primary">{{ formatMoney(oProduct.precio_venta) }}</td>
                         <!-- UBICACION -->
                         <td class="p-3 hidden xl:table-cell">{{ oProduct.ubicacion }}</td>
                         <!-- ACCIONES -->
@@ -153,7 +149,7 @@
             <div
                 v-for="oProduct in paginatedProducts"
                 :key="oProduct.id_producto"
-                class="bg-white dark:bg-slate-800 shadow-md rounded-lg mb-6 overflow-hidden border border-gray-100 dark:border-slate-700"
+                class="bg-white dark:bg-black shadow-md rounded-lg mb-6 overflow-hidden border border-gray-100 dark:border-slate-700"
             >
                 <!-- CABECERA DE LA CARD CON IMAGEN -->
                 <div class="flex justify-between items-center p-4 bg-gray-50 dark:bg-slate-700 border-b border-gray-100 dark:border-slate-600">
@@ -274,65 +270,9 @@
                 </button>
             </div>
         </div>
-
-        <!-- Modal -->
-        <TransitionRoot appear :show="modal1" as="template">
-            <Dialog as="div" @close="modal1 = false" class="relative z-50">
-                <TransitionChild
-                    as="template"
-                    enter="duration-300 ease-out"
-                    enter-from="opacity-0"
-                    enter-to="opacity-100"
-                    leave="duration-200 ease-in"
-                    leave-from="opacity-100"
-                    leave-to="opacity-0"
-                >
-                    <DialogOverlay class="fixed inset-0 bg-[black]/60" />
-                </TransitionChild>
-                <div class="fixed inset-0 overflow-y-auto">
-                    <div class="flex min-h-full items-start justify-center px-4 py-8">
-                        <TransitionChild
-                            as="template"
-                            enter="duration-300 ease-out"
-                            enter-from="opacity-0 scale-95"
-                            enter-to="opacity-100 scale-100"
-                            leave="duration-200 ease-in"
-                            leave-from="opacity-100 scale-100"
-                            leave-to="opacity-0 scale-95"
-                        >
-                            <DialogPanel class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-sm text-black dark:text-white-dark">
-                                <button
-                                    class="absolute top-4 ltr:right-4 rtl:left-4 text-gray-400 hover:text-gray-800 dark:hover:text-gray-600 outline-none"
-                                    @click="modal1 = false"
-                                >
-                                    <svg>...</svg>
-                                </button>
-                                <div class="text-lg font-bold bg-[#fbfbfb] dark:bg-[#121c2c] ltr:pl-5 rtl:pr-5 py-3 ltr:pr-[50px] rtl:pl-[50px]">Etiquetas</div>
-                                <div class="p-5">
-                                    <p>¿Cuántas etiquetas desea imprimir?</p>
-                                    <input
-                                        type="number"
-                                        placeholder="Introduce el número de etiquetas"
-                                        class="form-input w-full mt-2 px-4 py-2 border rounded-md bg-white dark:bg-gray-800 dark:text-white text-gray-900 focus:ring-2 focus:ring-primary-500 focus:outline-none shadow-md dark:focus:ring-primary-300 transition-all"
-                                        min="1"
-                                        max="100"
-                                        step="1"
-                                        required
-                                    />
-                                    <div class="flex justify-center items-center mt-8">
-                                        <button @click="modal1 = false" class="btn bg-[#46ac63] text-white">Aceptar</button>
-                                        <button @click="modal1 = false" class="btn btn-outline-danger ltr:ml-4 rtl:mr-4">Cancelar</button>
-                                    </div>
-                                </div>
-                            </DialogPanel>
-                        </TransitionChild>
-                    </div>
-                </div>
-            </Dialog>
-        </TransitionRoot>
     </div>
     <!-- INDICADOR DE CARGA -->
-    <ModalWindow ref="modalLoading" is-loading-modal="true"></ModalWindow>
+    <ModalWindow ref="modalLoading" is-loading-modal="true" />
 </template>
 
 <script lang="ts" setup>
@@ -345,7 +285,6 @@
     import IconEdit from '@/components/icon/icon-edit.vue';
     import IconSearch from '@/components/icon/icon-search.vue';
     import IconBookmark from '@/components/icon/icon-bookmark.vue';
-    import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogOverlay } from '@headlessui/vue';
     import { useCartStore } from '@/stores/cartStore';
     import { formatMoney } from '@/mixins/generalfunctions';
     import ModalWindow from '@/components/ModalWindow.vue';

@@ -1,7 +1,7 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <a href="javascript:;" class="color-blue_plcco hover:underline">Producto</a>
+            <router-link to="/productos" class="color-blue_plcco hover:underline">Productos</router-link>
         </li>
         <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2">
             <span>Nuevo Producto</span>
@@ -13,22 +13,9 @@
             <div class="row-span-1">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div class="mb-5 md:col-span-1">
-                        <h1 class="font-semibold text-lg dark:text-white-light uppercase">Nuevo Producto</h1>
-                    </div>
-                    <div class="mb-5 flex md:justify-end md:col-span-2">
-                        <div class="flex justify-end items-center w-full">
-                            <router-link to="/productos" class="flex items-center">
-                                <button class="btn bg-blue_plcco shadow-inherit mr-2 text-white border-principalflex items-center">
-                                    <IconX class="mr-2" />
-                                    Cancelar
-                                </button>
-                            </router-link>
-
-                            <button type="submit" class="btn bg-skyblue_plcco shadow-inherit mr-2 text-white border-principal flex items-center">
-                                <IconSave class="mr-2" />
-                                Guardar
-                            </button>
-                        </div>
+                        <h1 class="font-semibold text-lg dark:text-white-light uppercase">
+                            {{ route.name === 'EditarProducto' ? 'Editar Producto' : 'Nuevo Producto' }}
+                        </h1>
                     </div>
                 </div>
             </div>
@@ -213,11 +200,31 @@
 
             <!-- Fila 5 - Sección de carga de imágenes -->
             <div class="mb-5 flex">
-                <button class="btn shadow-inherit mr-2 text-principal border-principalflex items-center" @click.prevent="triggerFileInput">
+                <button
+                    class="btn mr-4 border-none min-w-fit bg-primary shadow-inherit text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm"
+                    @click.prevent="triggerFileInput"
+                >
                     <IconGallery class="mr-2" />
                     Añadir Imágenes
                 </button>
                 <input ref="fileInput" type="file" class="hidden" multiple accept="image/*" @change="handleFileUpload" />
+                <div class="flex justify-end items-center w-full">
+                    <router-link to="/productos" class="flex items-center">
+                        <button
+                            class="btn mr-4 border-none bg-white-light shadow-inherit text-black hover:bg-gray-400 active:bg-white-dark px-4 py-2 rounded-md flex items-center justify-center text-sm"
+                        >
+                            <IconX class="mr-2" />
+                            Cancelar
+                        </button>
+                    </router-link>
+                    <button
+                        type="submit"
+                        class="btn border-none bg-primary shadow-inherit text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm"
+                    >
+                        <IconSave class="mr-2" />
+                        Guardar Producto
+                    </button>
+                </div>
             </div>
 
             <!-- Fila 6 - Mostrar imágenes seleccionadas -->
@@ -235,15 +242,18 @@
                             class="set-principal-btn absolute top-1 left-1 transition"
                             :title="image.pivot.es_principal === 1 ? 'Imagen principal' : 'Establecer como principal'"
                         >
-                            <i v-if="image.pivot.es_principal === 1" class="fa-sharp fa-star fa-2xl" style="color: #ffd43b"></i>
-                            <i
+                            <IconStar
+                                v-if="image.pivot.es_principal === 1"
+                                class="text-yellow-300 fill-yellow-300 [filter:drop-shadow(0_0_1px_white)_drop-shadow(0_0_1px_white)]"
+                            />
+
+                            <IconStar
                                 v-else
-                                class="set-main-img opacity-0 group-hover:opacity-100 fa-duotone fa-regular fa-star fa-2xl"
-                                style="--fa-primary-color: white"
-                            ></i>
+                                class="set-main-img opacity-0 group-hover:opacity-100 text-white [filter:drop-shadow(0_0_1px_black)_drop-shadow(0_0_1px_black)]"
+                            ></IconStar>
                         </button>
                         <button class="absolute top-1 right-1 transition" @click.prevent="removeImage(index)">
-                            <i class="delete-button-icon fa-duotone fa-square-xmark fa-2xl" style="--fa-primary-color: white"></i>
+                            <IconX class="text-white [filter:drop-shadow(0_0_1px_black)_drop-shadow(0_0_1px_black)]"></IconX>
                         </button>
                     </div>
                 </div>
@@ -251,15 +261,18 @@
         </form>
     </section>
     <!-- INDICADOR DE CARGA GENERAL-->
-    <ModalWindow ref="modalLoading" is-loading-modal="true"></ModalWindow>
+    <ModalWindow ref="modalLoading" is-loading-modal="true" />
     <!-- INDICADOR DE CARGA DE IMAGENES -->
-    <ModalWindow ref="modalLoadingImgs" is-loading-modal="true" loading-text="Cargando Imágenes..."></ModalWindow>
+    <ModalWindow ref="modalLoadingImgs" is-loading-modal="true" loading-text="Cargando Imágenes..." />
 </template>
 
 <script setup lang="ts">
     import IconGallery from '@/components/icon/icon-gallery.vue';
     import IconSave from '@/components/icon/icon-save.vue';
     import IconX from '@/components/icon/icon-x.vue';
+    import IconStar from '@/components/icon/icon-star.vue';
+    import IconHeart from '@/components/icon/icon-heart.vue';
+
     import { useConceptStore } from '@/stores/conceptStore';
     import { computed, onMounted, reactive, ref } from 'vue';
     import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';

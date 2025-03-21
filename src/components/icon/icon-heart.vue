@@ -7,7 +7,6 @@
             stroke-linecap="round"
         />
         <path
-            opacity="0.5"
             d="M12 5.50063C16.4998 0.825464 22 4.27416 22 9.1371C22 14 17.9806 16.5914 15.0383 18.9109C14 19.7294 13 20.5 12 20.5"
             stroke="currentColor"
             stroke-width="1.5"

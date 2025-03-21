@@ -197,6 +197,8 @@ export function customSwal(oConfig: {
     denyButtonColor?: string;
     showDenyButton?: boolean;
     customClass?: string;
+    reverseButtons?: boolean;
+    useIconAnimation?: boolean;
     thenFunction?: (result: any) => void;
 }) {
     Swal.fire({
@@ -207,7 +209,18 @@ export function customSwal(oConfig: {
         showDenyButton: oConfig?.showDenyButton || false,
         denyButtonText: oConfig?.denyButtonText || `Cancelar`,
         denyButtonColor: oConfig?.denyButtonColor || '#dc3741',
-        customClass: { popup: oConfig?.customClass || 'sweet-alerts' }, // Clase personalizada para el estilo
+        customClass: { popup: oConfig?.customClass || 'sweet-alerts' },
+        reverseButtons: oConfig?.reverseButtons || true,
+        showClass: {
+            popup: 'swal2-show', // ANIMACION FADE-IN DE LA MODAL
+            backdrop: 'swal2-backdrop-show', // ANIMACION FADE-IN DEL BACKDROP
+            icon: oConfig.useIconAnimation === true ? 'swal2-icon-show' : '', // CONTROL DE LA ANIMACION DE ENTRADA DEL ICONO
+        },
+        hideClass: {
+            popup: 'swal2-hide', // ANIMACION FADE-OUT DE LA MODAL
+            backdrop: 'swal2-backdrop-hide', // ANIMACION FADE-OUT DEL BACKDROP
+            icon: oConfig.useIconAnimation === true ? 'swal2-icon-hide' : '', // CONTROL DE LA ANIMACION DE SALIDA DEL ICONO
+        },
     }).then((result) => {
         if (oConfig?.thenFunction) {
             oConfig.thenFunction(result);
