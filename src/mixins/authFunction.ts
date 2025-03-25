@@ -21,6 +21,7 @@ export default function authFunctions() {
             if (oHeaders) {
                 headers[oHeaders.key] = oHeaders.value;
             }
+            headers['x-api-key'] = '664f72801c5fef89203cc0ce45daf6e237fda99e1f710205461d9ed6fd3bc43c';
 
             // Si estamos enviando FormData, no establecer Content-Type manualmente
             if (data instanceof FormData) {

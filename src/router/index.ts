@@ -19,6 +19,7 @@ import Cdfis from '@/views/catalogs/Cdfis.vue';
 import EstadosOrden from '@/views/catalogs/Estados-orden.vue';
 import Subcategorias from '@/views/catalogs/Subcategorias.vue';
 import TiposOrdenes from '@/views/catalogs/TiposOrdenes.vue';
+import chat from '@/views/apps/chat.vue';
 
 const routes: RouteRecordRaw[] = [
     // dashboard
@@ -106,6 +107,11 @@ const routes: RouteRecordRaw[] = [
     {
         path: '/Catalog/Order-Types',
         component: TiposOrdenes,
+    },
+    {
+        path: '/Apps/Chats',
+        name: 'Chats',
+        component: chat,
     },
 ];
 
