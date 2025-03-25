@@ -20,7 +20,7 @@
                         <icon-search />
                     </div>
                 </div>
-                <!-- FIXME: INNECESAIRO? ICONOS DE CHATS, LLAMADAS, CONTACTOS Y NOTIFICACIONES -->
+                <!-- ICONOS DE CHATS, LLAMADAS, CONTACTOS Y NOTIFICACIONES -->
                 <!-- <div class="flex justify-between items-center text-xs">
                     <button type="button" class="hover:text-primary">
                         <icon-messages-dot class="mx-auto mb-1" />
@@ -66,7 +66,7 @@
                                     <div class="flex items-center">
                                         <div class="flex-shrink-0 relative">
                                             <img :src="`/assets/images/${person.imagen_url}`" class="rounded-full h-12 w-12 object-cover" />
-                                            <!-- FIXME: INNECESARIO? INDICADOR DE USUARIO ACTIVO EN PANEL-->
+                                            <!-- INDICADOR DE USUARIO ACTIVO EN PANEL-->
                                             <!-- <template v-if="person.active">
                                                 <div class="absolute bottom-0 ltr:right-0 rtl:left-0">
                                                     <div class="w-4 h-4 bg-success rounded-full"></div>
@@ -273,14 +273,14 @@
                                 </button>
                                 <div class="relative flex-none">
                                     <img :src="`/assets/images/${selectedUser.imagen_url}`" class="rounded-full w-10 h-10 sm:h-12 sm:w-12 object-cover" />
-                                    <!-- FIXME: INNECESARIO? INDICADOR DE USUARIO ACTIVO EN CHAT SELECCIONADO-->
+                                    <!-- INDICADOR DE USUARIO ACTIVO EN CHAT SELECCIONADO-->
                                     <!-- <div class="absolute bottom-0 ltr:right-0 rtl:left-0">
                                         <div class="w-4 h-4 bg-success rounded-full"></div>
                                     </div> -->
                                 </div>
                                 <div class="mx-3">
                                     <p class="font-semibold">{{ selectedUser.nombre }}</p>
-                                    <!-- FIXME: INNECESARIO? INDICADOR DE SI EL USUARIO ESTA ACTIVO O FUE VISTO POR ULTIMA VEZ A LAS...-->
+                                    <!-- INDICADOR DE SI EL USUARIO ESTA ACTIVO O FUE VISTO POR ULTIMA VEZ A LAS...-->
                                     <!-- <p class="text-white-dark text-xs">
                                         {{ selectedUser.active ? 'Active now' : 'Last seen at ' + selectedUser.hora }}
                                     </p> -->
@@ -308,13 +308,13 @@
                                 </div>
                                 <template v-if="selectedUser.historial_mensajes && selectedUser.historial_mensajes.length">
                                     <div v-for="(message, index) in selectedUser.historial_mensajes" :key="index">
-                                        <div class="flex items-start gap-3" :class="{ 'justify-end': loginUser.id_usuario === message.usuario_emisor }">
-                                            <div class="flex-none" :class="{ 'order-2': loginUser.id_usuario === message.usuario_emisor }">
+                                        <div class="flex items-start gap-3" :class="{ 'justify-end': selectedUser.id_usuario === message.usuario_emisor }">
+                                            <div class="flex-none" :class="{ 'order-2': selectedUser.id_usuario === message.usuario_emisor }">
                                                 <template v-if="loginUser.id_usuario === message.usuario_emisor">
-                                                    <img :src="`/assets/images/${loginUser.imagen_url}`" class="rounded-full h-10 w-10 object-cover" />
+                                                    <img :src="`/assets/images/${selectedUser.imagen_url}`" class="rounded-full h-10 w-10 object-cover" />
                                                 </template> 
                                                 <template v-if="loginUser.id_usuario !== message.usuario_emisor">
-                                                    <img :src="`/assets/images/${selectedUser.imagen_url}`" class="rounded-full h-10 w-10 object-cover" />
+                                                    <img :src="`/assets/images/${loginUser.imagen_url}`" class="rounded-full h-10 w-10 object-cover" />
                                                 </template>
                                             </div>
                                             <div class="space-y-2">
@@ -322,14 +322,14 @@
                                                     <div
                                                         class="dark:bg-gray-800 p-4 py-2 rounded-md bg-black/10"
                                                         :class="
-                                                            message.usuario_emisor == loginUser.id_usuario
+                                                            message.usuario_emisor == selectedUser.id_usuario
                                                                 ? 'ltr:rounded-br-none rtl:rounded-bl-none !bg-primary text-white'
                                                                 : 'ltr:rounded-bl-none rtl:rounded-br-none'
                                                         "
                                                     >
                                                         {{ message.mensaje }}
                                                     </div>
-                                                    <!-- FIXME: INNECESARIO? EMOJI PARA REACCIONAR AL MENSAJE-->
+                                                    <!-- EMOJI PARA REACCIONAR AL MENSAJE-->
                                                     <!-- <div :class="{ hidden: selectedUser.id_usuario === message.usuario_emisor }">
                                                         <icon-mood-smile class="hover:text-primary" />
                                                     </div> -->
@@ -351,16 +351,16 @@
                             <div class="sm:flex w-full space-x-3 rtl:space-x-reverse items-center">
                                 <div class="relative flex-1">
                                     <!-- INPUT DE MENSAJE -->
-                                    <perfect-scrollbar class="message-input-scrollbar">
+                                    <perfect-scrollbar class=" max-h-36">
                                         <textarea
-                                            class="form-textarea rounded-2xl border-0 bg-[#f4f4f4] pr-12 focus:outline-none py-2 resize-none min-h-[40px] max-h-[144px] scrollbar-none w-full"
+                                            class="form-textarea rounded-2xl border-0 bg-[#f4f4f4] pr-12 focus:outline-none py-2 resize-none min-h-[40px] max-h-[144px] scrollbar-none w-full scrollbar-none::webkit-scrollbar"
                                             placeholder="Escribe un mensaje..."
                                             v-model="textMessage"
                                             @keyup.enter.exact="sendMessage()"
                                             @input="autoResize"
                                         ></textarea>
                                     </perfect-scrollbar>
-                                    <!-- FIXME: INNECESARIO? BOTON PARA ENVIAR EMOJIS EN EL CHAT-->
+                                    <!-- BOTON PARA ENVIAR EMOJIS EN EL CHAT-->
                                     <!-- <button type="button" class="absolute ltr:left-4 rtl:right-4 top-1/2 -translate-y-1/2 hover:text-primary">
                                         <icon-mood-smile />
                                     </button> -->
@@ -374,7 +374,7 @@
                                     </button>
                                 </div>
                                 <div class="items-center space-x-3 rtl:space-x-reverse sm:py-0 py-3 hidden sm:block">
-                                    <!-- FIXME: INNECESARIO? MICROFONO -->
+                                    <!-- MICROFONO -->
                                     <!-- <button type="button" class="bg-[#f4f4f4] dark:bg-[#1b2e4b] hover:bg-primary-light rounded-md p-2 hover:text-primary">
                                         <IconMicrophoneOff />
                                     </button> -->
@@ -537,7 +537,6 @@
     });
 
     const selectUser = (user: any) => {
-        console.log(user);
         selectedUser.value = user;
         isShowUserChat.value = true;
         scrollToBottom();
@@ -548,7 +547,7 @@
         if (textMessage.value.trim()) {
             const user: any = contactList.value.find((d) => d.id_usuario === selectedUser.value.id_usuario);
             user.historial_mensajes.push({
-                usuario_emisor: loginUser.value.id_usuario,
+                usuario_emisor: selectedUser.value.id_usuario,
                 mensaje: textMessage.value,
                 hora: 'Just now',
             });
