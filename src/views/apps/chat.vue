@@ -2,12 +2,20 @@
     <div>
         <div class="flex gap-5 relative sm:h-[calc(100vh_-_150px)] h-full sm:min-h-0" :class="{ 'min-h-[999px]': isShowChatMenu }">
             <div
-                class="panel p-4 flex-none max-w-xs w-full absolute xl:relative z-10 space-y-4 h-full hidden xl:block overflow-hidden"
+                class="shadow-md dark:shadow-md border border-gray-100 dark:border-slate-700 panel p-4 flex-none max-w-xs w-full absolute xl:relative z-10 space-y-4 h-full hidden xl:block overflow-hidden"
                 :class="isShowChatMenu && '!block !overflow-y-auto'"
             >
                 <div class="flex justify-between items-center">
                     <div class="flex items-center">
-                        <div class="flex-none"><img src="/assets/images/jordi.jpeg" class="rounded-full h-12 w-12 object-cover" /></div>
+                        <div class="flex-shrink-0 relative">
+                            <img src="/assets/images/jordi.jpeg" class="rounded-full h-12 w-12 object-cover" />
+                            <!-- INDICADOR DE USUARIO ACTIVO EN PANEL-->
+                            <!-- <template v-if="person.active">
+                                <div class="absolute bottom-0 ltr:right-0 rtl:left-0">
+                                    <div class="w-4 h-4 bg-success rounded-full"></div>
+                                </div>
+                            </template> -->
+                        </div>
                         <div class="mx-3">
                             <p class="mb-1 font-semibold">Jordan Garcia</p>
                             <p class="text-xs text-white-dark">Software Developer</p>
@@ -44,6 +52,7 @@
                 </div> -->
                 <!-- RAYITA GRIS QUE SEPARA EL INPUT DE BUSQUEDA DE LOS CHATS -->
                 <div class="h-px w-full border-b border-[#e0e6ed] dark:border-[#1b2e4b]"></div>
+                <!-- MENU PARA SELECCIONAR EL CHAT -->
                 <div class="!mt-0">
                     <perfect-scrollbar
                         :options="{
@@ -52,20 +61,20 @@
                         }"
                         class="chat-users relative h-full min-h-[100px] sm:h-[calc(100vh_-_357px)] space-y-0.5 ltr:pr-3.5 rtl:pl-3.5 ltr:-mr-3.5 rtl:-ml-3.5"
                     >
-                        <template v-for="person in searchUsers" :key="person.id_usuario">
+                        <template v-for="person in searchUsers" :key="person.user_id">
                             <button
                                 type="button"
                                 class="w-full flex justify-between items-center p-2 hover:bg-gray-100 dark:hover:bg-[#050b14] rounded-md dark:hover:text-primary hover:text-primary"
                                 :class="{
                                     'bg-gray-100 dark:bg-[#050b14] dark:text-primary text-primary':
-                                        selectedUser && selectedUser.id_usuario === person.id_usuario,
+                                        selectedUserMsgs && selectedUserMsgs.user_id === person.user_id,
                                 }"
                                 @click="selectUser(person)"
                             >
                                 <div class="flex-1">
                                     <div class="flex items-center">
                                         <div class="flex-shrink-0 relative">
-                                            <img :src="`/assets/images/${person.imagen_url}`" class="rounded-full h-12 w-12 object-cover" />
+                                            <img :src="`${person.image_url}`" class="rounded-full h-12 w-12 object-cover" />
                                             <!-- INDICADOR DE USUARIO ACTIVO EN PANEL-->
                                             <!-- <template v-if="person.active">
                                                 <div class="absolute bottom-0 ltr:right-0 rtl:left-0">
@@ -74,13 +83,13 @@
                                             </template> -->
                                         </div>
                                         <div class="mx-3 ltr:text-left rtl:text-right">
-                                            <p class="mb-1 font-semibold">{{ person.nombre }}</p>
-                                            <p class="text-xs text-white-dark truncate max-w-[185px]">{{ person.previsualizacion }}</p>
+                                            <p class="mb-1 font-semibold">{{ person.name }}</p>
+                                            <p class="text-xs text-white-dark truncate max-w-[185px]">{{ person.last_message }}</p>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="font-semibold whitespace-nowrap text-xs">
-                                    <p>{{ person.hora }}</p>
+                                <div class="font-semibold whitespace-nowrap text-[9px] text-white-dark dark:text-gray-500">
+                                    <p>{{ formatDate('Chat', formatDate('Chat', person.created_at)) }}</p>
                                 </div>
                             </button>
                         </template>
@@ -131,25 +140,7 @@
                                         fill="currentColor"
                                     />
                                     <path
-                                        d="M686.03027,400.0032q-2.32543,1.215-4.73047,2.3-2.18994.99-4.4497,1.86c-.5503.21-1.10987.42-1.66992.63a89.52811,89.52811,0,0,1-13.6001,3.75q-3.43506.675-6.96,1.06-2.90991.33-5.87989.47c-1.41015.07-2.82031.1-4.24023.1a89.84124,89.84124,0,0,1-16.75977-1.57c-1.44043-.26-2.85009-.57-4.26025-.91a88.77786,88.77786,0,0,1-19.66992-7.26c-.56006-.28-1.12012-.58-1.68018-.87-.83008-.44-1.63965-.9-2.4497-1.38.38964-.54.81005-1.07,1.23974-1.59a53.03414,53.03414,0,0,1,78.87012-4.1,54.27663,54.27663,0,0,1,5.06006,5.86C685.25977,398.89316,685.6499,399.44321,686.03027,400.0032Z"
-                                        transform="translate(-154.35252 -77.40283)"
-                                        fill="#6c63ff"
-                                    />
-                                    <circle cx="492.14325" cy="234.76352" r="43.90974" fill="#2f2e41" />
-                                    <circle
-                                        cx="642.49883"
-                                        cy="327.46205"
-                                        r="32.68086"
-                                        transform="translate(-232.6876 270.90663) rotate(-28.66315)"
-                                        fill="#a0616a"
-                                    />
-                                    <path
-                                        d="M676.8388,306.90589a44.44844,44.44844,0,0,1-25.402,7.85033,27.23846,27.23846,0,0,0,10.796,4.44154,89.62764,89.62764,0,0,1-36.61.20571,23.69448,23.69448,0,0,1-7.66395-2.63224,9.699,9.699,0,0,1-4.73055-6.3266c-.80322-4.58859,2.77227-8.75743,6.488-11.567a47.85811,47.85811,0,0,1,40.21662-8.03639c4.49246,1.16124,8.99288,3.12327,11.91085,6.731s3.78232,9.16981,1.00224,12.88488Z"
-                                        transform="translate(-154.35252 -77.40283)"
-                                        fill="#2f2e41"
-                                    />
-                                    <path
-                                        d="M644.5,230.17319a89.98675,89.98675,0,0,0-46.83984,166.83l.58007.34q.72.43506,1.43995.84c.81005.48,1.61962.94,2.4497,1.38.56006.29,1.12012.59,1.68018.87a88.77786,88.77786,0,0,0,19.66992,7.26c1.44016.34,2.81982.65,4.26025.91a89.84124,89.84124,0,0,0,16.75977,1.57c1.41992,0,2.83008-.03,4.24023-.1q2.97-.135,5.87989-.47,3.52513-.39,6.96-1.06a89.52811,89.52811,0,0,0,13.6001-3.75c.56005-.21,1.11962-.42,1.66992-.63q2.26464-.87,4.4497-1.86,2.40015-1.08,4.73047-2.3a90.7919,90.7919,0,0,0,37.03955-35.97c.04-.07995.09034-.16.13038-.24a89.30592,89.30592,0,0,0,9.6499-26.41,90.051,90.051,0,0,0-88.3501-107.21Zm77.06006,132.45c-.08008.14-.1499.28-.23.41a88.17195,88.17195,0,0,1-36.48,35.32q-2.29542,1.2-4.66992,2.25c-1.31006.59-2.64991,1.15-4,1.67-.57032.22-1.14991.44-1.73.64a85.72126,85.72126,0,0,1-11.73,3.36,84.69473,84.69473,0,0,1-8.95019,1.41c-1.8501.2-3.73.34-5.62012.41-1.21.05-2.42969.08-3.6499.08a86.762,86.762,0,0,1-16.21973-1.51,85.62478,85.62478,0,0,1-9.63037-2.36,88.46592,88.46592,0,0,1-13.98974-5.67c-.52-.27-1.04-.54-1.5503-.82-.73-.39-1.46972-.79-2.18994-1.22-.54-.3-1.08008-.62-1.60986-.94-.31006-.18-.62012-.37-.93018-.56a88.06851,88.06851,0,1,1,123.18018-32.47Z"
+                                        d="M686.03027,400.0032q-2.32543,1.215-4.73047,2.3-2.18994.99-4.4497,1.86c-.5503.21-1.10987.42-1.66992.63a89.52811,89.52811,0,0,1-13.6001,3.75q-3.43506.675-6.96,1.06-2.90991.33-5.87989.47c-1.41015.07-2.82031.1-4.24023.1a89.84124,89.84124,0,0,1-16.75977-1.57c-1.44043-.26-2.85009-.57-4.26025-.91a88.77786,88.77786,0,1,1,123.18018-32.47Z"
                                         transform="translate(-154.35252 -77.40283)"
                                         fill="#3f3d56"
                                     />
@@ -164,12 +155,12 @@
                                         fill="#2f2e41"
                                     />
                                     <path
-                                        d="M488.93638,356.14169a4.47525,4.47525,0,0,1-3.30664-1.46436L436.00767,300.544a6.02039,6.02039,0,0,0-4.42627-1.94727H169.3618a15.02615,15.02615,0,0,1-15.00928-15.00927V189.025a15.02615,15.02615,0,0,1,15.00928-15.00928H509.087A15.02615,15.02615,0,0,1,524.0963,189.025v94.5625A15.02615,15.02615,0,0,1,509.087,298.59676h-9.63135a6.01157,6.01157,0,0,0-6.00464,6.00489v47.0332a4.474,4.474,0,0,1-2.87011,4.1958A4.52563,4.52563,0,0,1,488.93638,356.14169Z"
+                                        d="M488.93638,356.14169a4.47525,4.47525,0,0,1-3.30664-1.46436L436.00767,300.544a6.02039,6.02039,0,0,0-4.42627-1.94727H169.3618a15.02615,15.02615,0,0,1-15.00928-15.00927V189.025a15.02615,15.02615,0,0,1,15.00928-15.00927H509.087A15.02615,15.02615,0,0,1,524.0963,189.025v94.5625A15.02615,15.02615,0,0,1,509.087,298.59676h-9.63135a6.01157,6.01157,0,0,0-6.00464,6.00489v47.0332a4.474,4.474,0,0,1-2.87011,4.1958A4.52563,4.52563,0,0,1,488.93638,356.14169Z"
                                         transform="translate(-154.35252 -77.40283)"
                                         fill="currentColor"
                                     />
                                     <path
-                                        d="M488.93638,356.14169a4.47525,4.47525,0,0,1-3.30664-1.46436L436.00767,300.544a6.02039,6.02039,0,0,0-4.42627-1.94727H169.3618a15.02615,15.02615,0,0,1-15.00928-15.00927V189.025a15.02615,15.02615,0,0,1,15.00928-15.00928H509.087A15.02615,15.02615,0,0,1,524.0963,189.025v94.5625A15.02615,15.02615,0,0,1,509.087,298.59676h-9.63135a6.01157,6.01157,0,0,0-6.00464,6.00489v47.0332a4.474,4.474,0,0,1-2.87011,4.1958A4.52563,4.52563,0,0,1,488.93638,356.14169ZM169.3618,176.01571A13.024,13.024,0,0,0,156.35252,189.025v94.5625a13.024,13.024,0,0,0,13.00928,13.00927H431.5814a8.02436,8.02436,0,0,1,5.90039,2.59571l49.62208,54.1333a2.50253,2.50253,0,0,0,4.34716-1.69092v-47.0332a8.0137,8.0137,0,0,1,8.00464-8.00489H509.087a13.024,13.024,0,0,0,13.00928-13.00927V189.025A13.024,13.024,0,0,0,509.087,176.01571Z"
+                                        d="M488.93638,356.14169a4.47525,4.47525,0,0,1-3.30664-1.46436L436.00767,300.544a6.02039,6.02039,0,0,0-4.42627-1.94727H169.3618a15.02615,15.02615,0,0,1-15.00928-15.00927V189.025a15.02615,15.02615,0,0,1,15.00928-15.00927H509.087A15.02615,15.02615,0,0,1,524.0963,189.025v94.5625A15.02615,15.02615,0,0,1,509.087,298.59676h-9.63135a6.01157,6.01157,0,0,0-6.00464,6.00489v47.0332a4.474,4.474,0,0,1-2.87011,4.1958A4.52563,4.52563,0,0,1,488.93638,356.14169ZM169.3618,176.01571A13.024,13.024,0,0,0,156.35252,189.025v94.5625a13.024,13.024,0,0,0,13.00928,13.00927H431.5814a8.02436,8.02436,0,0,1,5.90039,2.59571l49.62208,54.1333a2.50253,2.50253,0,0,0,4.34716-1.69092v-47.0332a8.0137,8.0137,0,0,1,8.00464-8.00489H509.087a13.024,13.024,0,0,0,13.00928-13.00927V189.025A13.024,13.024,0,0,0,509.087,176.01571Z"
                                         transform="translate(-154.35252 -77.40283)"
                                         fill="#3f3d56"
                                     />
@@ -263,7 +254,8 @@
                         </div>
                     </div>
                 </template>
-                <template v-if="isShowUserChat && selectedUser">
+                <!-- INTERFAZ DEL CHAT SELECCIONADO -->
+                <template v-if="isShowUserChat && selectedUserMsgs && selectedUser">
                     <div class="relative h-full">
                         <div class="flex justify-between items-center p-4">
                             <!-- CHAT SELECCIONADO: IMAGEN Y NOMBRE -->
@@ -272,14 +264,14 @@
                                     <icon-menu />
                                 </button>
                                 <div class="relative flex-none">
-                                    <img :src="`/assets/images/${selectedUser.imagen_url}`" class="rounded-full w-10 h-10 sm:h-12 sm:w-12 object-cover" />
+                                    <img :src="`${selectedUser.image_url}`" class="rounded-full w-10 h-10 sm:h-12 sm:w-12 object-cover" />
                                     <!-- INDICADOR DE USUARIO ACTIVO EN CHAT SELECCIONADO-->
                                     <!-- <div class="absolute bottom-0 ltr:right-0 rtl:left-0">
                                         <div class="w-4 h-4 bg-success rounded-full"></div>
                                     </div> -->
                                 </div>
                                 <div class="mx-3">
-                                    <p class="font-semibold">{{ selectedUser.nombre }}</p>
+                                    <p class="font-semibold">{{ selectedUser.name }}</p>
                                     <!-- INDICADOR DE SI EL USUARIO ESTA ACTIVO O FUE VISTO POR ULTIMA VEZ A LAS...-->
                                     <!-- <p class="text-white-dark text-xs">
                                         {{ selectedUser.active ? 'Active now' : 'Last seen at ' + selectedUser.hora }}
@@ -303,18 +295,20 @@
                             <div class="space-y-5 p-4 sm:pb-0 pb-[68px] sm:min-h-[300px] min-h-[400px]">
                                 <div class="block m-6 mt-0">
                                     <h4 class="text-xs text-center border-b border-[#f4f4f4] dark:border-gray-800 relative">
-                                        <span class="relative top-2 px-3 bg-white dark:bg-[#0e1726]">{{ 'Today, ' + selectedUser.hora }}</span>
+                                        <span class="relative top-2 px-3 bg-white dark:bg-[#0e1726]">
+                                            {{ 'Today, ' + formatDate('Chat', selectedUserMsgs.created_at) }}
+                                        </span>
                                     </h4>
                                 </div>
-                                <template v-if="selectedUser.historial_mensajes && selectedUser.historial_mensajes.length">
-                                    <div v-for="(message, index) in selectedUser.historial_mensajes" :key="index">
-                                        <div class="flex items-start gap-3" :class="{ 'justify-end': selectedUser.id_usuario === message.usuario_emisor }">
-                                            <div class="flex-none" :class="{ 'order-2': selectedUser.id_usuario === message.usuario_emisor }">
-                                                <template v-if="loginUser.id_usuario === message.usuario_emisor">
-                                                    <img :src="`/assets/images/${selectedUser.imagen_url}`" class="rounded-full h-10 w-10 object-cover" />
-                                                </template> 
-                                                <template v-if="loginUser.id_usuario !== message.usuario_emisor">
-                                                    <img :src="`/assets/images/${loginUser.imagen_url}`" class="rounded-full h-10 w-10 object-cover" />
+                                <template v-for="(chat, index) in selectedUserMsgs" :key="index">
+                                    <template v-if="chat?.message">
+                                        <div class="flex items-start gap-3" :class="{ 'justify-end': chat.sender === 'user' }">
+                                            <div class="flex-none" :class="{ 'order-2': chat.sender === 'user' }">
+                                                <template v-if="chat.sender === 'user'">
+                                                    <img :src="`${loginUser.image_url}`" class="rounded-full h-10 w-10 object-cover" />
+                                                </template>
+                                                <template v-if="chat.sender !== 'user'">
+                                                    <img :src="`${selectedUser.image_url}`" class="rounded-full h-10 w-10 object-cover" />
                                                 </template>
                                             </div>
                                             <div class="space-y-2">
@@ -322,27 +316,24 @@
                                                     <div
                                                         class="dark:bg-gray-800 p-4 py-2 rounded-md bg-black/10"
                                                         :class="
-                                                            message.usuario_emisor == selectedUser.id_usuario
+                                                            chat.sender === 'user'
                                                                 ? 'ltr:rounded-br-none rtl:rounded-bl-none !bg-primary text-white'
                                                                 : 'ltr:rounded-bl-none rtl:rounded-br-none'
                                                         "
                                                     >
-                                                        {{ message.mensaje }}
+                                                        {{ chat.message }}
                                                     </div>
                                                     <!-- EMOJI PARA REACCIONAR AL MENSAJE-->
-                                                    <!-- <div :class="{ hidden: selectedUser.id_usuario === message.usuario_emisor }">
-                                                        <icon-mood-smile class="hover:text-primary" />
-                                                    </div> -->
+                                                    <!-- <div :class="{ hidden: selectedUser.user_id === chat.bot_id }">
+                                                            <icon-mood-smile class="hover:text-primary" />
+                                                        </div> -->
                                                 </div>
-                                                <div
-                                                    class="text-xs text-white-dark"
-                                                    :class="{ 'ltr:text-right rtl:text-left': loginUser.id_usuario === message.usuario_emisor }"
-                                                >
-                                                    {{ message.hora ? message.hora : '5h ago' }}
+                                                <div class="text-xs text-white-dark" :class="{ 'ltr:text-right rtl:text-left': chat.sender === 'user' }">
+                                                    {{ chat.created_at ? formatDate('Chat', chat.created_at) : '' }}
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </template>
                                 </template>
                             </div>
                         </perfect-scrollbar>
@@ -351,9 +342,9 @@
                             <div class="sm:flex w-full space-x-3 rtl:space-x-reverse items-center">
                                 <div class="relative flex-1">
                                     <!-- INPUT DE MENSAJE -->
-                                    <perfect-scrollbar class=" max-h-36">
+                                    <perfect-scrollbar class="max-h-36">
                                         <textarea
-                                            class="form-textarea rounded-2xl border-0 bg-[#f4f4f4] pr-12 focus:outline-none py-2 resize-none min-h-[40px] max-h-[144px] scrollbar-none w-full scrollbar-none::webkit-scrollbar"
+                                            class="form-textarea rounded-2xl border-0 bg-[#f4f4f4] pr-12 focus:outline-none py-2 resize-none min-h-10 max-h-28 w-full scrollbar-none scrollbar-none::webkit-scrollbar"
                                             placeholder="Escribe un mensaje..."
                                             v-model="textMessage"
                                             @keyup.enter.exact="sendMessage()"
@@ -421,7 +412,7 @@
 </template>
 
 <script lang="ts" setup>
-    import { ref, computed, onMounted, watch } from 'vue';
+    import { ref, computed, onMounted, watch, reactive } from 'vue';
     import { useMeta } from '@/composables/use-meta';
 
     // ICONOS
@@ -451,11 +442,12 @@
     import IconGlobe from '@/components/icon/icon-globe.vue';
     import IconTrendingUp from '@/components/icon/icon-trending-up.vue';
     import IconBolt from '@/components/icon/icon-bolt.vue';
+    import { formatDate } from '@/mixins/generalfunctions';
 
     // STORES
     import { useAppStore } from '@/stores/index';
     import { useChatStore } from '@/stores/chatStore';
-    import { ChatUser } from '@/types/chat';
+    import { Bots, Chat } from '@/types/chat';
 
     useMeta({ title: 'Chat' });
 
@@ -464,34 +456,35 @@
     const isShowUserChat = ref(false);
     const isShowChatMenu = ref(false);
     const loginUser = ref({
-        id_usuario: 0,
-        nombre: 'Jordan Garcia',
-        imagen_url: 'jordi.jpeg',
+        user_id: 0,
+        name: 'Jordan Garcia',
+        image_url: '/assets/images/jordi.jpeg',
         designation: 'Software Developer',
     });
 
     onMounted(async () => {
-        chatStore.read();
-        console.log(chatStore.getAllChats);
-        contactList.value.unshift(...chatStore.getAllChats);
-
-        // Save and restore draft messages
+        await chatStore.readChats();
+        await chatStore.readBots();
+        contactList.value = chatStore.getBots;
+        chatList.value = chatStore.getChats;
+        // FIXME: EVITAR USAR WATCH
+        // Guarda y restaura los borradores de los mensajes
         watch(
-            () => selectedUser,
-            (newUser, oldUser) => {
+            () => selectedUser.value?.id,
+            (newBotId, oldBotId) => {
                 const textarea: any = document.querySelector('textarea');
 
-                // Save current draft before switching
-                if (oldUser && textarea) {
-                    draftMessages.value[oldUser.id_usuario] = {
+                // Guarda el borrador actual antes de cambiar
+                if (oldBotId && textarea) {
+                    draftMessages.value[oldBotId] = {
                         text: textMessage.value,
                         height: textarea.style.height,
                     };
                 }
 
-                // Restore draft if exists, otherwise reset
-                if (newUser) {
-                    const draft = draftMessages.value[newUser.id_usuario];
+                // RESTAURA EL BORRADOR SI EXISTE, SINO LO ELIMINA
+                if (newBotId) {
+                    const draft = draftMessages.value[newBotId];
                     if (draft) {
                         textMessage.value = draft.text;
                         if (textarea) {
@@ -508,7 +501,8 @@
         );
     });
 
-    const contactList = ref<ChatUser[]>([]);
+    const contactList = ref<Bots[]>([]);
+    const chatList = ref<Chat[]>([]);
 
     const draftMessages = ref<{ [key: string]: { text: string; height: string } }>({});
 
@@ -522,6 +516,7 @@
     const searchMessage = ref('');
     const textMessage = ref('');
     const selectedUser: any = ref(null);
+    const selectedUserMsgs: any = ref([]);
 
     const searchUsers = computed(() => {
         setTimeout(() => {
@@ -532,35 +527,45 @@
             }
         });
         return contactList.value.filter((d) => {
-            return d.nombre.toLowerCase().includes(searchUser.value);
+            return d.name.toLowerCase().includes(searchUser.value);
         });
     });
 
     const selectUser = (user: any) => {
         selectedUser.value = user;
+        const filteredMsgs = chatList.value.filter((chat) => chat.bot_id === user.id);
+        selectedUserMsgs.value = filteredMsgs;
         isShowUserChat.value = true;
         scrollToBottom();
         isShowChatMenu.value = false;
     };
 
-    const sendMessage = () => {
+    const sendMessage = async () => {
         if (textMessage.value.trim()) {
-            const user: any = contactList.value.find((d) => d.id_usuario === selectedUser.value.id_usuario);
-            user.historial_mensajes.push({
-                usuario_emisor: selectedUser.value.id_usuario,
-                mensaje: textMessage.value,
-                hora: 'Just now',
-            });
-            // Clear draft when message is sent
-            if (selectedUser.value) {
-                delete draftMessages.value[selectedUser.value.id_usuario];
-            }
+            const newMessage: Partial<Chat> = {
+                bot_id: selectedUser.value?.id,
+                user_id: loginUser.value.user_id,
+                message: textMessage.value,
+                created_at: new Date().toISOString(),
+                message_type: 'text',
+                sender: 'user',
+            };
+
+            // MUESTRA EL MENSAJE ENVIADO EN LA UI
+            selectedUserMsgs.value = [...(selectedUserMsgs.value || []), newMessage as Chat];
+
+            // LIMPIA LA TEXTAREA Y EL BORRADOR
             textMessage.value = '';
-            const textarea: any = document.querySelector('textarea');
-            if (textarea) {
-                textarea.style.height = '40px';
+            if (selectedUser.value?.id) {
+                delete draftMessages.value[selectedUser.value.id];
             }
+
+            const textarea: any = document.querySelector('textarea');
+            if (textarea) textarea.style.height = '40px';
+
             scrollToBottom();
+
+           
         }
     };
 
@@ -576,11 +581,7 @@
 </script>
 
 <style>
-    .message-input-scrollbar {
-        max-height: 144px;
-    }
-
-    /* Hide default scrollbar */
+    /* ESCONDE LA SCROLLBAR POR DEFECTO */
     .scrollbar-none {
         scrollbar-width: none;
         -ms-overflow-style: none;

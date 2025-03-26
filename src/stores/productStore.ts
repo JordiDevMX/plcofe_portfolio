@@ -31,7 +31,7 @@ export const useProductsStore = defineStore('products', {
                 this.isLoading = true;
                 const modalStore = useModalStore();
                 const data = await solicitudServidor({
-                    method: 'get',
+                    method: 'GET',
                     url: `/api/productos`,
                     params: { ...filters },
                 });
@@ -43,7 +43,7 @@ export const useProductsStore = defineStore('products', {
         // Crear nuevo Producto
         async newProduct(data: any): Promise<any> {
             const response = await solicitudServidor({
-                method: 'post',
+                method: 'POST',
                 url: '/api/productos',
                 data: data,
             });
