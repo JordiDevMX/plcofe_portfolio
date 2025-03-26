@@ -8,7 +8,7 @@
                 <div class="flex justify-between items-center">
                     <div class="flex items-center">
                         <div class="flex-shrink-0 relative">
-                            <img src="/assets/images/jordi.jpeg" class="rounded-full h-12 w-12 object-cover" />
+                            <img :src="`${loginUser.image_url || '/assets/images/user-profile.jpeg'}`" class="rounded-full h-12 w-12 object-cover" />
                             <!-- INDICADOR DE USUARIO ACTIVO EN PANEL-->
                             <!-- <template v-if="person.active">
                                 <div class="absolute bottom-0 ltr:right-0 rtl:left-0">
@@ -17,8 +17,8 @@
                             </template> -->
                         </div>
                         <div class="mx-3">
-                            <p class="mb-1 font-semibold">Jordan Garcia</p>
-                            <p class="text-xs text-white-dark">Software Developer</p>
+                            <p class="mb-1 font-semibold">{{ loginUser.name || 'Usuario Logueado' }}</p>
+                            <p class="text-xs text-white-dark">{{ loginUser.designation || 'PLLCO Employee' }}</p>
                         </div>
                     </div>
                 </div>
@@ -67,14 +67,16 @@
                                 class="w-full flex justify-between items-center p-2 hover:bg-gray-100 dark:hover:bg-[#050b14] rounded-md dark:hover:text-primary hover:text-primary"
                                 :class="{
                                     'bg-gray-100 dark:bg-[#050b14] dark:text-primary text-primary':
-                                        selectedUserMsgs && selectedUserMsgs.user_id === person.user_id,
+                                        selectedUser && selectedUser.id === person.id,
                                 }"
                                 @click="selectUser(person)"
                             >
+                            <!-- PREVIEW DEL CHAT -->
                                 <div class="flex-1">
                                     <div class="flex items-center">
                                         <div class="flex-shrink-0 relative">
-                                            <img :src="`${person.image_url}`" class="rounded-full h-12 w-12 object-cover" />
+                                            <!-- FIXME: SE NECESITA USAR UNA IMAGEN DE BOT POR DEFECTO REAL -->
+                                            <img :src="`${person.image_url || 'https://static.vecteezy.com/system/resources/previews/021/059/825/large_2x/chatgpt-logo-chat-gpt-icon-on-green-background-free-vector.jpg'}`" class="rounded-full h-12 w-12 object-cover" />
                                             <!-- INDICADOR DE USUARIO ACTIVO EN PANEL-->
                                             <!-- <template v-if="person.active">
                                                 <div class="absolute bottom-0 ltr:right-0 rtl:left-0">
@@ -83,13 +85,13 @@
                                             </template> -->
                                         </div>
                                         <div class="mx-3 ltr:text-left rtl:text-right">
-                                            <p class="mb-1 font-semibold">{{ person.name }}</p>
-                                            <p class="text-xs text-white-dark truncate max-w-[185px]">{{ person.last_message }}</p>
+                                            <p class="mb-1 font-semibold">{{ person.name || 'Usuario Receptor' }}</p>
+                                            <p class="text-xs text-white-dark truncate max-w-[185px]">{{ person.last_message || 'Mensajes No Encontrados' }}</p>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="font-semibold whitespace-nowrap text-[9px] text-white-dark dark:text-gray-500">
-                                    <p>{{ formatDate('Chat', formatDate('Chat', person.created_at)) }}</p>
+                                    <p>{{ formatDate('Chat', formatDate('Chat', person.created_at)) || 'Hora no encontrada' }}</p>
                                 </div>
                             </button>
                         </template>
@@ -264,14 +266,15 @@
                                     <icon-menu />
                                 </button>
                                 <div class="relative flex-none">
-                                    <img :src="`${selectedUser.image_url}`" class="rounded-full w-10 h-10 sm:h-12 sm:w-12 object-cover" />
+                                    <!-- FIXME: SE NECESITA USAR UNA IMAGEN POR DEFECTO REAL -->
+                                    <img :src="`${selectedUser.image_url || 'https://static.vecteezy.com/system/resources/previews/021/059/825/large_2x/chatgpt-logo-chat-gpt-icon-on-green-background-free-vector.jpg'}`" class="rounded-full w-10 h-10 sm:h-12 sm:w-12 object-cover" />
                                     <!-- INDICADOR DE USUARIO ACTIVO EN CHAT SELECCIONADO-->
                                     <!-- <div class="absolute bottom-0 ltr:right-0 rtl:left-0">
                                         <div class="w-4 h-4 bg-success rounded-full"></div>
                                     </div> -->
                                 </div>
                                 <div class="mx-3">
-                                    <p class="font-semibold">{{ selectedUser.name }}</p>
+                                    <p class="font-semibold">{{ selectedUser.name || 'Usuario Receptor' }}</p>
                                     <!-- INDICADOR DE SI EL USUARIO ESTA ACTIVO O FUE VISTO POR ULTIMA VEZ A LAS...-->
                                     <!-- <p class="text-white-dark text-xs">
                                         {{ selectedUser.active ? 'Active now' : 'Last seen at ' + selectedUser.hora }}
@@ -296,7 +299,7 @@
                                 <div class="block m-6 mt-0">
                                     <h4 class="text-xs text-center border-b border-[#f4f4f4] dark:border-gray-800 relative">
                                         <span class="relative top-2 px-3 bg-white dark:bg-[#0e1726]">
-                                            {{ 'Today, ' + formatDate('Chat', selectedUserMsgs.created_at) }}
+                                            {{ formatDate('Chat', selectedUserMsgs[0].timestamp) || 'Hora no encontrada' }}
                                         </span>
                                     </h4>
                                 </div>
@@ -304,11 +307,13 @@
                                     <template v-if="chat?.message">
                                         <div class="flex items-start gap-3" :class="{ 'justify-end': chat.sender === 'user' }">
                                             <div class="flex-none" :class="{ 'order-2': chat.sender === 'user' }">
+                                                <!-- FIXME: SE NECESITA USAR UNA IMAGEN DE USUARIO POR DEFECTO REAL-->
                                                 <template v-if="chat.sender === 'user'">
-                                                    <img :src="`${loginUser.image_url}`" class="rounded-full h-10 w-10 object-cover" />
+                                                    <img :src="`${loginUser.image_url || '/assets/images/user-profile.jpeg'}`" class="rounded-full h-10 w-10 object-cover" />
                                                 </template>
+                                                <!-- FIXME: SE NECESITA USAR UNA IMAGEN DE RECIPIENTE POR DEFECTO REAL -->
                                                 <template v-if="chat.sender !== 'user'">
-                                                    <img :src="`${selectedUser.image_url}`" class="rounded-full h-10 w-10 object-cover" />
+                                                    <img :src="`${selectedUser.image_url || 'https://static.vecteezy.com/system/resources/previews/021/059/825/large_2x/chatgpt-logo-chat-gpt-icon-on-green-background-free-vector.jpg'}`" class="rounded-full h-10 w-10 object-cover" />
                                                 </template>
                                             </div>
                                             <div class="space-y-2">
@@ -321,15 +326,15 @@
                                                                 : 'ltr:rounded-bl-none rtl:rounded-br-none'
                                                         "
                                                     >
-                                                        {{ chat.message }}
+                                                        {{ chat.message || 'Mensaje no encontrado' }}
                                                     </div>
                                                     <!-- EMOJI PARA REACCIONAR AL MENSAJE-->
-                                                    <!-- <div :class="{ hidden: selectedUser.user_id === chat.bot_id }">
+                                                    <!-- <div :class="{ hidden: selectedUser.user_id === chat.id }">
                                                             <icon-mood-smile class="hover:text-primary" />
                                                         </div> -->
                                                 </div>
                                                 <div class="text-xs text-white-dark" :class="{ 'ltr:text-right rtl:text-left': chat.sender === 'user' }">
-                                                    {{ chat.created_at ? formatDate('Chat', chat.created_at) : '' }}
+                                                    {{ chat.timestamp ? formatDate('Chat', chat.timestamp) : 'Hora no encontrada' }}
                                                 </div>
                                             </div>
                                         </div>
@@ -386,21 +391,21 @@
                                         <IconFile class="w-5 h-5" />
                                     </button>
                                     <!-- BUSCAR EN INTERNET -->
-                                    <button
+                                    <!-- <button
                                         type="button"
                                         title="Buscar En Internet"
                                         class="bg-[#f4f4f4] dark:bg-[#1b2e4b] hover:bg-primary-light rounded-md p-2 hover:text-primary"
                                     >
                                         <IconGlobe class="w-5 h-5" />
-                                    </button>
+                                    </button> -->
                                     <!-- MODO RAZONAMIENTO -->
-                                    <button
+                                    <!-- <button
                                         type="button"
                                         title="Modo Razonamiento"
                                         class="bg-[#f4f4f4] dark:bg-[#1b2e4b] hover:bg-primary-light rounded-md p-2 hover:text-primary"
                                     >
                                         <IconBolt class="w-5 h-5" />
-                                    </button>
+                                    </button> -->
                                 </div>
                             </div>
                         </div>
@@ -508,6 +513,7 @@
 
     const autoResize = () => {
         const textarea: any = document.querySelector('textarea');
+        if (!textarea) return;
         textarea.style.height = 'auto';
         textarea.style.height = textarea.scrollHeight + 'px';
     };
@@ -515,8 +521,17 @@
     const searchUser = ref('');
     const searchMessage = ref('');
     const textMessage = ref('');
-    const selectedUser: any = ref(null);
-    const selectedUserMsgs: any = ref([]);
+    const selectedUser = ref<Bots>({
+        id: 0,
+        user_id: 0,
+        name: '',
+        description: '',
+        created_at: '',
+        image_url: '',
+        last_message: '',
+        last_message_time: '',
+    });
+    const selectedUserMsgs = ref<Chat[]>([]);
 
     const searchUsers = computed(() => {
         setTimeout(() => {
@@ -532,9 +547,11 @@
     });
 
     const selectUser = (user: any) => {
+        console.log('Selected User:', user);
         selectedUser.value = user;
-        const filteredMsgs = chatList.value.filter((chat) => chat.bot_id === user.id);
+        const filteredMsgs = chatList.value.filter((chat) => chat.sender === "user" || chat.sender === "bot");
         selectedUserMsgs.value = filteredMsgs;
+        console.log('Selected User Messages:', selectedUserMsgs.value);
         isShowUserChat.value = true;
         scrollToBottom();
         isShowChatMenu.value = false;
@@ -543,18 +560,17 @@
     const sendMessage = async () => {
         if (textMessage.value.trim()) {
             const newMessage: Partial<Chat> = {
-                bot_id: selectedUser.value?.id,
-                user_id: loginUser.value.user_id,
-                message: textMessage.value,
-                created_at: new Date().toISOString(),
-                message_type: 'text',
+                id: selectedUser.value?.id,
                 sender: 'user',
+                message: textMessage.value,
+                message_type: 'text',
+                timestamp: new Date().toISOString(),
             };
 
             // MUESTRA EL MENSAJE ENVIADO EN LA UI
             selectedUserMsgs.value = [...(selectedUserMsgs.value || []), newMessage as Chat];
 
-            // LIMPIA LA TEXTAREA Y EL BORRADOR
+            // LIMPIA EL TEXTAREA Y EL BORRADOR
             textMessage.value = '';
             if (selectedUser.value?.id) {
                 delete draftMessages.value[selectedUser.value.id];
@@ -564,8 +580,6 @@
             if (textarea) textarea.style.height = '40px';
 
             scrollToBottom();
-
-           
         }
     };
 

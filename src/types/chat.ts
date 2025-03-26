@@ -18,10 +18,8 @@ export interface Bots {
 
 export interface Chat {
     id: number;
-    bot_id: number;
-    user_id: number;
-    message: string;
     sender: string;
+    message: string;
     message_type: string;
-    created_at: string;
+    timestamp: string;
 }
