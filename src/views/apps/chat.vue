@@ -590,7 +590,8 @@
     });
 
     const selectUser = async (user: any) => {
-        
+        // LIMPIA EL CHAT ANTERIOR
+        chatStore.chat = [];
         openLoadingModal();
         await chatStore.readChats(user.id);
         selectedUser.value = user;
@@ -613,7 +614,7 @@
             };
 
             // MUESTRA EL MENSAJE ENVIADO EN LA UI
-            chatStore.getChats.push(newMessage);
+            chatStore.chat.push(newMessage);
 
             // LIMPIA EL TEXTAREA Y EL BORRADOR
             textMessage.value = '';
@@ -627,7 +628,7 @@
             scrollToBottom();
             const response = await chatStore.sendMessageAPI(newMessage.message, selectedUser.value?.id);
             if (response) {
-                chatStore.getChats.push(response as Chats);
+                chatStore.chat.push(response as Chats);
             }
         }
     };
