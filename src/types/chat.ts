@@ -1,6 +1,6 @@
 export interface ChatState {
     bots: Bots[];
-    chat: Chat[];
+    chat: Chats[];
     isLoading: boolean;
     url: string;
 }
@@ -16,7 +16,7 @@ export interface Bots {
     last_message_time: string;
 }
 
-export interface Chat {
+export interface Chats {
     id: number;
     sender: string;
     message: string;

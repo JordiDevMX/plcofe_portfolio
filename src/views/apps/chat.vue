@@ -66,17 +66,22 @@
                                 type="button"
                                 class="w-full flex justify-between items-center p-2 hover:bg-gray-100 dark:hover:bg-[#050b14] rounded-md dark:hover:text-primary hover:text-primary"
                                 :class="{
-                                    'bg-gray-100 dark:bg-[#050b14] dark:text-primary text-primary':
-                                        selectedUser && selectedUser.id === person.id,
+                                    'bg-gray-100 dark:bg-[#050b14] dark:text-primary text-primary': selectedUser && selectedUser.id === person.id,
                                 }"
                                 @click="selectUser(person)"
                             >
-                            <!-- PREVIEW DEL CHAT -->
+                                <!-- PREVIEW DEL CHAT -->
                                 <div class="flex-1">
                                     <div class="flex items-center">
                                         <div class="flex-shrink-0 relative">
                                             <!-- FIXME: SE NECESITA USAR UNA IMAGEN DE BOT POR DEFECTO REAL -->
-                                            <img :src="`${person.image_url || 'https://static.vecteezy.com/system/resources/previews/021/059/825/large_2x/chatgpt-logo-chat-gpt-icon-on-green-background-free-vector.jpg'}`" class="rounded-full h-12 w-12 object-cover" />
+                                            <img
+                                                :src="`${
+                                                    person.image_url ||
+                                                    'https://static.vecteezy.com/system/resources/previews/021/059/825/large_2x/chatgpt-logo-chat-gpt-icon-on-green-background-free-vector.jpg'
+                                                }`"
+                                                class="rounded-full h-12 w-12 object-cover"
+                                            />
                                             <!-- INDICADOR DE USUARIO ACTIVO EN PANEL-->
                                             <!-- <template v-if="person.active">
                                                 <div class="absolute bottom-0 ltr:right-0 rtl:left-0">
@@ -275,7 +280,7 @@
                     </div>
                 </template>
                 <!-- INTERFAZ DEL CHAT SELECCIONADO -->
-                <template v-if="isShowUserChat && selectedUserMsgs && selectedUser">
+                <template v-if="isShowUserChat && chatStore.getChats && selectedUser">
                     <div class="relative h-full">
                         <div class="flex justify-between items-center p-4">
                             <!-- CHAT SELECCIONADO: IMAGEN Y NOMBRE -->
@@ -285,7 +290,13 @@
                                 </button>
                                 <div class="relative flex-none">
                                     <!-- FIXME: SE NECESITA USAR UNA IMAGEN POR DEFECTO REAL -->
-                                    <img :src="`${selectedUser.image_url || 'https://static.vecteezy.com/system/resources/previews/021/059/825/large_2x/chatgpt-logo-chat-gpt-icon-on-green-background-free-vector.jpg'}`" class="rounded-full w-10 h-10 sm:h-12 sm:w-12 object-cover" />
+                                    <img
+                                        :src="`${
+                                            selectedUser.image_url ||
+                                            'https://static.vecteezy.com/system/resources/previews/021/059/825/large_2x/chatgpt-logo-chat-gpt-icon-on-green-background-free-vector.jpg'
+                                        }`"
+                                        class="rounded-full w-10 h-10 sm:h-12 sm:w-12 object-cover"
+                                    />
                                     <!-- INDICADOR DE USUARIO ACTIVO EN CHAT SELECCIONADO-->
                                     <!-- <div class="absolute bottom-0 ltr:right-0 rtl:left-0">
                                         <div class="w-4 h-4 bg-success rounded-full"></div>
@@ -311,51 +322,62 @@
                         </div>
                         <!-- RAYITA GRIS QUE SEPARA EL USUARIO CON EL QUE SE ESTA CHATEANDO DE EL HISTORIAL DE CHATS -->
                         <div class="h-px w-full border-b border-[#e0e6ed] dark:border-[#1b2e4b]"></div>
-                        <!-- CHAT ACTUAL -->
+                        <!-- HISTORIAL DE MENSAJES DEL CHAT ACTUAL -->
                         <perfect-scrollbar class="relative h-[calc(100vh_-_380px)] sm:h-[calc(100vh_-_300px)] chat-conversation-box pb-20">
                             <div class="space-y-5 p-4 sm:pb-0 pb-[68px] sm:min-h-[300px] min-h-[400px]">
                                 <div class="block m-6 mt-0">
                                     <h4 class="text-xs text-center border-b border-[#f4f4f4] dark:border-gray-800 relative">
                                         <span class="relative top-2 px-3 bg-white dark:bg-[#0e1726]">
-                                            {{ formatDate('Chat', selectedUserMsgs[0].timestamp) || 'Hora no encontrada' }}
+                                            {{ formatDate('Chat', selectedUser.created_at) || 'Hora no encontrada' }}
                                         </span>
                                     </h4>
                                 </div>
-                                <template v-for="(chat, index) in selectedUserMsgs" :key="index">
-                                    <template v-if="chat?.message">
-                                        <div class="flex items-start gap-3" :class="{ 'justify-end': chat.sender === 'user' }">
-                                            <div class="flex-none" :class="{ 'order-2': chat.sender === 'user' }">
-                                                <!-- FIXME: SE NECESITA USAR UNA IMAGEN DE USUARIO POR DEFECTO REAL-->
-                                                <template v-if="chat.sender === 'user'">
-                                                    <img :src="`${loginUser.image_url || '/assets/images/user-profile.jpeg'}`" class="rounded-full h-10 w-10 object-cover" />
-                                                </template>
-                                                <!-- FIXME: SE NECESITA USAR UNA IMAGEN DE RECIPIENTE POR DEFECTO REAL -->
-                                                <template v-if="chat.sender !== 'user'">
-                                                    <img :src="`${selectedUser.image_url || 'https://static.vecteezy.com/system/resources/previews/021/059/825/large_2x/chatgpt-logo-chat-gpt-icon-on-green-background-free-vector.jpg'}`" class="rounded-full h-10 w-10 object-cover" />
-                                                </template>
-                                            </div>
-                                            <div class="space-y-2">
-                                                <div class="flex items-center gap-3">
-                                                    <div
-                                                        class="dark:bg-gray-800 p-4 py-2 rounded-md bg-black/10"
-                                                        :class="
-                                                            chat.sender === 'user'
-                                                                ? 'ltr:rounded-br-none rtl:rounded-bl-none !bg-primary text-white'
-                                                                : 'ltr:rounded-bl-none rtl:rounded-br-none'
-                                                        "
-                                                    >
-                                                        {{ chat.message || 'Mensaje no encontrado' }}
+                                <template v-if="chatStore.getChats && chatStore.getChats.length">
+                                    <template v-for="(chat, index) in chatStore.getChats" :key="index">
+                                        <template v-if="chat?.message">
+                                            <div class="flex items-start gap-3" :class="{ 'justify-end': chat.sender === 'user' }">
+                                                <div class="flex-none" :class="{ 'order-2': chat.sender === 'user' }">
+                                                    <!-- FIXME: SE NECESITA USAR UNA IMAGEN DE USUARIO POR DEFECTO REAL-->
+                                                    <template v-if="chat.sender === 'user'">
+                                                        <img
+                                                            :src="`${loginUser.image_url || '/assets/images/user-profile.jpeg'}`"
+                                                            class="rounded-full h-10 w-10 object-cover"
+                                                        />
+                                                    </template>
+                                                    <!-- FIXME: SE NECESITA USAR UNA IMAGEN DE RECIPIENTE POR DEFECTO REAL -->
+                                                    <template v-if="chat.sender !== 'user'">
+                                                        <img
+                                                            :src="`${
+                                                                selectedUser.image_url ||
+                                                                'https://static.vecteezy.com/system/resources/previews/021/059/825/large_2x/chatgpt-logo-chat-gpt-icon-on-green-background-free-vector.jpg'
+                                                            }`"
+                                                            class="rounded-full h-10 w-10 object-cover"
+                                                        />
+                                                    </template>
+                                                </div>
+                                                <div class="space-y-2">
+                                                    <div class="flex items-center gap-3">
+                                                        <div
+                                                            class="dark:bg-gray-800 p-4 py-2 rounded-md bg-black/10"
+                                                            :class="
+                                                                chat.sender === 'user'
+                                                                    ? 'ltr:rounded-br-none rtl:rounded-bl-none !bg-primary text-white'
+                                                                    : 'ltr:rounded-bl-none rtl:rounded-br-none'
+                                                            "
+                                                        >
+                                                            {{ chat.message || 'Mensaje no encontrado' }}
+                                                        </div>
+                                                        <!-- EMOJI PARA REACCIONAR AL MENSAJE-->
+                                                        <!-- <div :class="{ hidden: selectedUser.user_id === chat.id }">
+                                                                <icon-mood-smile class="hover:text-primary" />
+                                                            </div> -->
                                                     </div>
-                                                    <!-- EMOJI PARA REACCIONAR AL MENSAJE-->
-                                                    <!-- <div :class="{ hidden: selectedUser.user_id === chat.id }">
-                                                            <icon-mood-smile class="hover:text-primary" />
-                                                        </div> -->
-                                                </div>
-                                                <div class="text-xs text-white-dark" :class="{ 'ltr:text-right rtl:text-left': chat.sender === 'user' }">
-                                                    {{ chat.timestamp ? formatDate('Chat', chat.timestamp) : 'Hora no encontrada' }}
+                                                    <div class="text-xs text-white-dark" :class="{ 'ltr:text-right rtl:text-left': chat.sender === 'user' }">
+                                                        {{ chat.timestamp ? formatDate('Chat', chat.timestamp) : 'Hora no encontrada' }}
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
+                                        </template>
                                     </template>
                                 </template>
                             </div>
@@ -370,7 +392,7 @@
                                             class="form-textarea rounded-2xl border-0 bg-[#f4f4f4] pr-12 focus:outline-none py-2 resize-none min-h-10 max-h-28 w-full scrollbar-none scrollbar-none::webkit-scrollbar"
                                             placeholder="Escribe un mensaje..."
                                             v-model="textMessage"
-                                            @keyup.enter.exact="sendMessage()"
+                                            @keydown.enter.exact="sendMessage"
                                             @input="autoResize"
                                         ></textarea>
                                     </perfect-scrollbar>
@@ -382,7 +404,7 @@
                                         type="button"
                                         class="absolute ltr:right-4 rtl:left-4 top-1/2 -translate-y-1/2 hover:text-primary"
                                         title="Enviar Mensaje"
-                                        @click="sendMessage()"
+                                        @click="sendMessage"
                                     >
                                         <IconSend class="w-5 h-5" />
                                     </button>
@@ -432,9 +454,7 @@
             </div>
         </div>
     </div>
-    <ModalWindow ref="modalLoading" is-loading-modal="true"
-        
-    />
+    <ModalWindow ref="modalLoading" is-loading-modal="true" />
 </template>
 
 <script lang="ts" setup>
@@ -474,7 +494,7 @@
     // STORES
     import { useAppStore } from '@/stores/index';
     import { useChatStore } from '@/stores/chatStore';
-    import { Bots, Chat } from '@/types/chat';
+    import { Bots, Chats } from '@/types/chat';
 
     useMeta({ title: 'Chat' });
 
@@ -493,14 +513,11 @@
     const modalLoading = ref<InstanceType<typeof ModalWindow> | null>(null);
     const openLoadingModal = () => modalLoading.value?.open();
     const closeLoadingModal = () => modalLoading.value?.close();
-    
 
     onMounted(async () => {
         openLoadingModal();
-        await chatStore.readChats();
         await chatStore.readBots();
-        contactList.value = chatStore.getBots;
-        chatList.value = chatStore.getChats;
+
         closeLoadingModal();
         // FIXME: EVITAR USAR WATCH
         // Guarda y restaura los borradores de los mensajes
@@ -536,9 +553,6 @@
         );
     });
 
-    const contactList = ref<Bots[]>([]);
-    const chatList = ref<Chat[]>([]);
-
     const draftMessages = ref<{ [key: string]: { text: string; height: string } }>({});
 
     const autoResize = () => {
@@ -561,7 +575,6 @@
         last_message: '',
         last_message_time: '',
     });
-    const selectedUserMsgs = ref<Chat[]>([]);
 
     const searchUsers = computed(() => {
         setTimeout(() => {
@@ -571,25 +584,27 @@
                 element.behavior = 'smooth';
             }
         });
-        return contactList.value.filter((d) => {
+        return chatStore.getBots.filter((d) => {
             return d.name.toLowerCase().includes(searchUser.value);
         });
     });
 
-    const selectUser = (user: any) => {
-        console.log('Selected User:', user);
+    const selectUser = async (user: any) => {
+        
+        openLoadingModal();
+        await chatStore.readChats(user.id);
         selectedUser.value = user;
-        const filteredMsgs = chatList.value.filter((chat) => chat.sender === "user" || chat.sender === "bot");
-        selectedUserMsgs.value = filteredMsgs;
-        console.log('Selected User Messages:', selectedUserMsgs.value);
+
         isShowUserChat.value = true;
         scrollToBottom();
         isShowChatMenu.value = false;
+        closeLoadingModal();
     };
 
     const sendMessage = async () => {
+        // ELIMINA ESPACIOS EN BLANCO Y EVITA QUE SE ENVIE UN MENSAJE SI EL TEXT AREA ESTA VACIO
         if (textMessage.value.trim()) {
-            const newMessage: Partial<Chat> = {
+            const newMessage: Chats = {
                 id: selectedUser.value?.id,
                 sender: 'user',
                 message: textMessage.value,
@@ -598,7 +613,7 @@
             };
 
             // MUESTRA EL MENSAJE ENVIADO EN LA UI
-            selectedUserMsgs.value = [...(selectedUserMsgs.value || []), newMessage as Chat];
+            chatStore.getChats.push(newMessage);
 
             // LIMPIA EL TEXTAREA Y EL BORRADOR
             textMessage.value = '';
@@ -610,6 +625,10 @@
             if (textarea) textarea.style.height = '40px';
 
             scrollToBottom();
+            const response = await chatStore.sendMessageAPI(newMessage.message, selectedUser.value?.id);
+            if (response) {
+                chatStore.getChats.push(response as Chats);
+            }
         }
     };
 
