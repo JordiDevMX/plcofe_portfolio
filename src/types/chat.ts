@@ -1,7 +1,6 @@
 export interface ChatState {
     bots: Bots[];
     chat: Chats[];
-    isLoading: boolean;
     url: string;
 }
 

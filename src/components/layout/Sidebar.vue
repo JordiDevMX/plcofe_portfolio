@@ -137,7 +137,7 @@
                                         @click="activeDropdown === 'invoice' ? (activeDropdown = null) : (activeDropdown = 'invoice')"
                                     >
                                         <div class="flex items-center">
-                                            <icon-menu-invoice class="group-hover:!text-primary shrink-0" />
+                                            <icon-menu-apps class="group-hover:!text-primary shrink-0" />
 
                                             <span class="ltr:pl-3 rtl:pr-3 text-black dark:text-[#506690] dark:group-hover:text-white-dark">Apps</span>
                                         </div>
@@ -148,7 +148,18 @@
                                     <vue-collapsible :isOpen="activeDropdown === 'invoice'">
                                         <ul class="sub-menu text-gray-500">
                                             <li>
-                                                <router-link to="/Apps/Chats" @click="toggleMobileMenu">Chats</router-link>
+                                                <router-link to="/apps/chats" class="group" @click="toggleMobileMenu">
+                                                    <div class="flex items-center">
+                                                        <IconChat class="group-hover:!text-primary shrink-0" />
+
+                                                        <span class="ltr:pl-3 rtl:pr-3">
+                                                            {{ $t('chat') }}
+                                                        </span>
+                                                    </div>
+                                                </router-link>
+                                            </li>
+                                            <li>
+                                                <router-link to="/Apps/AITraining" @click="toggleMobileMenu">{{ $t('ai_training') }}</router-link>
                                             </li>
                                         </ul>
                                     </vue-collapsible>
@@ -175,6 +186,8 @@
     import IconMenuInvoice from '@/components/icon/menu/icon-menu-invoice.vue';
     import IconCaretDown from '@/components/icon/icon-caret-down.vue';
     import IconMenuCalendar from '@/components/icon/menu/icon-menu-calendar.vue';
+    import IconChat from '@/components/icon/menu/icon-menu-chat.vue';
+    import iconMenuApps from '../icon/menu/icon-menu-apps.vue';
 
     const store = useAppStore();
     const activeDropdown: any = ref('');

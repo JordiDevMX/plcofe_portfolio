@@ -15,20 +15,19 @@ export const useProductsStore = defineStore('products', {
             page: 1,
             per_page: 10,
         } as productsFilters,
-        isLoading: false,
+        
     }),
     getters: {
         getAllProducts: (state): any => state.dataProducts?.products.data,
         getCurrentPage: (state): number => state.dataProducts?.products.current_page,
         getPerPage: (state): number => state.dataProducts?.products.per_page,
         getFilters: (state): object => state.filters,
-        getIsLoading: (state): boolean => state.isLoading,
+        
     },
     actions: {
         // Obtener Listado de Productos
         async readProducts(filters = {}): Promise<void> {
             try {
-                this.isLoading = true;
                 const modalStore = useModalStore();
                 const data = await solicitudServidor({
                     method: 'GET',
@@ -36,9 +35,11 @@ export const useProductsStore = defineStore('products', {
                     params: { ...filters },
                 });
                 modalStore.showHideDialog('hide');
-                this.isLoading = false;
                 this.dataProducts.products = data;
-            } catch (error) {}
+            } catch (error) {
+                console.error(`Un error ha ocurrido: ${error}`);
+                
+            }
         },
         // Crear nuevo Producto
         async newProduct(data: any): Promise<any> {

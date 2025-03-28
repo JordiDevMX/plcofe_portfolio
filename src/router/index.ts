@@ -20,6 +20,7 @@ import EstadosOrden from '@/views/catalogs/Estados-orden.vue';
 import Subcategorias from '@/views/catalogs/Subcategorias.vue';
 import TiposOrdenes from '@/views/catalogs/TiposOrdenes.vue';
 import chat from '@/views/apps/chat.vue';
+import AITraining from '@/views/apps/AITraining.vue';
 
 const routes: RouteRecordRaw[] = [
     // dashboard
@@ -102,16 +103,23 @@ const routes: RouteRecordRaw[] = [
     },
     {
         path: '/Catalog/Subcategories',
+        name: 'Subcategories',
         component: Subcategorias,
     },
     {
         path: '/Catalog/Order-Types',
+        name: 'order-types',
         component: TiposOrdenes,
     },
     {
         path: '/Apps/Chats',
         name: 'Chats',
         component: chat,
+    },
+    {
+        path: '/Apps/AITraining',
+        name: 'AITraining',
+        component: AITraining,
     },
 ];
 

@@ -3,7 +3,7 @@ export interface ProductState {
         products: productsData;
     };
     filters: productsFilters;
-    isLoading: boolean;
+    
 }
 export interface productsData {
     current_page: number;

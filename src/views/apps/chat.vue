@@ -1,6 +1,11 @@
 <template>
     <div>
-        <div class="flex gap-5 relative sm:h-[calc(100vh_-_150px)] h-full sm:min-h-0" :class="{ 'min-h-[999px]': isShowChatMenu }">
+        <ul class="flex space-x-2 rtl:space-x-reverse">
+            <li>
+                <router-link to="/Apps/Chats" class="hover:underline">Apps / {{ $t('chat') }}</router-link>
+            </li>
+        </ul>
+        <div class="flex pt-2 space-y-4 gap-5 relative sm:h-[calc(100vh_-_150px)] h-full sm:min-h-0" :class="{ 'min-h-[999px]': isShowChatMenu }">
             <div
                 class="shadow-md dark:shadow-md border border-gray-100 dark:border-slate-700 panel p-4 flex-none max-w-xs w-full absolute xl:relative z-10 space-y-4 h-full hidden xl:block overflow-hidden"
                 :class="isShowChatMenu && '!block !overflow-y-auto'"
@@ -415,21 +420,21 @@
                                         <IconMicrophoneOff />
                                     </button> -->
                                     <!-- ENVIAR IMAGEN -->
-                                    <button
+                                    <!-- <button
                                         type="button"
                                         title="Enviar Imagen"
                                         class="bg-[#f4f4f4] dark:bg-[#1b2e4b] hover:bg-primary-light rounded-md p-2 hover:text-primary"
                                     >
                                         <IconGallery class="w-5 h-5" />
-                                    </button>
+                                    </button> -->
                                     <!-- ENVIAR ARCHIVO -->
-                                    <button
+                                    <!-- <button
                                         type="button"
                                         title="Enviar Archivo"
                                         class="bg-[#f4f4f4] dark:bg-[#1b2e4b] hover:bg-primary-light rounded-md p-2 hover:text-primary"
                                     >
                                         <IconFile class="w-5 h-5" />
-                                    </button>
+                                    </button> -->
                                     <!-- BUSCAR EN INTERNET -->
                                     <!-- <button
                                         type="button"

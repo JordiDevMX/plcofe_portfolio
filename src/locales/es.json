@@ -22,7 +22,7 @@
     "more": "Más",
     "finance": "Finanzas",
     "crypto": "Cripto",
-    "chat": "charlar",
+    "chat": "Chat",
     "mailbox": "buzón",
     "todo_list": "lista de quehaceres",
     "notes": "Nota",
@@ -135,5 +135,6 @@
     "subcategory": "Subcategoría",
     "order_types": "Tipos de Ordenes",
     "reports": "Reportes",
-    "orders/budget": "Ordenes/Cotizaciones"
+    "orders/budget": "Ordenes/Cotizaciones",
+    "ai_training": "Entrenamiento de IAs"
 }
