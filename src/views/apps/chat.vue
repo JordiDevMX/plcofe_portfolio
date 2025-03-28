@@ -79,7 +79,6 @@
                                 <div class="flex-1">
                                     <div class="flex items-center">
                                         <div class="flex-shrink-0 relative">
-                                            <!-- FIXME: SE NECESITA USAR UNA IMAGEN DE BOT POR DEFECTO REAL -->
                                             <img
                                                 :src="`${
                                                     person.image_url ||
@@ -95,13 +94,13 @@
                                             </template> -->
                                         </div>
                                         <div class="mx-3 ltr:text-left rtl:text-right">
-                                            <p class="mb-1 font-semibold">{{ person.name || 'Usuario Receptor' }}</p>
-                                            <p class="text-xs text-white-dark truncate max-w-[185px]">{{ person.last_message || 'Mensajes No Encontrados' }}</p>
+                                            <p class="mb-1 font-semibold">{{ person.name || 'Usuario Emisor' }}</p>
+                                            <p class="text-xs text-white-dark truncate max-w-[185px]">{{ person.last_message || '' }}</p>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="font-semibold whitespace-nowrap text-[9px] text-white-dark dark:text-gray-500">
-                                    <p>{{ formatDate('Chat', formatDate('Chat', person.created_at)) || 'Hora no encontrada' }}</p>
+                                    <p>{{ formatDate('Chat', person.last_message_time) || '' }}</p>
                                 </div>
                             </button>
                         </template>
@@ -294,7 +293,7 @@
                                     <icon-menu />
                                 </button>
                                 <div class="relative flex-none">
-                                    <!-- FIXME: SE NECESITA USAR UNA IMAGEN POR DEFECTO REAL -->
+                                    <!-- FIXME: SE NECESITA USAR UNA IMAGEN DE USUARIO POR DEFECTO REAL -->
                                     <img
                                         :src="`${
                                             selectedUser.image_url ||
@@ -339,50 +338,45 @@
                                 </div>
                                 <template v-if="chatStore.getChats && chatStore.getChats.length">
                                     <template v-for="(chat, index) in chatStore.getChats" :key="index">
-                                        <template v-if="chat?.message">
-                                            <div class="flex items-start gap-3" :class="{ 'justify-end': chat.sender === 'user' }">
-                                                <div class="flex-none" :class="{ 'order-2': chat.sender === 'user' }">
-                                                    <!-- FIXME: SE NECESITA USAR UNA IMAGEN DE USUARIO POR DEFECTO REAL-->
-                                                    <template v-if="chat.sender === 'user'">
-                                                        <img
-                                                            :src="`${loginUser.image_url || '/assets/images/user-profile.jpeg'}`"
-                                                            class="rounded-full h-10 w-10 object-cover"
-                                                        />
-                                                    </template>
-                                                    <!-- FIXME: SE NECESITA USAR UNA IMAGEN DE RECIPIENTE POR DEFECTO REAL -->
-                                                    <template v-if="chat.sender !== 'user'">
-                                                        <img
-                                                            :src="`${
-                                                                selectedUser.image_url ||
-                                                                'https://static.vecteezy.com/system/resources/previews/021/059/825/large_2x/chatgpt-logo-chat-gpt-icon-on-green-background-free-vector.jpg'
-                                                            }`"
-                                                            class="rounded-full h-10 w-10 object-cover"
-                                                        />
-                                                    </template>
+                                        <div class="flex items-start gap-2" :class="{ 'justify-end': chat.sender === 'user' }">
+                                            <div class="flex-none" :class="{ 'order-2': chat.sender === 'user' }">
+                                                <!-- IMAGEN DEL USUARIO O DEL BOT -->
+                                                <template v-if="chat.sender === 'user'">
+                                                    <img
+                                                        :src="`${loginUser.image_url || '/assets/images/user-profile.jpeg'}`"
+                                                        class="rounded-full h-10 w-10 object-cover"
+                                                    />
+                                                </template>
+                                                <template v-if="chat.sender !== 'user'">
+                                                    <img
+                                                        :src="`${
+                                                            selectedUser.image_url ||
+                                                            'https://static.vecteezy.com/system/resources/previews/021/059/825/large_2x/chatgpt-logo-chat-gpt-icon-on-green-background-free-vector.jpg'
+                                                        }`"
+                                                        class="rounded-full h-10 w-10 object-cover"
+                                                    />
+                                                </template>
+                                            </div>
+                                            <div class="space-y-2">
+                                                <!-- FIXME: POR QUE EXISTE ESE ESPACIO ENTRE EL CHAT DEL USUARIO Y SU IMAGEN?-->
+                                                <div>
+                                                    <div
+                                                        class="dark:bg-gray-800 p-4 py-2 rounded-md bg-black/10"
+                                                        :class="
+                                                            chat.sender === 'user'
+                                                                ? 'ltr:rounded-br-none rtl:rounded-bl-none !bg-primary text-white'
+                                                                : 'ltr:rounded-bl-none rtl:rounded-br-none'
+                                                        "
+                                                    >
+                                                        {{ chat.message || 'Mensaje no encontrado' }}
+                                                    </div>
                                                 </div>
-                                                <div class="space-y-2">
-                                                    <div class="flex items-center gap-3">
-                                                        <div
-                                                            class="dark:bg-gray-800 p-4 py-2 rounded-md bg-black/10"
-                                                            :class="
-                                                                chat.sender === 'user'
-                                                                    ? 'ltr:rounded-br-none rtl:rounded-bl-none !bg-primary text-white'
-                                                                    : 'ltr:rounded-bl-none rtl:rounded-br-none'
-                                                            "
-                                                        >
-                                                            {{ chat.message || 'Mensaje no encontrado' }}
-                                                        </div>
-                                                        <!-- EMOJI PARA REACCIONAR AL MENSAJE-->
-                                                        <!-- <div :class="{ hidden: selectedUser.user_id === chat.id }">
-                                                                <icon-mood-smile class="hover:text-primary" />
-                                                            </div> -->
-                                                    </div>
-                                                    <div class="text-xs text-white-dark" :class="{ 'ltr:text-right rtl:text-left': chat.sender === 'user' }">
-                                                        {{ chat.timestamp ? formatDate('Chat', chat.timestamp) : 'Hora no encontrada' }}
-                                                    </div>
+
+                                                <div class="text-xs text-white-dark" :class="{ 'ltr:text-right rtl:text-left': chat.sender === 'user' }">
+                                                    {{ chat.timestamp ? formatDate('Chat', chat.timestamp) : 'Hora no encontrada' }}
                                                 </div>
                                             </div>
-                                        </template>
+                                        </div>
                                     </template>
                                 </template>
                             </div>

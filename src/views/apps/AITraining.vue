@@ -135,7 +135,7 @@
                                             {{ file.file_type || 'Error al cargar el tipo del archivo' }}
                                         </span>
                                     </td>
-                                    <td>{{ formatDate('Chat', file.created_at) || 'Error Fecha' }}</td>
+                                    <td>{{ formatDate('Chat', file.uploaded_at) || 'Error En Fecha' }}</td>
                                     <td class="text-center">
                                         <button
                                             @click="deleteFile(index, file.id)"
@@ -165,6 +165,7 @@
     import { useChatStore } from '@/stores/chatStore';
     import { formatDate } from '@/mixins/generalfunctions';
     import { BotsFiles } from '@/types/AITraining';
+    import { showActionTakenModal } from '@/mixins/generalfunctions';
 
     useMeta({ title: 'Subir Archivo' });
 
@@ -215,6 +216,10 @@
                         await aiTrainingStore.deleteFile(selectedBot.value, fileId);
                         await aiTrainingStore.readBotsFiles(selectedBot.value);
                         loadingModal.value?.close();
+                        showActionTakenModal({
+                            title: 'Archivo Eliminado Correctamente!',
+                            icon: 'success',
+                        });
                     } catch (error) {
                         customSwal({
                             title: 'Un error ha ocurrido al eliminar el archivo',
@@ -247,7 +252,9 @@
 
     const validateFile = () => {
         let errorMessage: string = '';
-        
+
+        // SE QUE ESTO PARECE QUE PODRIA HACERSE CON UN SWITCH, PERO NO PORQUE, SI ALGO CAMBIA AQUI,
+        // EL ENVIO DE ARCHIVOS DEJA DE FUNCIONAR. ASI QUE ES MEJOR NO TOCARLO x_x
         if (!fileToUpload.value) {
             errorMessage = 'Por favor, selecciona un archivo válido';
         } else if (!selectedBot.value) {
@@ -270,7 +277,7 @@
 
     const submitFile = async () => {
         if (!validateFile()) return;
-        
+
         // Verificación de tipo para TypeScript
         if (!fileToUpload.value || !selectedBot.value) return;
 
@@ -294,6 +301,10 @@
             });
         } finally {
             loadingModal.value?.close();
+            showActionTakenModal({
+                title: 'Archivo Subido Correctamente!',
+                icon: 'success',
+            });
         }
     };
     const clearFile = () => {

@@ -150,8 +150,9 @@
                                             <li>
                                                 <router-link to="/apps/chats" class="group" @click="toggleMobileMenu">
                                                     <div class="flex items-center">
-                                                        <IconChat class="group-hover:!text-primary shrink-0" />
-
+                                                        <IconChat
+                                                            :class="{ '!text-primary': $route.path === '/apps/chats', 'group-hover:!text-primary': true }"
+                                                        />
                                                         <span class="ltr:pl-3 rtl:pr-3">
                                                             {{ $t('chat') }}
                                                         </span>
