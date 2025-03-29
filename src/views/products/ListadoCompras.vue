@@ -43,6 +43,9 @@
 
                                 <!-- Cuerpo de la tabla -->
                                 <tbody class="text-sm text-black dark:text-white-dark">
+                                    <tr v-if="aCartProducts.length === 0">
+                                        <td colspan="9" class="text-center">Aún no has agregado ningún producto</td>
+                                    </tr>
                                     <tr
                                         v-for="(oProduct, index) in aCartProducts"
                                         :key="oProduct.id_producto"
@@ -114,6 +117,12 @@
 
                         <!-- VERSION CELULAR -->
                         <div class="md:hidden">
+                            <div
+                                v-if="aCartProducts.length === 0"
+                                class="bg-white dark:bg-black shadow-md rounded-lg mb-4 p-4 border border-gray-100 dark:border-slate-700"
+                            >
+                                <p class="text-center text-gray-500 dark:text-gray-400">Aún no has agregado ningún producto</p>
+                            </div>
                             <div
                                 v-for="(oProduct, index) in aCartProducts"
                                 :key="oProduct.id_producto"
@@ -1049,7 +1058,7 @@
 
         aCartProducts.value.push({
             // FIXME: SE NECESITA UNA IMAGEN POR DEFECTO REAL
-            imagen_url: 'https:\/\/api.plccompany.com.mx\/storage\/productos\/Huohuo_3_1740797892.png',
+            imagen_url: '/assets/images/user-profile.jpeg',
             precio: 0,
             numero_parte: '',
             seriales: '',
@@ -1428,8 +1437,8 @@
                     icon: 'success',
                     thenFunction: async (result) => {
                         // REINICIANDO DATOS
-                        // vaciarModalWindow();
-                        // vaciarOrden();
+                        vaciarModalWindow();
+                        vaciarOrden();
                     },
                 });
             }

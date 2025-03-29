@@ -91,6 +91,9 @@
 
                 <!-- CUERPO DE LA TABLA -->
                 <tbody class="text-sm text-black dark:text-white-dark">
+                    <tr v-if="paginatedProducts.length === 0">
+                        <td colspan="9" class="text-center">No se encontraron productos disponibles</td>
+                    </tr>
                     <tr v-for="oProduct in paginatedProducts" :key="oProduct.id_producto" class="hover:bg-white-light/40 dark:hover:bg-dark/40 transition">
                         <!-- IMAGEN -->
                         <td class="p-3 hidden xl:table-cell">
@@ -146,6 +149,12 @@
 
         <!-- TABLA VERSION CELULAR -->
         <div class="md:hidden">
+            <div
+                v-if="paginatedProducts.length === 0"
+                class="bg-white dark:bg-black shadow-md rounded-lg mb-4 p-4 border border-gray-100 dark:border-slate-700"
+            >
+                <p class="text-center text-gray-500 dark:text-gray-400">No se encontraron productos disponibles</p>
+            </div>
             <div
                 v-for="oProduct in paginatedProducts"
                 :key="oProduct.id_producto"
