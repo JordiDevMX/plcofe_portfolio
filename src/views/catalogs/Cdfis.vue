@@ -8,29 +8,29 @@
     <div class="dark:bg-black p-4 my-5 rounded-md shadow-md">
         <!-- Primera línea: botones y título -->
         <div class="grid grid-cols-3 sm:grid-cols-3 gap-1 mb-6 text-white px-12">
-            <!-- BUSCAR CON CLAVE CDFIS -->
+            <!-- BUSCAR POR CLAVE CDFIS -->
             <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
                 <input
                     type="text"
                     placeholder="Buscar CDFIS por Clave"
                     class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
-                    v-model="filters.clave"
-                    @keyup.enter="handleSelectionFilter"
+                    v-model="(cdfisStore.getFilters as cdfisFilters).clave"
+                    @keyup.enter="handlePageChange({ current_page: cdfisStore.getCurrentPage })"
                 />
-                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handleSelectionFilter">
+                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handlePageChange({ current_page: cdfisStore.getCurrentPage })">
                     <IconSearch />
                 </button>
             </div>
-            <!-- BUSCAR CON NOMBRE CDFIS -->
+            <!-- BUSCAR POR DESCRIPCION DE CDFIS -->
             <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
                 <input
                     type="text"
-                    placeholder="Buscar CDFIS por Nombre"
+                    placeholder="Buscar CDFIS por Descripcion"
                     class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
-                    v-model="filters.descripcion"
-                    @keyup.enter="handleSelectionFilter"
+                    v-model="(cdfisStore.getFilters as cdfisFilters).descripcion"
+                    @keyup.enter="handlePageChange({ current_page: cdfisStore.getCurrentPage })"
                 />
-                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handleSelectionFilter">
+                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handlePageChange({ current_page: cdfisStore.getCurrentPage })">
                     <IconSearch />
                 </button>
             </div>
@@ -94,10 +94,11 @@
                     :isServerMode="true"
                     :pageSize="cdfisStore.getPerPage"
                     @change="handlePageChange"
-                    :loading="isLoading"
+                    :loading="cdfisStore.getIsLoading"
                     :rowClass="getRowClass"
                     skin=""
                     class="bg-white dark:bg-black text-dark dark:text-white-dark"
+                    :search="(cdfisStore.getFilters as cdfisFilters).descripcion"
                 >
                     <template #acciones="data">
                         <div class="flex justify-end gap-4 w-full">
@@ -134,13 +135,11 @@
     import Vue3Datatable from '@bhplugin/vue3-datatable';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
-    import { computed, onMounted, reactive, ref } from 'vue';
+    import { onMounted, reactive, ref } from 'vue';
     import ModalWindow from '@/components/ModalWindow.vue';
 
     // VARIABLES
     const cdfisStore = useCdfisStore();
-    const filters = computed(() => cdfisStore.getFilters as cdfisFilters);
-    const isLoading = computed(() => cdfisStore.getIsLoading);
 
     // Meta
     useMeta({ title: 'Dropdown' });
@@ -160,19 +159,6 @@
     onMounted(async () => {
         await cdfisStore.read();
     });
-
-    // FILTROS
-
-    /**
-     * Handle selection change event from a filter component.
-     *
-     * @param {string} value The selected value.
-     * @param {string} property The property name in the filters object that corresponds to the selected value.
-     * @returns {Promise<void>} A promise that resolves when the data has been retrieved.
-     */
-    const handleSelectionFilter = async (): Promise<void> => {
-        await handlePageChange({ current_page: 1 });
-    };
 
     // PAGINACION
 

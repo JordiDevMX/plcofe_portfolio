@@ -19,7 +19,7 @@ import Cdfis from '@/views/catalogs/Cdfis.vue';
 import EstadosOrden from '@/views/catalogs/Estados-orden.vue';
 import Subcategorias from '@/views/catalogs/Subcategorias.vue';
 import TiposOrdenes from '@/views/catalogs/TiposOrdenes.vue';
-import chat from '@/views/apps/chat.vue';
+import Chat from '@/views/apps/Chat.vue';
 import AITraining from '@/views/apps/AITraining.vue';
 
 const routes: RouteRecordRaw[] = [
@@ -114,7 +114,7 @@ const routes: RouteRecordRaw[] = [
     {
         path: '/Apps/Chats',
         name: 'Chats',
-        component: chat,
+        component: Chat,
     },
     {
         path: '/Apps/AITraining',

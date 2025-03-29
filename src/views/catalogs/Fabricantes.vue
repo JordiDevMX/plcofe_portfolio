@@ -13,10 +13,13 @@
                     type="text"
                     placeholder="Buscar por nombre de Fabricante"
                     class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
-                    v-model="filters.nombre"
-                    @keyup.enter="handleSelectionFilter"
+                    v-model="(manufacturersStore.getFilters as manufacturersFilters).nombre"
+                    @keyup.enter="handlePageChange({ current_page: manufacturersStore.getCurrentPage })"
                 />
-                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handleSelectionFilter">
+                <button
+                    class="text-blue_plcco dark:text-white p-2 flex items-center justify-center"
+                    @click="handlePageChange({ current_page: manufacturersStore.getCurrentPage })"
+                >
                     <IconSearch />
                 </button>
             </div>
@@ -72,8 +75,9 @@
                     :isServerMode="true"
                     :pageSize="manufacturersStore.getPerPage"
                     @change="handlePageChange"
-                    :loading="isLoading"
+                    :loading="manufacturersStore.getIsLoading"
                     :rowClass="getRowClass"
+                    :search="(manufacturersStore.getFilters as manufacturersFilters).nombre"
                     skin=""
                     class="bg-white dark:bg-black text-dark dark:text-white-dark"
                 >
@@ -112,13 +116,11 @@
     import Vue3Datatable from '@bhplugin/vue3-datatable';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
-    import { computed, onMounted, reactive, ref } from 'vue';
+    import { onMounted, ref, reactive } from 'vue';
     import ModalWindow from '@/components/ModalWindow.vue';
 
     // VARIABLES
     const manufacturersStore = useManufacturersStore();
-    const filters = computed(() => manufacturersStore.getFilters as manufacturersFilters);
-    const isLoading = computed(() => manufacturersStore.getIsLoading);
 
     // Meta
     useMeta({ title: 'Dropdown' });
@@ -137,20 +139,7 @@
     onMounted(async () => {
         await manufacturersStore.read();
     });
-
-    // FILTROS
-
-    /**
-     * Handle selection change event from a filter component.
-     *
-     * @param {string} value The selected value.
-     * @param {string} property The property name in the filters object that corresponds to the selected value.
-     * @returns {Promise<void>} A promise that resolves when the data has been retrieved.
-     */
-    const handleSelectionFilter = async (): Promise<void> => {
-        await handlePageChange({ current_page: 1 });
-    };
-
+    
     // ----> PAGINACION <----
 
     /**

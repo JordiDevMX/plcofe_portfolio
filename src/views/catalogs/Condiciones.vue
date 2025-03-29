@@ -26,10 +26,13 @@
                                 type="text"
                                 placeholder="Buscar por nombre"
                                 class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
-                                v-model="filters.nombre"
-                                @keyup.enter="handleSelectionFilter"
+                                v-model="(conditionsStore.getFilters as conditionsFilters).nombre"
+                                @keyup.enter="handlePageChange({ current_page: conditionsStore.getCurrentPage })"
                             />
-                            <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handleSelectionFilter">
+                            <button
+                                class="text-blue_plcco dark:text-white p-2 flex items-center justify-center"
+                                @click="handlePageChange({ current_page: conditionsStore.getCurrentPage })"
+                            >
                                 <IconSearch />
                             </button>
                         </div>
@@ -42,10 +45,13 @@
                                 type="text"
                                 placeholder="Buscar por abreviación"
                                 class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
-                                v-model="filters.abreviacion"
-                                @keyup.enter="handleSelectionFilter"
+                                v-model="(conditionsStore.getFilters as conditionsFilters).abreviacion"
+                                @keyup.enter="handlePageChange({ current_page: conditionsStore.getCurrentPage })"
                             />
-                            <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handleSelectionFilter">
+                            <button
+                                class="text-blue_plcco dark:text-white p-2 flex items-center justify-center"
+                                @click="handlePageChange({ current_page: conditionsStore.getCurrentPage })"
+                            >
                                 <IconSearch />
                             </button>
                         </div>
@@ -58,10 +64,13 @@
                                 type="text"
                                 placeholder="Buscar por descripción"
                                 class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
-                                v-model="filters.descripcion"
-                                @keyup.enter="handleSelectionFilter"
+                                v-model="(conditionsStore.getFilters as conditionsFilters).descripcion"
+                                @keyup.enter="handlePageChange({ current_page: conditionsStore.getCurrentPage })"
                             />
-                            <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handleSelectionFilter">
+                            <button
+                                class="text-blue_plcco dark:text-white p-2 flex items-center justify-center"
+                                @click="handlePageChange({ current_page: conditionsStore.getCurrentPage })"
+                            >
                                 <IconSearch />
                             </button>
                         </div>
@@ -126,10 +135,11 @@
                     :isServerMode="true"
                     :pageSize="conditionsStore.getPerPage"
                     @change="handlePageChange"
-                    :loading="isLoading"
+                    :loading="conditionsStore.getIsLoading"
                     :rowClass="getRowClass"
                     skin=""
                     class="bg-white dark:bg-black text-dark dark:text-white-dark"
+                    :search="(conditionsStore.getFilters as conditionsFilters).nombre" 
                 >
                     <template #acciones="data">
                         <div class="flex justify-end gap-4 w-full">
@@ -166,13 +176,11 @@
     import Vue3Datatable from '@bhplugin/vue3-datatable';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
-    import { computed, onMounted, reactive, ref } from 'vue';
+    import { onMounted, reactive, ref } from 'vue';
     import ModalWindow from '@/components/ModalWindow.vue';
 
     // VARIABLES
     const conditionsStore = useConditionsStore();
-    const filters = computed(() => conditionsStore.getFilters as conditionsFilters);
-    const isLoading = computed(() => conditionsStore.getIsLoading);
 
     // Meta
     useMeta({ title: 'Dropdown' });
@@ -193,19 +201,6 @@
     onMounted(async () => {
         await conditionsStore.read();
     });
-
-    // FILTROS
-
-    /**
-     * Handle selection change event from a filter component.
-     *
-     * @param {string} value The selected value.
-     * @param {string} property The property name in the filters object that corresponds to the selected value.
-     * @returns {Promise<void>} A promise that resolves when the data has been retrieved.
-     */
-    const handleSelectionFilter = async (): Promise<void> => {
-        await handlePageChange({ current_page: 1 });
-    };
 
     // PAGINACION
 

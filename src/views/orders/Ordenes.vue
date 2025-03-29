@@ -14,10 +14,10 @@
                     type="text"
                     placeholder="Buscar Orden"
                     class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
-                    v-model="filters.numero_orden"
-                    @keyup.enter="handleSelectionFilter"
+                    v-model="(ordersStore.getFilters as ordersFilters).numero_orden"
+                    @keyup.enter="handlePageChange({ current_page: ordersStore.getCurrentPage })"
                 />
-                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handleSelectionFilter">
+                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handlePageChange({ current_page: ordersStore.getCurrentPage })">
                     <IconSearch />
                 </button>
             </div>
@@ -26,11 +26,11 @@
                 <input
                     type="text"
                     placeholder="Buscar Cliente"
-                    v-model="filters.nombre_cliente"
+                    v-model="(ordersStore.getFilters as ordersFilters).nombre_cliente"
                     class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
-                    @keyup.enter="handleSelectionFilter"
+                    @keyup.enter="handlePageChange({ current_page: ordersStore.getCurrentPage })"
                 />
-                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handleSelectionFilter">
+                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handlePageChange({ current_page: ordersStore.getCurrentPage })">
                     <IconSearch />
                 </button>
             </div>
@@ -38,8 +38,8 @@
             <!-- BUSCAR CON FABRICANTE -->
             <div class="relative w-full max-w-md">
                 <select
-                    v-model="filters.id_tipo_orden"
-                    @change="handleSelectionFilter"
+                    v-model="(ordersStore.getFilters as ordersFilters).id_tipo_orden"
+                    @change="handlePageChange({ current_page: ordersStore.getCurrentPage })"
                     class="form-select border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
                     title="Selecciona un fabricante"
                 >
@@ -54,9 +54,9 @@
                 <div class="custom-date-icon">
                     <input
                         type="date"
-                        v-model="filters.fecha_fin"
+                        v-model="(ordersStore.getFilters as ordersFilters).fecha_fin"
                         class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
-                        @keyup.enter="handleSelectionFilter"
+                        @keyup.enter="handlePageChange({ current_page: ordersStore.getCurrentPage })"
                         title="Fecha Final"
                     />
                 </div>
@@ -66,9 +66,9 @@
                 <div class="custom-date-icon">
                     <input
                         type="date"
-                        v-model="filters.fecha_fin"
+                        v-model="(ordersStore.getFilters as ordersFilters).fecha_fin"
                         class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
-                        @keyup.enter="handleSelectionFilter"
+                        @keyup.enter="handlePageChange({ current_page: ordersStore.getCurrentPage })"
                         title="Fecha Final"
                     />
                 </div>
@@ -88,10 +88,11 @@
                     :isServerMode="true"
                     :pageSize="ordersStore.getPerPage"
                     @change="handlePageChange"
-                    :loading="isLoading"
+                    :loading="ordersStore.getIsLoading"
                     :rowClass="getRowClass"
                     skin=""
                     class="bg-white dark:bg-black text-dark dark:text-white-dark"
+                    :search="(ordersStore.getFilters as ordersFilters).nombre_cliente"
                 >
                     <template #total="data">
                         <div class="text-right text-primary">{{ formatMoney(data.value.total) }}</div>
@@ -128,7 +129,6 @@
 <script lang="ts" setup>
     import { computed, onMounted, ref } from 'vue';
     import { useMeta } from '@/composables/use-meta';
-    import { useAppStore } from '@/stores/index';
     import Vue3Datatable from '@bhplugin/vue3-datatable';
     import IconEdit from '@/components/icon/icon-edit.vue';
     import IconSearch from '@/components/icon/icon-search.vue';
@@ -143,32 +143,13 @@
     import ModalWindow from '@/components/ModalWindow.vue';
 
     // SWEET ALERTS
-    import { customSwal } from '@/mixins/generalfunctions';
-
-    // Variables
-    const store = useAppStore();
-    const modal1 = ref(false);
-    const modalImpresion = ref(false);
-    const modalEditar = ref(false);
+    import { customSwal } from '@/mixins/generalfunctions'
 
     //Métodos
     // Computed para obtener categorías desde el store
     const manufacturer = computed(() => conceptStore.getOrderTypes);
     const ordersStore = useOrdersStore();
     const conceptStore = useConceptStore();
-
-    const filters = computed(() => ordersStore.getFilters as ordersFilters);
-
-    /**
-     * Handle selection change event from a filter component.
-     *
-     * @param {string} value The selected value.
-     * @param {string} property The property name in the filters object that corresponds to the selected value.
-     * @returns {Promise<void>} A promise that resolves when the data has been retrieved.
-     */
-    const handleSelectionFilter = async (): Promise<void> => {
-        await handlePageChange({ current_page: ordersStore.getCurrentPage });
-    };
 
     onMounted(async () => {
         openModalLoading();
@@ -194,8 +175,6 @@
 
     // ASIGNA LAS SIGUIENTES CLASES A TODAS LAS ROWS QUE RECIBA DINAMICAMENTE
     const getRowClass = (row: any) => 'hover:bg-white-light/40 dark:hover:bg-dark/40 transition';
-
-    const isLoading = computed(() => ordersStore.getIsLoading);
 
     /**
      * EL EVENTO change DEL PLUGIN vue3-datatable EMITE UN OBJETO CON LA PROPIEDAD "current_page". ESTE OBJETO SE PASA

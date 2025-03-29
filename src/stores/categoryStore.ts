@@ -8,6 +8,7 @@ export const useCategoriesStore = defineStore('categories', {
         categories: {} as categoriesData,
         filters: {
             nombre: '',
+            page: 1,
         } as categoriesFilters,
         isLoading: true,
         url: '/api/conceptos/categorias',

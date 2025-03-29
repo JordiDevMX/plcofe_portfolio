@@ -14,10 +14,10 @@
                     type="text"
                     placeholder="Buscar por Nombre de Subcategoria"
                     class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
-                    v-model="filters.nombre"
-                    @keyup.enter="handleSelectionFilter"
+                    v-model="(subcategoriesStore.getFilters as subcategoriesFilters).nombre"
+                    @keyup.enter="handlePageChange({ current_page: subcategoriesStore.getCurrentPage })"
                 />
-                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handleSelectionFilter">
+                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handlePageChange({ current_page: subcategoriesStore.getCurrentPage })">
                     <IconSearch />
                 </button>
             </div>
@@ -82,10 +82,11 @@
                     :isServerMode="true"
                     :pageSize="subcategoriesStore.getPerPage"
                     @change="handlePageChange"
-                    :loading="isLoading"
+                    :loading="subcategoriesStore.getIsLoading"
                     :rowClass="getRowClass"
                     skin=""
                     class="bg-white dark:bg-black text-dark dark:text-white-dark"
+                    :search="(subcategoriesStore.getFilters as subcategoriesFilters).nombre"
                 >
                     <template #acciones="data">
                         <div class="flex justify-end gap-4 w-full">
@@ -128,8 +129,7 @@
 
     // VARIABLES
     const subcategoriesStore = useSubcategoriesStore();
-    const filters = computed(() => subcategoriesStore.getFilters as subcategoriesFilters);
-    const isLoading = computed(() => subcategoriesStore.getIsLoading);
+    
     const categoriesStore = useCategoriesStore();
 
     // Meta
@@ -148,22 +148,8 @@
 
     onMounted(async () => {
         await subcategoriesStore.read();
-        categoriesStore.filters.per_page = 1000;
         await categoriesStore.read();
     });
-
-    // FILTROS
-
-    /**
-     * Handle selection change event from a filter component.
-     *
-     * @param {string} value The selected value.
-     * @param {string} property The property name in the filters object that corresponds to the selected value.
-     * @returns {Promise<void>} A promise that resolves when the data has been retrieved.
-     */
-    const handleSelectionFilter = async (): Promise<void> => {
-        await handlePageChange({ current_page: subcategoriesStore.getCurrentPage });
-    };
 
     // PAGINACION
 

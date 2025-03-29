@@ -13,10 +13,10 @@
                     type="text"
                     placeholder="Buscar por nombre de Serie"
                     class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
-                    v-model="filters.nombre"
-                    @keyup.enter="handleSelectionFilter"
+                    v-model="(seriesStore.getFilters as seriesFilters).nombre"
+                    @keyup.enter="handlePageChange({ current_page: seriesStore.getCurrentPage })"
                 />
-                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handleSelectionFilter">
+                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handlePageChange({ current_page: seriesStore.getCurrentPage })">
                     <IconSearch />
                 </button>
             </div>
@@ -73,10 +73,11 @@
                     :isServerMode="true"
                     :pageSize="seriesStore.getPerPage"
                     @change="handlePageChange"
-                    :loading="isLoading"
+                    :loading="seriesStore.getIsLoading"
                     :rowClass="getRowClass"
                     skin=""
                     class="bg-white dark:bg-black text-dark dark:text-white-dark"
+                    :search="(seriesStore.getFilters as seriesFilters).nombre"
                 >
                     <template #acciones="data">
                         <div class="flex justify-end gap-4 w-full">
@@ -113,13 +114,11 @@
     import Vue3Datatable from '@bhplugin/vue3-datatable';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
-    import { computed, onMounted, reactive, ref } from 'vue';
+    import { onMounted, reactive, ref } from 'vue';
     import ModalWindow from '@/components/ModalWindow.vue';
 
     // VARIABLES
     const seriesStore = useSeriesStore();
-    const filters = computed(() => seriesStore.getFilters as seriesFilters);
-    const isLoading = computed(() => seriesStore.getIsLoading);
 
     // Meta
     useMeta({ title: 'Dropdown' });
@@ -138,19 +137,6 @@
     onMounted(async () => {
         await seriesStore.read();
     });
-
-    // FILTROS
-
-    /**
-     * Handle selection change event from a filter component.
-     *
-     * @param {string} value The selected value.
-     * @param {string} property The property name in the filters object that corresponds to the selected value.
-     * @returns {Promise<void>} A promise that resolves when the data has been retrieved.
-     */
-    const handleSelectionFilter = async (): Promise<void> => {
-        await handlePageChange({ current_page: 1 });
-    };
 
     // ----> PAGINACION <----
 
