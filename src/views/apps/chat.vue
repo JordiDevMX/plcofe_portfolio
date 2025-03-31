@@ -379,6 +379,30 @@
                                         </div>
                                     </template>
                                 </template>
+                                <!--  CONTENEDOR DE INDICADOR DE CARGA DE RESPUESTA A USUARIO -->
+                                <template v-if="chatStore.getIsReplying">
+                                    <div class="flex items-start gap-2">
+                                        <div class="flex-none">
+                                            <!-- IMAGEN DE LA IA -->
+                                            <img
+                                                :src="`${
+                                                    selectedUser.image_url ||
+                                                    'https://static.vecteezy.com/system/resources/previews/021/059/825/large_2x/chatgpt-logo-chat-gpt-icon-on-green-background-free-vector.jpg'
+                                                }`"
+                                                class="rounded-full h-10 w-10 object-cover"
+                                                alt="Bot Avatar"
+                                            />
+                                        </div>
+                                        <div class="space-y-2">
+                                            <!-- INDICADOR DE CARGA -->
+                                            <div
+                                                class="dark:bg-gray-800 p-4 py-2 rounded-md bg-black/10 ltr:rounded-bl-none rtl:rounded-br-none flex items-center justify-center h-10 w-16"
+                                            >
+                                                <div class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-blue-500"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
                             </div>
                         </perfect-scrollbar>
                         <div class="p-4 absolute bottom-0 left-0 w-full bg-white dark:bg-[#0e1726] border-t border-[#e0e6ed] dark:border-[#1b2e4b]">
@@ -625,6 +649,7 @@
             if (textarea) textarea.style.height = '40px';
 
             scrollToBottom();
+
             const response = await chatStore.sendMessageAPI(newMessage.message, selectedUser.value?.id);
             if (response) {
                 chatStore.chat.push(response as Chats);

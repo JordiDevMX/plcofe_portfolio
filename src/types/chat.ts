@@ -2,6 +2,7 @@ export interface ChatState {
     bots: Bots[];
     chat: Chats[];
     url: string;
+    isReplying: boolean;
 }
 
 export interface Bots {

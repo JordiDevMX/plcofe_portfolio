@@ -8,10 +8,12 @@ export const useChatStore = defineStore('chat', {
         chat: [] as Chats[],
         bots: [] as Bots[],
         url: '/api/apps/chat',
+        isReplying: false,
     }),
     getters: {
         getChats: (state): Chats[] => state.chat,
         getBots: (state): Bots[] => state.bots,
+        getIsReplying: (state): boolean => state.isReplying,
     },
     actions: {
         async readBots() {
@@ -43,6 +45,7 @@ export const useChatStore = defineStore('chat', {
             }
         },
         async sendMessageAPI(message: string, id: number): Promise<Chats | null> {
+            this.isReplying = true;
             try {
                 const data = await solicitudServidor({
                     method: 'POST',
@@ -50,6 +53,7 @@ export const useChatStore = defineStore('chat', {
                     data: { message: message },
                 });
 
+                this.isReplying = false;
                 return data;
             } catch (error) {
                 console.error(`Un error ha ocurrido: ${error}`);
