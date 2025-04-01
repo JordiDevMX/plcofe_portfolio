@@ -129,13 +129,13 @@
                                     <td colspan="4" class="text-center">No hay archivos disponibles</td>
                                 </tr>
                                 <tr v-for="(file, index) in botFiles" :key="file.id">
-                                    <td>{{ file.file_name || 'Error al cargar el archivo' }}</td>
+                                    <td>{{ file.file_name || 'Error al cargar el nombre del archivo' }}</td>
                                     <td>
                                         <span :class="getFileTypeClass(file.file_type)" class="badge">
                                             {{ file.file_type || 'Error al cargar el tipo del archivo' }}
                                         </span>
                                     </td>
-                                    <td>{{ formatDate('Chat', file.uploaded_at) || 'Error En Fecha' }}</td>
+                                    <td>{{ formatDate('Chat', file.created_at || file.lastModified ) }}</td>
                                     <td class="text-center">
                                         <button
                                             @click="deleteFile(index, file.id)"
@@ -177,6 +177,7 @@
     const previewUrl = ref<string | null>(null);
     const isImage = ref(false);
     const isPdf = ref(false);
+    const isTxt = ref(false);
     const botFiles = ref<any[]>([]);
     const selectedBot = ref<any>(null);
 
@@ -241,6 +242,7 @@
         // REVISANDO SI ES UN PDF O UNA IMAGEN
         isImage.value = fileToUpload.value.type.startsWith('image/');
         isPdf.value = fileToUpload.value.type === 'application/pdf';
+        isTxt.value = fileToUpload.value.type === 'text/plain';
 
         // CREANDO PREVIEW URL PARA IMAGENES
         if (isImage.value) {
@@ -255,14 +257,17 @@
 
         // SE QUE ESTO PARECE QUE PODRIA HACERSE CON UN SWITCH, PERO NO PORQUE, SI ALGO CAMBIA AQUI,
         // EL ENVIO DE ARCHIVOS DEJA DE FUNCIONAR. ASI QUE ES MEJOR NO TOCARLO x_x
+
         if (!fileToUpload.value) {
-            errorMessage = 'Por favor, selecciona un archivo válido';
+            errorMessage = 'Selecciona un archivo válido';
         } else if (!selectedBot.value) {
-            errorMessage = 'Por favor, selecciona un bot válido';
-        } else if (botFiles.value.length > 5) {
-            errorMessage = 'Solo se permiten hasta 5 archivos de entrenamiento';
-        } else if (!isImage.value && !isPdf.value) {
-            errorMessage = 'Por favor, selecciona una imagen o un PDF válido';
+            errorMessage = 'Selecciona un bot válido';
+        } else if (botFiles.value.length > 3) {
+            errorMessage = 'Solo se permiten hasta 3 archivos de entrenamiento';
+        } else if (!isImage.value && !isPdf.value && !isTxt.value) {
+            errorMessage = 'Selecciona una imagen, un PDF o un archivo de texto válido';
+        } else if (fileToUpload.value.size > 5000000) {
+            errorMessage = 'Selecciona un archivo con un tamaño menor a 5MB';
         }
 
         if (errorMessage) {
@@ -277,7 +282,6 @@
 
     const submitFile = async () => {
         if (!validateFile()) return;
-
         // Verificación de tipo para TypeScript
         if (!fileToUpload.value || !selectedBot.value) return;
 
@@ -295,8 +299,8 @@
             clearFile();
         } catch (error) {
             customSwal({
-                title: 'Error al subir el archivo',
-                message: 'Por favor, intenta de nuevo',
+                title: 'Un error ha ocurrido al subir el archivo',
+                message: `${error}`,
                 icon: 'error',
             });
         } finally {
@@ -312,5 +316,7 @@
         fileToUpload.value = null;
         previewUrl.value = null;
         isPdf.value = false;
+        isTxt.value = false;
+        isImage.value = false;
     };
 </script>
