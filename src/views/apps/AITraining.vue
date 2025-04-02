@@ -120,7 +120,7 @@
                                 <tr>
                                     <th>Nombre</th>
                                     <th>Tipo</th>
-                                    <th>Fecha</th>
+                                    <th>Fecha de subida</th>
                                     <th class="text-center">Acciones</th>
                                 </tr>
                             </thead>
@@ -135,7 +135,7 @@
                                             {{ file.file_type || 'Error al cargar el tipo del archivo' }}
                                         </span>
                                     </td>
-                                    <td>{{ formatDate('Chat', file.created_at || file.lastModified ) }}</td>
+                                    <td>{{ formatDate('Chat', file.uploaded_at || file.lastModified) }}</td>
                                     <td class="text-center">
                                         <button
                                             @click="deleteFile(index, file.id)"
@@ -192,7 +192,7 @@
     };
 
     const getFileTypeClass = (type: string) => {
-        switch (type.toLowerCase()) {
+        switch (type) {
             case 'pdf':
                 return 'badge-outline-danger';
             case 'txt':
@@ -262,7 +262,7 @@
             errorMessage = 'Selecciona un archivo válido';
         } else if (!selectedBot.value) {
             errorMessage = 'Selecciona un bot válido';
-        } else if (botFiles.value.length > 3) {
+        } else if (botFiles.value.length >= 3) {
             errorMessage = 'Solo se permiten hasta 3 archivos de entrenamiento';
         } else if (!isImage.value && !isPdf.value && !isTxt.value) {
             errorMessage = 'Selecciona una imagen, un PDF o un archivo de texto válido';

@@ -15,6 +15,7 @@ export const useProductsStore = defineStore('products', {
             page: 1,
             per_page: 10,
         } as productsFilters,
+        url: '/api/productos'
         
     }),
     getters: {
@@ -31,7 +32,7 @@ export const useProductsStore = defineStore('products', {
                 const modalStore = useModalStore();
                 const data = await solicitudServidor({
                     method: 'GET',
-                    url: `/api/productos`,
+                    url: this.url,
                     params: { ...filters },
                 });
                 modalStore.showHideDialog('hide');
@@ -45,7 +46,7 @@ export const useProductsStore = defineStore('products', {
         async newProduct(data: any): Promise<any> {
             const response = await solicitudServidor({
                 method: 'POST',
-                url: '/api/productos',
+                url: this.url,
                 data: data,
             });
         },
@@ -54,7 +55,7 @@ export const useProductsStore = defineStore('products', {
             try {
                 const response = await solicitudServidor({
                     method: 'GET',
-                    url: `/api/productos/${id}`,
+                    url: `${this.url}/${id}`,
                 });
                 return response;
             } catch (error) {
@@ -68,7 +69,7 @@ export const useProductsStore = defineStore('products', {
             try {
                 const data = await solicitudServidor({
                     method: 'PUT',
-                    url: `/api/productos/${id}`,
+                    url: `${this.url}/${id}`,
                     data: oProductoSinImagenes,
                 });
                 return data;
@@ -88,7 +89,7 @@ export const useProductsStore = defineStore('products', {
             try {
                 const data = await solicitudServidor({
                     method: 'POST',
-                    url: `/api/productos/${id}/add-images`,
+                    url: `${this.url}/${id}/add-images`,
                     data: formImgs,
                 });
 
@@ -102,7 +103,7 @@ export const useProductsStore = defineStore('products', {
             try {
                 const data = await solicitudServidor({
                     method: 'DELETE',
-                    url: `/api/productos/${id_producto}/imagen/${id_imagen}`,
+                    url: `${this.url}/${id_producto}/imagen/${id_imagen}`,
                 });
 
                 return { data, status: '200' };
@@ -115,7 +116,7 @@ export const useProductsStore = defineStore('products', {
             try {
                 const data = await solicitudServidor({
                     method: 'PUT',
-                    url: `/api/productos/${id_producto}/set-imagen-principal/${id_img}`,
+                    url: `${this.url}/${id_producto}/set-imagen-principal/${id_img}`,
                 });
 
                 return data;

@@ -315,14 +315,14 @@
                                 </div>
                             </div>
                             <!-- CHAT SELECCIONADO: ACCIONES -->
-                            <div class="flex sm:gap-5 gap-3">
+                            <!-- <div class="flex sm:gap-5 gap-3">
                                 <div class="relative">
                                     <input type="text" class="form-input peer ltr:pr-9 rtl:pl-9" placeholder="Buscar Mensaje" v-model="searchMessage" />
                                     <div class="absolute ltr:right-2 rtl:left-2 top-1/2 -translate-y-1/2 peer-focus:text-primary">
                                         <icon-search />
                                     </div>
                                 </div>
-                            </div>
+                            </div> -->
                         </div>
                         <!-- RAYITA GRIS QUE SEPARA EL USUARIO CON EL QUE SE ESTA CHATEANDO DE EL HISTORIAL DE CHATS -->
                         <div class="h-px w-full border-b border-[#e0e6ed] dark:border-[#1b2e4b]"></div>
@@ -581,7 +581,9 @@
     const autoResize = () => {
         const textarea: any = document.querySelector('textarea');
         if (!textarea) return;
+        // RESETEA LA ALTURA DEL TEXTAREA
         textarea.style.height = 'auto';
+        // LUEGO AJUSTA LA ALTURA DEL TEXTAREA AL TOTAL DEL CONTENIDO
         textarea.style.height = textarea.scrollHeight + 'px';
     };
 
@@ -653,6 +655,7 @@
             const response = await chatStore.sendMessageAPI(newMessage.message, selectedUser.value?.id);
             if (response) {
                 chatStore.chat.push(response as Chats);
+                scrollToBottom();
             }
         }
     };

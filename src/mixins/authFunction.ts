@@ -4,6 +4,7 @@ import { useModalStore } from '../stores/modalStore';
 import { useAuthStore } from '../stores/authStore';
 import { RequestHeaders, ErrorResponse } from '@/types/common';
 
+const xApiKey = ref(import.meta.env.VITE_API_X);
 axios.defaults.withCredentials = true;
 
 export default function authFunctions() {
@@ -21,7 +22,7 @@ export default function authFunctions() {
             if (oHeaders) {
                 headers[oHeaders.key] = oHeaders.value;
             }
-            headers['x-api-key'] = '664f72801c5fef89203cc0ce45daf6e237fda99e1f710205461d9ed6fd3bc43c';
+            headers['x-api-key'] = xApiKey.value;
 
             // Si estamos enviando FormData, no establecer Content-Type manualmente
             if (data instanceof FormData) {

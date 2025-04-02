@@ -2,12 +2,15 @@ import { defineStore } from 'pinia';
 import authFunctions from '@/mixins/authFunction';
 import { AITrainingState, BotsFiles, BotsKnowledgeFilters } from '@/types/AITraining';
 const { solicitudServidor } = authFunctions();
+import { ref } from 'vue';
+
+const apiChat = ref(import.meta.env.VITE_API_CHAT);
 
 export const useAITrainingStore = defineStore('aitraining', {
     state: (): AITrainingState => ({
         botsFiles: [] as BotsFiles[],
         botsKnowledgeFilters: {} as BotsKnowledgeFilters,
-        url: 'http://134.199.229.163:3000/api/knowledge-base',
+        url: `${apiChat.value}/knowledge-base`,
     }),
 
     getters: {

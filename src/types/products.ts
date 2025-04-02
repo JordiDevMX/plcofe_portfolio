@@ -3,7 +3,7 @@ export interface ProductState {
         products: productsData;
     };
     filters: productsFilters;
-    
+    url: string;
 }
 export interface productsData {
     current_page: number;

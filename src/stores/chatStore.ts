@@ -1,13 +1,16 @@
 import { defineStore } from 'pinia';
 import authFunctions from '@/mixins/authFunction';
 import { ChatState, Chats, Bots } from '@/types/chat';
+import { ref } from 'vue';
+
 const { solicitudServidor } = authFunctions();
+const apiChat = ref(import.meta.env.VITE_API_CHAT)
 
 export const useChatStore = defineStore('chat', {
     state: (): ChatState => ({
         chat: [] as Chats[],
         bots: [] as Bots[],
-        url: '/api/apps/chat',
+        url: apiChat.value,
         isReplying: false,
     }),
     getters: {
@@ -20,7 +23,7 @@ export const useChatStore = defineStore('chat', {
             try {
                 const data = await solicitudServidor({
                     method: 'GET',
-                    url: 'http://134.199.229.163:3000/api/bots/',
+                    url: `${this.url}/bots`,
                 });
 
                 this.bots = data;
@@ -34,7 +37,7 @@ export const useChatStore = defineStore('chat', {
             try {
                 const data = await solicitudServidor({
                     method: 'GET',
-                    url: `http://134.199.229.163:3000/api/chat/${id}/messages`,
+                    url: `${this.url}/chat/${id}/messages`,
                 });
 
                 this.chat = data;
@@ -49,7 +52,7 @@ export const useChatStore = defineStore('chat', {
             try {
                 const data = await solicitudServidor({
                     method: 'POST',
-                    url: `http://134.199.229.163:3000/api/chat/${id}/send`,
+                    url: `${this.url}/chat/${id}/send`,
                     data: { message: message },
                 });
 
