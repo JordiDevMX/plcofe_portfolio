@@ -1,4 +1,24 @@
-
+export interface ProductState {
+    dataProducts: {
+        products: productsData;
+    };
+    filters: productsFilters;
+    url: string;
+}
+export interface productsData {
+    current_page: number;
+    from: number;
+    to: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    data: Product[];
+}
+export interface productsFilters {
+    nombreProducto: string;
+    page: number;
+    per_page: number;
+}
 export interface Product {
     image: string;
     id_producto: number;
@@ -23,24 +43,6 @@ export interface Product {
     fecha_alta: string;
     created_at: string;
     updated_at: string;
-    quantity: number;
+    cantidad: number;
+    imagen_url: string;
 }
-
-
-export interface productsData {
-    current_page: number;
-    from: number;
-    last_page: number;
-    per_page: number;
-    to: number;
-    total: number;
-    data: Product[];
-}
-
-export interface ProductState {
-    dataProducts: {
-        products: productsData;
-    };
-    cartProducts: Product[];
-}
-

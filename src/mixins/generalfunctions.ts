@@ -4,6 +4,7 @@
  * Time: 08:15 AM
  */
 import Swal, { SweetAlertPosition } from 'sweetalert2';
+import { ref, onMounted, Ref } from 'vue';
 /**
  * Counts the number of decimals in a given number.
  *
@@ -22,18 +23,15 @@ export function countDecimals(nCantidad: number): number {
  * @returns The formatted string.
  * @throws TypeError if nCantidad is not a number or null.
  */
-export function formatMoney(nCantidad: any): string {
-    if (nCantidad !== null && typeof nCantidad !== 'number') {
-        throw new TypeError('nCantidad must be a number or null');
-    }
-
-    let nCantidadProcesa: number = nCantidad === null ? 0 : Number(nCantidad);
-    let nDecimales: number = countDecimals(nCantidadProcesa) > 2 ? 3 : 2;
-    let numero: string = nCantidadProcesa.toString();
-    let cantidad: string = numero.split('.')[0] || '';
-    let cents: string = (numero.split('.')[1] || '').padEnd(2, '0');
-    cents = Number(cents.slice(0, nDecimales)).toString().padStart(nDecimales, '0');
-    cantidad = cantidad
+export function formatMoney(nCantidad: number, nDecimales: number = 2, simbolo = '$') {
+    // Asegurarse de que el valor sea un número válido
+    let cantidadProcesada: any = Number(nCantidad) || 0; // Si no es número, usar 0 como predeterminado
+    // Redondear a dos decimales
+    cantidadProcesada = cantidadProcesada.toFixed(nDecimales);
+    // Separar la parte entera y los decimales
+    const [parteEntera, parteDecimal] = cantidadProcesada.split('.');
+    // Formatear la parte entera con separadores de miles
+    const parteEnteraFormateada = parteEntera
         .split('')
         .reverse()
         .join('')
@@ -41,8 +39,8 @@ export function formatMoney(nCantidad: any): string {
         .split('')
         .reverse()
         .join('');
-
-    return isNaN(nCantidad) ? nCantidad.toString() : '$ ' + cantidad + (cents !== '00' ? '.' + cents : '');
+    // Retornar el valor formateado como dinero
+    return `${simbolo} ${parteEnteraFormateada}${parteDecimal ? `.${parteDecimal}` : ''}`;
 }
 
 /**
@@ -196,8 +194,11 @@ export function customSwal(oConfig: {
     icon?: 'success' | 'error' | 'warning' | 'info' | 'question';
     confirmButtonText?: string;
     denyButtonText?: string;
+    denyButtonColor?: string;
     showDenyButton?: boolean;
     customClass?: string;
+    reverseButtons?: boolean;
+    useIconAnimation?: boolean;
     thenFunction?: (result: any) => void;
 }) {
     Swal.fire({
@@ -207,7 +208,19 @@ export function customSwal(oConfig: {
         confirmButtonText: oConfig?.confirmButtonText || 'Aceptar', // Texto del botón de confirmación
         showDenyButton: oConfig?.showDenyButton || false,
         denyButtonText: oConfig?.denyButtonText || `Cancelar`,
-        customClass: { popup: oConfig?.customClass || 'sweet-alerts' }, // Clase personalizada para el estilo
+        denyButtonColor: oConfig?.denyButtonColor || '#dc3741',
+        customClass: { popup: oConfig?.customClass || 'sweet-alerts' },
+        reverseButtons: oConfig?.reverseButtons || true,
+        showClass: {
+            popup: 'swal2-show', // ANIMACION FADE-IN DE LA MODAL
+            backdrop: 'swal2-backdrop-show', // ANIMACION FADE-IN DEL BACKDROP
+            icon: oConfig.useIconAnimation === true ? 'swal2-icon-show' : '', // CONTROL DE LA ANIMACION DE ENTRADA DEL ICONO
+        },
+        hideClass: {
+            popup: 'swal2-hide', // ANIMACION FADE-OUT DE LA MODAL
+            backdrop: 'swal2-backdrop-hide', // ANIMACION FADE-OUT DEL BACKDROP
+            icon: oConfig.useIconAnimation === true ? 'swal2-icon-hide' : '', // CONTROL DE LA ANIMACION DE SALIDA DEL ICONO
+        },
     }).then((result) => {
         if (oConfig?.thenFunction) {
             oConfig.thenFunction(result);

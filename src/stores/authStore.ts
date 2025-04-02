@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import authFunctions from '@/mixins/authFunction';
 import { useModalStore } from './modalStore';
 import { AuthState } from '@/types/stores';
-// import { useMainDataStore } from "../stores/mainData";
+
 const { solicitudServidor } = authFunctions();
 
 export const useAuthStore = defineStore('auth', {
@@ -15,6 +15,7 @@ export const useAuthStore = defineStore('auth', {
     getters: {
         user: (state) => state.authUser,
         errors: (state) => state.authErrors,
+        // LA DOBLE NEGACION HACE QUE EL VALOR SEA UN BOOLEANO SI, O SI.
         isLoggedIn: (state) => !!state.authUser,
     },
     actions: {
@@ -35,6 +36,7 @@ export const useAuthStore = defineStore('auth', {
             this.authErrors = [];
             //loader
             modalStore.showLoader({ message: 'Iniciando sesion...' });
+
             await this.getToken();
             const oUser = await solicitudServidor({
                 method: 'post',
@@ -47,6 +49,7 @@ export const useAuthStore = defineStore('auth', {
             this.authUser = oUser?.user;
             oUser?.user && this.router?.push('/'); //si tiene autorizacion
             oUser?.user && modalStore.showHideDialog('hide');
+            return oUser;
         },
         async handleRegister(data: any) {
             const modalStore = useModalStore();
@@ -73,7 +76,7 @@ export const useAuthStore = defineStore('auth', {
             modalStore.showLoader({ message: 'Cerrando sesion...', bFullHide: true });
             await solicitudServidor({ method: 'post', url: '/logout' });
             this.authUser = null;
-            this.router?.push('/inicio').then(() => {
+            this.router?.push({ name: 'login' }).then(() => {
                 // mainDataStore.resetState();
                 modalStore.showHideDialog('hide');
             });

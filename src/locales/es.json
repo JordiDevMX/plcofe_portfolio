@@ -22,7 +22,7 @@
     "more": "Más",
     "finance": "Finanzas",
     "crypto": "Cripto",
-    "chat": "charlar",
+    "chat": "Chat",
     "mailbox": "buzón",
     "todo_list": "lista de quehaceres",
     "notes": "Nota",
@@ -124,5 +124,17 @@
     "coming_soon_boxed": "Próximamente en caja",
     "coming_soon_cover": "Próximamente Portada",
     "contact_us_boxed": "Comuníquese con nosotros",
-    "contact_us_cover": "Contáctenos Portada"
+    "contact_us_cover": "Contáctenos Portada",
+    "products": "Productos",
+    "special_orders": "Ordenes Especiales",
+    "conditions": "Condiciones",
+    "manufacturers": "Fabricantes",
+    "series": "Series",
+    "cdfis": "CDFIS",
+    "order_status": "Estados de Ordenes",
+    "subcategory": "Subcategoría",
+    "order_types": "Tipos de Ordenes",
+    "reports": "Reportes",
+    "orders/budget": "Ordenes/Cotizaciones",
+    "ai_training": "Entrenamiento de IAs"
 }

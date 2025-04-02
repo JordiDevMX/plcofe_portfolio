@@ -1,3 +1,17 @@
+export interface ConceptState {
+    dataConcepts: {
+        serie: Serie[];
+        manufacturer: Fabricante[];
+        category: Categoria[];
+        subcategory: Subcategoria[];
+        condition: Condicion[];
+        order_type: TiposDeOrden[];
+        bank_accounts: CuentaBancaria[];
+        companies: Empresa[];
+        languages: Idioma[];
+        couriers: Paqueteria[];
+    };
+}
 export interface Serie {
     id_serie: number;
     nombre: string;
@@ -26,19 +40,58 @@ export interface Condicion {
     descripcion: string;
 }
 
-export interface Tipos {
+export interface TiposDeOrden {
     id_tipo_orden: number;
     nombre: string;
 }
 
+export interface CuentaBancaria {
+    id_cuenta_bancaria: number;
+    nombre_banco: string;
+    numero_cuenta: string;
+    clave_interbancaria: string;
+    nombre_cuenta: string;
+    numero_tarjeta: null | string;
+    direccion_banco: null | string;
+    tipo_cuenta: null | string;
+    tipo_transferencia: null | string;
+}
 
-export interface ConceptState {
-    dataConceps: {
-        serie: Serie[];              
-        manufacturer: Fabricante[];  
-        category: Categoria[];       
-        subcategory: Subcategoria[]; 
-        condition: Condicion[];  
-        type: Tipos[];    
-    };
+export interface Empresa {
+    id_empresa: number;
+    nombre: string;
+    ciudad: string;
+    codigo_postal: string;
+    correo_electronico: string;
+    direccion1: string;
+    direccion2: string;
+    estado: string;
+    logo: string;
+    nombre_fiscal: string;
+    pagina_web: string;
+    rfc: string;
+    telefono: string;
+}
+
+export interface Empresas {
+    empresas: Empresa[];
+}
+
+export interface Idioma {
+    id_idioma: number;
+    nombre: string;
+}
+
+export interface Idiomas {
+    idiomas: Idioma[];
+}
+
+export interface Paqueteria {
+    id_paqueteria: number;
+    nombre: string;
+    api_url: null | string;
+}
+
+export interface Paqueterias {
+    paqueterias: Paqueteria[];
 }
