@@ -204,6 +204,13 @@
             showDenyButton: true,
             confirmButtonText: `Si, ${accion}`,
             denyButtonText: 'No, cancelar',
+            thenFunction: async (result) => {
+                if (result.isConfirmed) {
+                    // Acción de confirmar
+                } else if (result.isDenied) {
+                    // Acción de cancelar
+                }
+            },
         });
     };
 
