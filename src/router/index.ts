@@ -13,13 +13,11 @@ import Categorias from '@/views/catalogs/Categorias.vue';
 import Condiciones from '@/views/catalogs/Condiciones.vue';
 import Fabricantes from '@/views/catalogs/Fabricantes.vue';
 import Series from '@/views/catalogs/Series.vue';
-import Clientes from '@/views/catalogs/Clientes.vue';
-import Usuarios from '@/views/catalogs/Usuarios.vue';
 import Cdfis from '@/views/catalogs/Cdfis.vue';
 import EstadosOrden from '@/views/catalogs/Estados-orden.vue';
 import Subcategorias from '@/views/catalogs/Subcategorias.vue';
 import TiposOrdenes from '@/views/catalogs/TiposOrdenes.vue';
-import Chat from '@/views/apps/Chat.vue';
+import chat from '@/views/apps/chat.vue';
 import AITraining from '@/views/apps/AITraining.vue';
 import { useAuthStore } from '@/stores/authStore';
 import error404 from '@/views/pages/error404.vue';
@@ -130,7 +128,7 @@ const routes: RouteRecordRaw[] = [
     {
         path: '/Apps/Chats',
         name: 'Chats',
-        component: Chat,
+        component: chat,
         meta: { requiresAuth: true },
     },
     {
