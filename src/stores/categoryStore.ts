@@ -51,6 +51,7 @@ export const useCategoriesStore = defineStore('categories', {
                 console.error(`Ha ocurrido un error: ${error}`);
                 this.isLoading = false;
                 return { message: 'Error al crear la categoría' };
+                return { message: 'Error al crear la categoría' };
             }
         },
         async delete(id: number): Promise<{ message: string }> {
@@ -79,6 +80,7 @@ export const useCategoriesStore = defineStore('categories', {
                 return data;
             } catch (error) {
                 console.error(`Ah ocurrido un error: ${error}`);
+                return { message: 'Error al editar la categoría' };
                 return { message: 'Error al editar la categoría' };
             }
         },
