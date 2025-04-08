@@ -314,15 +314,21 @@
                                     </p> -->
                                 </div>
                             </div>
-                            <!-- CHAT SELECCIONADO: ACCIONES -->
-                            <!-- <div class="flex sm:gap-5 gap-3">
+                            <!-- CHAT SELECCIONADO: BUSCAR MENSAJE -->
+                            <div class="flex sm:gap-5 gap-3">
                                 <div class="relative">
-                                    <input type="text" class="form-input peer ltr:pr-9 rtl:pl-9" placeholder="Buscar Mensaje" v-model="searchMessage" />
+                                    <input
+                                        type="text"
+                                        class="form-input peer ltr:pr-9 rtl:pl-9"
+                                        placeholder="Buscar Mensaje"
+                                        v-model="searchMessage"
+                                        @input="chatStore.updateSearchText(searchMessage)"
+                                    />
                                     <div class="absolute ltr:right-2 rtl:left-2 top-1/2 -translate-y-1/2 peer-focus:text-primary">
                                         <icon-search />
                                     </div>
                                 </div>
-                            </div> -->
+                            </div>
                         </div>
                         <!-- RAYITA GRIS QUE SEPARA EL USUARIO CON EL QUE SE ESTA CHATEANDO DE EL HISTORIAL DE CHATS -->
                         <div class="h-px w-full border-b border-[#e0e6ed] dark:border-[#1b2e4b]"></div>
@@ -337,7 +343,7 @@
                                     </h4>
                                 </div>
                                 <template v-if="chatStore.getChats && chatStore.getChats.length">
-                                    <template v-for="(chat, index) in chatStore.getChats" :key="index">
+                                    <template v-for="(chat, index) in chatStore.getFilteredMessages" :key="index">
                                         <div class="flex items-start gap-2" :class="{ 'justify-end': chat.sender === 'user' }">
                                             <div class="flex-none" :class="{ 'order-2': chat.sender === 'user' }">
                                                 <!-- IMAGEN DEL USUARIO O DEL BOT -->
@@ -358,17 +364,28 @@
                                                 </template>
                                             </div>
                                             <div class="space-y-2">
-                                                <!-- FIXME: POR QUE EXISTE ESE ESPACIO ENTRE EL CHAT DEL USUARIO Y SU IMAGEN?-->
                                                 <div>
                                                     <div
-                                                        class="dark:bg-gray-800 p-4 py-2 rounded-md bg-black/10"
+                                                        class="dark:bg-gray-800 p-4 py-2 rounded-md bg-black/10 break-words"
                                                         :class="
                                                             chat.sender === 'user'
                                                                 ? 'ltr:rounded-br-none rtl:rounded-bl-none !bg-primary text-white'
                                                                 : 'ltr:rounded-bl-none rtl:rounded-br-none'
                                                         "
                                                     >
-                                                        {{ chat.message || 'Mensaje no encontrado' }}
+                                                        <!-- Usa v-html solo si hay algo que buscar y se encuentra -->
+                                                        <span
+                                                            v-if="
+                                                                searchMessage &&
+                                                                chat.message &&
+                                                                chat.message.toLowerCase().includes(searchMessage.toLowerCase())
+                                                            "
+                                                            v-html="highlightText(chat.message, searchMessage)"
+                                                        ></span>
+                                                        <!-- De lo contrario, muestra el mensaje normal -->
+                                                        <span v-else>
+                                                            {{ chat.message || 'Mensaje no encontrado' }}
+                                                        </span>
                                                     </div>
                                                 </div>
 
@@ -412,6 +429,7 @@
                                     <!-- INPUT DE MENSAJE -->
                                     <perfect-scrollbar class="max-h-36">
                                         <textarea
+                                            ref="textareaChat"
                                             class="form-textarea rounded-2xl border-0 bg-[#f4f4f4] pr-12 focus:outline-none py-2 resize-none min-h-10 max-h-28 w-full scrollbar-none scrollbar-none::webkit-scrollbar"
                                             placeholder="Escribe un mensaje..."
                                             v-model="textMessage"
@@ -537,6 +555,8 @@
     const openLoadingModal = () => modalLoading.value?.open();
     const closeLoadingModal = () => modalLoading.value?.close();
 
+    const textareaChat = ref<HTMLTextAreaElement | null>(null);
+
     onMounted(async () => {
         openLoadingModal();
         await chatStore.readBots();
@@ -547,13 +567,11 @@
         watch(
             () => selectedUser.value?.id,
             (newBotId, oldBotId) => {
-                const textarea: any = document.querySelector('textarea');
-
                 // Guarda el borrador actual antes de cambiar
-                if (oldBotId && textarea) {
+                if (oldBotId && textareaChat.value) {
                     draftMessages.value[oldBotId] = {
                         text: textMessage.value,
-                        height: textarea.style.height,
+                        height: textareaChat.value.style.height,
                     };
                 }
 
@@ -562,16 +580,20 @@
                     const draft = draftMessages.value[newBotId];
                     if (draft) {
                         textMessage.value = draft.text;
-                        if (textarea) {
-                            textarea.style.height = draft.height;
+                        if (textareaChat.value) {
+                            textareaChat.value.style.height = draft.height;
                         }
                     } else {
                         textMessage.value = '';
-                        if (textarea) {
-                            textarea.style.height = '40px';
+                        if (textareaChat.value) {
+                            textareaChat.value.style.height = '40px';
                         }
                     }
                 }
+
+                // SE RESETA EL INPUT DE BUSQUEDA DE MENSAJE CUANDO SE CAMBIA DE CHAT
+                searchMessage.value = '';
+                chatStore.updateSearchText('');
             },
         );
     });
@@ -579,17 +601,16 @@
     const draftMessages = ref<{ [key: string]: { text: string; height: string } }>({});
 
     const autoResize = () => {
-        const textarea: any = document.querySelector('textarea');
-        if (!textarea) return;
+        if (!textareaChat.value) return;
         // RESETEA LA ALTURA DEL TEXTAREA
-        textarea.style.height = 'auto';
+        textareaChat.value.style.height = 'auto';
         // LUEGO AJUSTA LA ALTURA DEL TEXTAREA AL TOTAL DEL CONTENIDO
-        textarea.style.height = textarea.scrollHeight + 'px';
+        textareaChat.value.style.height = textareaChat.value.scrollHeight + 'px';
     };
-
     const searchUser = ref('');
     const searchMessage = ref('');
     const textMessage = ref('');
+
     const selectedUser = ref<Bots>({
         id: 0,
         user_id: 0,
@@ -616,7 +637,7 @@
 
     const selectUser = async (user: any) => {
         // LIMPIA EL CHAT ANTERIOR
-        chatStore.chat = [];
+        chatStore.clearChat();
         openLoadingModal();
         await chatStore.readChats(user.id);
         selectedUser.value = user;
@@ -638,8 +659,8 @@
                 timestamp: new Date().toISOString(),
             };
 
-            // MUESTRA EL MENSAJE ENVIADO EN LA UI
-            chatStore.chat.push(newMessage);
+            // MUESTRA EL MENSAJE ENVIADO EN LA UI USANDO EL MÉTODO DEL STORE
+            chatStore.addMessage(newMessage);
 
             // LIMPIA EL TEXTAREA Y EL BORRADOR
             textMessage.value = '';
@@ -647,14 +668,13 @@
                 delete draftMessages.value[selectedUser.value.id];
             }
 
-            const textarea: any = document.querySelector('textarea');
-            if (textarea) textarea.style.height = '40px';
+            if (textareaChat.value) textareaChat.value.style.height = '40px';
 
             scrollToBottom();
 
             const response = await chatStore.sendMessageAPI(newMessage.message, selectedUser.value?.id);
             if (response) {
-                chatStore.chat.push(response as Chats);
+                chatStore.addMessage(response as Chats);
                 scrollToBottom();
             }
         }
@@ -667,6 +687,23 @@
                 element.behavior = 'smooth';
                 element.scrollTop = element.scrollHeight;
             });
+        }
+    };
+
+    const highlightText = (message: string, searchTerm: string): string => {
+        if (!searchTerm || !message) {
+            return message || ''; // DEVUELVE EL MENSAJE ORIGINAL SI NO HAY TERMINO O MENSAJE
+        }
+        try {
+            // INCLUYE CARACTERES ESPECIALES DE REGEX EN EL TERMINO DE BUSQUEDA 
+            const escapedTerm = searchTerm.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
+            // CREA UNA EXPRESION REGULAR GLOBAL (g) E INSENSIBLE A MASYUCULAS/MINUSCULAS
+            const regex = new RegExp(escapedTerm, 'gi');
+            // REEMPLAZA TODAS LAS COINCIDENCIAS ENCONTRADAS CON EL MISMO TEXTO PERO ENVUELTO EN UN SPAN PARA RESALTARLAS
+            return message.replace(regex, (match) => `<span class="bg-yellow-300 text-black px-1 rounded">${match}</span>`);
+        } catch (error) {
+            console.error('Error al resaltar el texto:', error);
+            return message; // EN CASO DE ERROR EN REGEX, SE DEVUELVE EL MENSAJE ORIGINAL
         }
     };
 </script>

@@ -1,6 +1,8 @@
 export interface ChatState {
     bots: Bots[];
     chat: Chats[];
+    filteredMessages: Chats[];
+    searchText: string;
     url: string;
     isReplying: boolean;
 }
