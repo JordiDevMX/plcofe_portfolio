@@ -49,30 +49,8 @@
                     </option>
                 </select>
             </div>
-            <!-- BUSQUEDA POR FECHA DE INICIO -->
-            <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
-                <div class="custom-date-icon">
-                    <input
-                        type="date"
-                        v-model="(ordersStore.getFilters as ordersFilters).fecha_fin"
-                        class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
-                        @keyup.enter="handlePageChange({ current_page: ordersStore.getCurrentPage })"
-                        title="Fecha Final"
-                    />
-                </div>
-            </div>
-            <!-- BUSQUEDA POR FECHA DE FINALIZACION -->
-            <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
-                <div class="custom-date-icon">
-                    <input
-                        type="date"
-                        v-model="(ordersStore.getFilters as ordersFilters).fecha_fin"
-                        class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
-                        @keyup.enter="handlePageChange({ current_page: ordersStore.getCurrentPage })"
-                        title="Fecha Final"
-                    />
-                </div>
-            </div>
+           <!-- BUSQUEDA POR FECHAS -->
+           <flat-pickr v-model="(ordersStore.getFilters as ordersFilters).rango_fechas" @input="handlePageChange({ current_page: ordersStore.getCurrentPage })" class="form-input" :config="rangeCalendar"></flat-pickr>
         </div>
 
         <!-- Tabla -->
@@ -141,6 +119,9 @@
     import { ordersFilters } from '@/types/orders';
     import { formatMoney } from '@/mixins/generalfunctions';
     import ModalWindow from '@/components/ModalWindow.vue';
+    import flatPickr from 'vue-flatpickr-component';
+    import 'flatpickr/dist/flatpickr.css';
+    import { useAppStore } from '@/stores/index';
 
     // SWEET ALERTS
     import { customSwal } from '@/mixins/generalfunctions'
@@ -150,6 +131,7 @@
     const manufacturer = computed(() => conceptStore.getOrderTypes);
     const ordersStore = useOrdersStore();
     const conceptStore = useConceptStore();
+    const store = useAppStore();
 
     onMounted(async () => {
         openModalLoading();
@@ -217,41 +199,11 @@
     const loadingModal = ref<InstanceType<typeof ModalWindow> | null>(null);
     const openModalLoading = () => loadingModal.value?.open();
     const closeModalLoading = () => loadingModal.value?.close();
+
+    // SELECTOR DE FECHAS
+    const rangeCalendar: any = ref({
+        dateFormat: 'd-m-Y',
+        mode: 'range',
+        position: store.rtlClass === 'rtl' ? 'auto right' : 'auto left',
+    });
 </script>
-
-<style lang="scss" scoped>
-    .card-body {
-        color: inherit;
-    }
-
-    /* Estilo para el contenedor del input */
-    .custom-date-icon {
-        position: relative;
-        width: 100%;
-    }
-
-    /* Para personalizar el icono del calendario en navegadores basados en Webkit (Chrome, Safari) */
-    .custom-date-icon input[type='date']::-webkit-calendar-picker-indicator {
-        background-image: url('desactivar icono por defecto'); /* Opcional: Cambiar el icono por defecto */
-        cursor: pointer;
-        width: 20px;
-        height: 20px;
-        opacity: 0.8;
-        padding: 0px;
-    }
-
-    .custom-date-icon::before {
-        content: '📅';
-        position: absolute;
-        right: 10px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 20px;
-        height: 20px;
-        pointer-events: none; /* Permite hacer clic en el input debajo */
-        background-image: url('desactivar icono por defecto');
-        background-size: contain;
-        background-repeat: no-repeat;
-        z-index: 1;
-    }
-</style>
