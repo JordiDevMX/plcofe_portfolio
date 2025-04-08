@@ -50,7 +50,7 @@
                                         @click="activeDropdown === 'invoice' ? (activeDropdown = null) : (activeDropdown = 'invoice')"
                                     >
                                         <div class="flex items-center">
-                                            <icon-menu-invoice class="group-hover:!text-primary shrink-0" />
+                                            <IconMenuForms class="group-hover:!text-primary shrink-0" />
 
                                             <span class="ltr:pl-3 rtl:pr-3 text-black dark:text-[#506690] dark:group-hover:text-white-dark">Ordenes</span>
                                         </div>
@@ -80,7 +80,7 @@
                                         @click="activeDropdown === 'invoice' ? (activeDropdown = null) : (activeDropdown = 'invoice')"
                                     >
                                         <div class="flex items-center">
-                                            <icon-menu-invoice class="group-hover:!text-primary shrink-0" />
+                                            <IconMenuDocumentation class="group-hover:!text-primary shrink-0" />
 
                                             <span class="ltr:pl-3 rtl:pr-3 text-black dark:text-[#506690] dark:group-hover:text-white-dark">Catálogos</span>
                                         </div>
@@ -137,7 +137,7 @@
                                         @click="activeDropdown === 'invoice' ? (activeDropdown = null) : (activeDropdown = 'invoice')"
                                     >
                                         <div class="flex items-center">
-                                            <icon-menu-apps class="group-hover:!text-primary shrink-0" />
+                                            <IconMenuApps class="group-hover:!text-primary shrink-0" />
 
                                             <span class="ltr:pl-3 rtl:pr-3 text-black dark:text-[#506690] dark:group-hover:text-white-dark">Apps</span>
                                         </div>
@@ -188,7 +188,9 @@
     import IconCaretDown from '@/components/icon/icon-caret-down.vue';
     import IconMenuCalendar from '@/components/icon/menu/icon-menu-calendar.vue';
     import IconChat from '@/components/icon/menu/icon-menu-chat.vue';
-    import iconMenuApps from '../icon/menu/icon-menu-apps.vue';
+    import IconMenuApps from '../icon/menu/icon-menu-apps.vue';
+    import IconMenuForms from '../icon/menu/icon-menu-forms.vue';
+    import IconMenuDocumentation from '../icon/menu/icon-menu-documentation.vue';
 
     const store = useAppStore();
     const activeDropdown: any = ref('');
