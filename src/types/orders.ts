@@ -45,6 +45,5 @@ export interface ordersFilters {
     numero_orden: string;
     nombre_cliente: string;
     id_tipo_orden: string;
-    fecha_inicio: string;
-    fecha_fin: string;
+    rango_fechas: string;
 }
