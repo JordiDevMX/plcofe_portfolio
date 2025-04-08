@@ -178,6 +178,7 @@
 
 <script lang="ts" setup>
     import { ref, onMounted } from 'vue';
+    import { useRouter } from 'vue-router';
 
     import { useAppStore } from '@/stores/index';
     import VueCollapsible from 'vue-height-collapsible/vue3';
@@ -193,10 +194,11 @@
     import iconMenuApps from '../icon/menu/icon-menu-apps.vue';
 
     const store = useAppStore();
+    const route = useRouter();
     const activeDropdown: String | any = ref('');
 
     onMounted(() => {
-        const path = window.location.pathname;
+        const path = route.currentRoute.value.path;
         const selector = document.querySelector(`.sidebar ul a[href="${path}"]`);
         if (!selector) return;
         selector.classList.add('active');
