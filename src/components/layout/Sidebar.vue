@@ -41,24 +41,24 @@
                                         </div>
                                     </router-link>
                                 </li>
-
-                                <li class="menu nav-item">
+                                <!-- DROPDOWN DE ORDENES -->
+                                <li class="menu nav-item" data-dropdown="ordenes">
                                     <button
                                         type="button"
                                         class="nav-link group w-full"
-                                        :class="{ active: activeDropdown === 'invoice' }"
-                                        @click="activeDropdown === 'invoice' ? (activeDropdown = null) : (activeDropdown = 'invoice')"
+                                        :class="{ active: activeDropdown === 'ordenes' }"
+                                        @click="toggleDropdown('ordenes')"
                                     >
                                         <div class="flex items-center">
                                             <icon-menu-invoice class="group-hover:!text-primary shrink-0" />
 
                                             <span class="ltr:pl-3 rtl:pr-3 text-black dark:text-[#506690] dark:group-hover:text-white-dark">Ordenes</span>
                                         </div>
-                                        <div :class="{ 'rtl:rotate-90 -rotate-90': activeDropdown !== 'invoice' }">
+                                        <div :class="{ 'rtl:rotate-90 -rotate-90': activeDropdown !== 'ordenes' }">
                                             <icon-caret-down />
                                         </div>
                                     </button>
-                                    <vue-collapsible :isOpen="activeDropdown === 'invoice'">
+                                    <vue-collapsible :isOpen="activeDropdown === 'ordenes'">
                                         <ul class="sub-menu text-gray-500">
                                             <li>
                                                 <router-link to="/Ordenes" @click="toggleMobileMenu">{{ $t('orders/budget') }}</router-link>
@@ -72,23 +72,24 @@
                                     </vue-collapsible>
                                 </li>
 
-                                <li class="menu nav-item">
+                                <!-- DROPDOWN DE CATÁLOGOS -->
+                                <li class="menu nav-item" data-dropdown="catalogos">
                                     <button
                                         type="button"
                                         class="nav-link group w-full"
-                                        :class="{ active: activeDropdown === 'invoice' }"
-                                        @click="activeDropdown === 'invoice' ? (activeDropdown = null) : (activeDropdown = 'invoice')"
+                                        :class="{ active: activeDropdown === 'catalogos' }"
+                                        @click="toggleDropdown('catalogos')"
                                     >
                                         <div class="flex items-center">
                                             <icon-menu-invoice class="group-hover:!text-primary shrink-0" />
 
                                             <span class="ltr:pl-3 rtl:pr-3 text-black dark:text-[#506690] dark:group-hover:text-white-dark">Catálogos</span>
                                         </div>
-                                        <div :class="{ 'rtl:rotate-90 -rotate-90': activeDropdown !== 'invoice' }">
+                                        <div :class="{ 'rtl:rotate-90 -rotate-90': activeDropdown !== 'catalogos' }">
                                             <icon-caret-down />
                                         </div>
                                     </button>
-                                    <vue-collapsible :isOpen="activeDropdown === 'invoice'">
+                                    <vue-collapsible :isOpen="activeDropdown === 'catalogos'">
                                         <ul class="sub-menu text-gray-500">
                                             <li>
                                                 <router-link to="/Catalog/Categorias" @click="toggleMobileMenu">Categorías</router-link>
@@ -109,7 +110,7 @@
                                                 </router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/Catalog/Cdfis" @click="toggleMobileMenu">
+                                                <router-link to="/Catalog/Cdfis" @click="toggleMobileMenu"> 
                                                     {{ $t('cdfis') }}
                                                 </router-link>
                                             </li>
@@ -129,23 +130,24 @@
                                         </ul>
                                     </vue-collapsible>
                                 </li>
-                                <li class="menu nav-item">
+                                <!-- DROPDOWN DE APPS -->
+                                <li class="menu nav-item" data-dropdown="apps">
                                     <button
                                         type="button"
                                         class="nav-link group w-full"
-                                        :class="{ active: activeDropdown === 'invoice' }"
-                                        @click="activeDropdown === 'invoice' ? (activeDropdown = null) : (activeDropdown = 'invoice')"
+                                        :class="{ active: activeDropdown === 'apps' }"
+                                        @click="toggleDropdown('apps')"
                                     >
                                         <div class="flex items-center">
                                             <icon-menu-apps class="group-hover:!text-primary shrink-0" />
 
                                             <span class="ltr:pl-3 rtl:pr-3 text-black dark:text-[#506690] dark:group-hover:text-white-dark">Apps</span>
                                         </div>
-                                        <div :class="{ 'rtl:rotate-90 -rotate-90': activeDropdown !== 'invoice' }">
+                                        <div :class="{ 'rtl:rotate-90 -rotate-90': activeDropdown !== 'apps' }">
                                             <icon-caret-down />
                                         </div>
                                     </button>
-                                    <vue-collapsible :isOpen="activeDropdown === 'invoice'">
+                                    <vue-collapsible :isOpen="activeDropdown === 'apps'">
                                         <ul class="sub-menu text-gray-500">
                                             <li>
                                                 <router-link to="/apps/chats" class="group" @click="toggleMobileMenu">
@@ -191,29 +193,33 @@
     import iconMenuApps from '../icon/menu/icon-menu-apps.vue';
 
     const store = useAppStore();
-    const activeDropdown: any = ref('');
-    const subActive: any = ref('');
+    const activeDropdown: String | any = ref('');
 
     onMounted(() => {
-        const selector = document.querySelector('.sidebar ul a[href="' + window.location.pathname + '"]');
-        if (selector) {
-            selector.classList.add('active');
-            const ul: any = selector.closest('ul.sub-menu');
-            if (ul) {
-                let ele: any = ul.closest('li.menu').querySelectorAll('.nav-link') || [];
-                if (ele.length) {
-                    ele = ele[0];
-                    setTimeout(() => {
-                        ele.click();
-                    });
-                }
-            }
-        }
+        const path = window.location.pathname;
+        const selector = document.querySelector(`.sidebar ul a[href="${path}"]`);
+        if (!selector) return;
+        selector.classList.add('active');
+        const parentMenu = selector.closest('li.menu.nav-item'); // BUSCA EL LI PADRE QUE ES UN MENÚ
+        if (!parentMenu) return;
+        // BUSCA EL ID DEL DROPDOWN DEL ATRIBUTO data-dropdown
+        const dropdownId = parentMenu.getAttribute('data-dropdown');
+        if (!dropdownId) return;
+        // ESTABLECE DIRECTAMENTE EL ESTADO DEL DROPDOWN ACTIVO
+        activeDropdown.value = dropdownId;
     });
 
     const toggleMobileMenu = () => {
         if (window.innerWidth < 1024) {
             store.toggleSidebar();
+        }
+    };
+
+    const toggleDropdown = (dropdownId: string) => {
+        if (activeDropdown.value === dropdownId) {
+            activeDropdown.value = null; // SI YA ESTA ABIERTO, CIERRALO
+        } else {
+            activeDropdown.value = dropdownId; // SI ESTA CERRADO, O ES OTRO, ABRELO
         }
     };
 </script>
