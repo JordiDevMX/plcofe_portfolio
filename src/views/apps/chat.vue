@@ -5,7 +5,7 @@
                 <router-link to="/Apps/Chats" class="hover:underline">Apps / {{ $t('chat') }}</router-link>
             </li>
         </ul>
-        <div class="flex pt-2 space-y-4 gap-5 relative sm:h-[calc(100vh_-_150px)] h-full sm:min-h-0" :class="{ 'min-h-[999px]': isShowChatMenu }">
+        <div class="flex pt-2 space-y-4 gap-5 relative sm:h-[calc(100vh_-_170px)] h-full sm:min-h-0" :class="{ 'min-h-[999px]': isShowChatMenu }">
             <div
                 class="shadow-md dark:shadow-md border border-gray-100 dark:border-slate-700 panel p-4 flex-none max-w-xs w-full absolute xl:relative z-10 space-y-4 h-full hidden xl:block overflow-hidden"
                 :class="isShowChatMenu && '!block !overflow-y-auto'"
@@ -316,13 +316,23 @@
                             </div>
                             <!-- CHAT SELECCIONADO: BUSCAR MENSAJE -->
                             <div class="flex sm:gap-5 gap-3">
-                                <div class="relative">
+                                <div class="flex items-center space-x-2 rtl:space-x-reverse relative">
+                                    <!-- NAVEGACION DE COINCIDENCIAS EN EL CHAT -->
+                                    <div v-if="matchCount > 0" class="top-full right-0 flex items-center py-1 px-2">
+                                        <button @click="handleMatchClick('prev')" class="p-1 hover:text-primary" title="Anterior coincidencia">
+                                            <IconCaretDown class="rotate-180" />
+                                        </button>
+                                        <span class="mx-2">{{ currentMatchIndex + 1 }}/{{ matchCount }}</span>
+                                        <button @click="handleMatchClick('next')" class="p-1 hover:text-primary" title="Siguiente coincidencia">
+                                            <IconCaretDown />
+                                        </button>
+                                    </div>
                                     <input
                                         type="text"
                                         class="form-input peer ltr:pr-9 rtl:pl-9"
                                         placeholder="Buscar Mensaje"
                                         v-model="searchMessage"
-                                        @input="chatStore.updateSearchText(searchMessage)"
+                                        @input="updateSearchText"
                                     />
                                     <div class="absolute ltr:right-2 rtl:left-2 top-1/2 -translate-y-1/2 peer-focus:text-primary">
                                         <icon-search />
@@ -333,7 +343,7 @@
                         <!-- RAYITA GRIS QUE SEPARA EL USUARIO CON EL QUE SE ESTA CHATEANDO DE EL HISTORIAL DE CHATS -->
                         <div class="h-px w-full border-b border-[#e0e6ed] dark:border-[#1b2e4b]"></div>
                         <!-- HISTORIAL DE MENSAJES DEL CHAT ACTUAL -->
-                        <perfect-scrollbar class="relative h-[calc(100vh_-_380px)] sm:h-[calc(100vh_-_300px)] chat-conversation-box pb-20">
+                        <perfect-scrollbar class="relative h-[calc(100vh_-_380px)] sm:h-[calc(100vh_-_300px)] chat-conversation-box pb-20" ref="chatContainer">
                             <div class="space-y-5 p-4 sm:pb-0 pb-[68px] sm:min-h-[300px] min-h-[400px]">
                                 <div class="block m-6 mt-0">
                                     <h4 class="text-xs text-center border-b border-[#f4f4f4] dark:border-gray-800 relative">
@@ -501,6 +511,8 @@
 <script lang="ts" setup>
     import { ref, computed, onMounted, watch, reactive } from 'vue';
     import { useMeta } from '@/composables/use-meta';
+    import { customSwal, formatDate } from '@/mixins/generalfunctions';
+    import ModalWindow from '@/components/ModalWindow.vue';
 
     // ICONOS
     import IconHorizontalDots from '@/components/icon/icon-horizontal-dots.vue';
@@ -529,8 +541,8 @@
     import IconGlobe from '@/components/icon/icon-globe.vue';
     import IconTrendingUp from '@/components/icon/icon-trending-up.vue';
     import IconBolt from '@/components/icon/icon-bolt.vue';
-    import { formatDate } from '@/mixins/generalfunctions';
-    import ModalWindow from '@/components/ModalWindow.vue';
+    import IconCaretDown from '@/components/icon/icon-caret-down.vue';
+    import IconCaretUp from '@/components/icon/icon-caret-up.vue';
 
     // STORES
     import { useAppStore } from '@/stores/index';
@@ -559,15 +571,24 @@
 
     onMounted(async () => {
         openLoadingModal();
-        await chatStore.readBots();
-
+        const data = await chatStore.readBots();
         closeLoadingModal();
-        // FIXME: EVITAR USAR WATCH
-        // Guarda y restaura los borradores de los mensajes
+        if (data.response?.status !== 200) {
+            return customSwal({
+                title: data.message || 'Error al cargar los bots',
+                message: 'Intente de nuevo más tarde',
+                icon: 'error',
+            });
+        }
+
+        // GUARDA Y RESTAURA LOS BORRADORES DE LOS MENSAJES
         watch(
             () => selectedUser.value?.id,
             (newBotId, oldBotId) => {
-                // Guarda el borrador actual antes de cambiar
+                // SE RESETA EL INPUT DE BUSQUEDA DE MENSAJE CUANDO SE CAMBIA DE CHAT
+                searchMessage.value = '';
+                chatStore.updateSearchText('');
+                // GUARDA EL BORRADOR ACTUAL ANTES DE CAMBIAR DE CHAT
                 if (oldBotId && textareaChat.value) {
                     draftMessages.value[oldBotId] = {
                         text: textMessage.value,
@@ -576,19 +597,15 @@
                 }
 
                 // RESTAURA EL BORRADOR SI EXISTE, SINO LO ELIMINA
-                if (newBotId) {
-                    const draft = draftMessages.value[newBotId];
-                    if (draft) {
-                        textMessage.value = draft.text;
-                        if (textareaChat.value) {
-                            textareaChat.value.style.height = draft.height;
-                        }
-                    } else {
-                        textMessage.value = '';
-                        if (textareaChat.value) {
-                            textareaChat.value.style.height = '40px';
-                        }
-                    }
+                if (!newBotId) return;
+
+                const draft = draftMessages.value[newBotId];
+                if (draft) {
+                    textMessage.value = draft.text;
+                    if (textareaChat.value) textareaChat.value.style.height = draft.height;
+                } else {
+                    textMessage.value = '';
+                    if (textareaChat.value) textareaChat.value.style.height = '40px';
                 }
 
                 // SE RESETA EL INPUT DE BUSQUEDA DE MENSAJE CUANDO SE CAMBIA DE CHAT
@@ -607,6 +624,7 @@
         // LUEGO AJUSTA LA ALTURA DEL TEXTAREA AL TOTAL DEL CONTENIDO
         textareaChat.value.style.height = textareaChat.value.scrollHeight + 'px';
     };
+
     const searchUser = ref('');
     const searchMessage = ref('');
     const textMessage = ref('');
@@ -639,72 +657,147 @@
         // LIMPIA EL CHAT ANTERIOR
         chatStore.clearChat();
         openLoadingModal();
-        await chatStore.readChats(user.id);
+        const data = await chatStore.readChats(user.id);
+        closeLoadingModal();
+        if (data.response?.status !== 200) {
+            return customSwal({
+                title: data.message || 'Error al cargar el chat',
+                message: 'Intente de nuevo más tarde',
+                icon: 'error',
+            });
+        }
         selectedUser.value = user;
 
         isShowUserChat.value = true;
         scrollToBottom();
         isShowChatMenu.value = false;
-        closeLoadingModal();
     };
 
     const sendMessage = async () => {
+        if (!selectedUser.value?.id) return;
         // ELIMINA ESPACIOS EN BLANCO Y EVITA QUE SE ENVIE UN MENSAJE SI EL TEXT AREA ESTA VACIO
-        if (textMessage.value.trim()) {
-            const newMessage: Chats = {
-                id: selectedUser.value?.id,
-                sender: 'user',
-                message: textMessage.value,
-                message_type: 'text',
-                timestamp: new Date().toISOString(),
-            };
+        if (!textMessage.value.trim()) return;
 
-            // MUESTRA EL MENSAJE ENVIADO EN LA UI USANDO EL MÉTODO DEL STORE
-            chatStore.addMessage(newMessage);
+        const newMessage: Chats = {
+            id: selectedUser.value?.id,
+            sender: 'user',
+            message: textMessage.value,
+            message_type: 'text',
+            timestamp: new Date().toISOString(),
+        };
 
-            // LIMPIA EL TEXTAREA Y EL BORRADOR
-            textMessage.value = '';
-            if (selectedUser.value?.id) {
-                delete draftMessages.value[selectedUser.value.id];
-            }
+        // MUESTRA EL MENSAJE ENVIADO EN LA UI USANDO EL MÉTODO DEL STORE
+        chatStore.addMessage(newMessage);
 
-            if (textareaChat.value) textareaChat.value.style.height = '40px';
+        // LIMPIA EL TEXTAREA Y EL BORRADOR
+        textMessage.value = '';
+        if (!selectedUser.value?.id) return;
+        delete draftMessages.value[selectedUser.value.id];
 
-            scrollToBottom();
+        if (textareaChat.value) textareaChat.value.style.height = '40px';
+        scrollToBottom();
 
-            const response = await chatStore.sendMessageAPI(newMessage.message, selectedUser.value?.id);
-            if (response) {
-                chatStore.addMessage(response as Chats);
-                scrollToBottom();
-            }
+        const data = await chatStore.sendMessageAPI(newMessage.message, selectedUser.value?.id);
+        if (data.response?.status !== 200) {
+            return customSwal({
+                title: data.message || 'Error al enviar el mensaje',
+                message: 'Intente de nuevo más tarde',
+                icon: 'error',
+            });
         }
+        chatStore.addMessage(data as Chats);
+        scrollToBottom();
     };
 
     const scrollToBottom = () => {
-        if (isShowUserChat.value) {
-            setTimeout(() => {
-                const element: any = document.querySelector('.chat-conversation-box');
-                element.behavior = 'smooth';
-                element.scrollTop = element.scrollHeight;
-            });
-        }
+        if (!isShowUserChat.value) return;
+
+        setTimeout(() => {
+            const element: any = document.querySelector('.chat-conversation-box');
+            element.behavior = 'smooth';
+            element.scrollTop = element.scrollHeight;
+        });
     };
 
     const highlightText = (message: string, searchTerm: string): string => {
-        if (!searchTerm || !message) {
-            return message || ''; // DEVUELVE EL MENSAJE ORIGINAL SI NO HAY TERMINO O MENSAJE
-        }
+        // DEVUELVE EL MENSAJE ORIGINAL SI NO HAY TERMINO O MENSAJE
+        if (!searchTerm || !message) return message || '';
+
         try {
-            // INCLUYE CARACTERES ESPECIALES DE REGEX EN EL TERMINO DE BUSQUEDA 
+            // INCLUYE CARACTERES ESPECIALES DE REGEX EN EL TERMINO DE BUSQUEDA
             const escapedTerm = searchTerm.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
             // CREA UNA EXPRESION REGULAR GLOBAL (g) E INSENSIBLE A MASYUCULAS/MINUSCULAS
             const regex = new RegExp(escapedTerm, 'gi');
             // REEMPLAZA TODAS LAS COINCIDENCIAS ENCONTRADAS CON EL MISMO TEXTO PERO ENVUELTO EN UN SPAN PARA RESALTARLAS
-            return message.replace(regex, (match) => `<span class="bg-yellow-300 text-black px-1 rounded">${match}</span>`);
+            return message.replace(regex, (match) => `<span class="highlight-match bg-yellow-300 text-black px-1 rounded">${match}</span>`);
         } catch (error) {
             console.error('Error al resaltar el texto:', error);
             return message; // EN CASO DE ERROR EN REGEX, SE DEVUELVE EL MENSAJE ORIGINAL
         }
+    };
+
+    // ----> MANEJO DE COINCIDENCIAS ENCONTRADAS EN EL INPUT DE BUSQUEDA DE MENSAJES <----
+
+    // VARIABLES DE BUSQUEDA DE COINCIDENCIAS
+    const matchCount = ref(0);
+    const currentMatchIndex = ref(0);
+    const matches = ref();
+
+    // METODOS DE BUSQUEDA DE COINCIDENCIAS
+    const updateSearchText = () => {
+        // SI ES UN TEXTO VACIO '' O EL ID DEL USUARIO SE RESETAN LOS COINCIDENCIAS Y EL VALOR DE MATCHCOUNT
+        // SE ESTABLECE A 0 PARA EVITAR QUE SE BUSQUE EN UN CHAT VACIO
+        if (!searchMessage.value || !selectedUser.value?.id) return (matchCount.value = 0);
+        chatStore.updateSearchText(searchMessage.value);
+
+        // REINICIA EL INDICE DE COINCIDENCIAS CUANDO SE CAMBIA EL TEXTO DE BUSQUEDA
+        currentMatchIndex.value = 0;
+
+        // ESTE BREVE PERIODO DE TIEMPO AGREGADO AYUDA A QUE LA FUNCION updateSearchText TERMINE SU EJECUCION
+        // ANTES DE QUE SE EJECUTE LA FUNCION updateMatches
+        setTimeout(() => {
+            updateMatches();
+        }, 100);
+    };
+
+    const updateMatches = () => {
+        if (!searchMessage.value || !selectedUser.value?.id) return;
+        // LIMPIA EL TEXTO RESALTADO ANTERIOR
+        document.querySelectorAll('.highlight-active').forEach((el) => {
+            el.classList.remove('highlight-active');
+        });
+
+        // ENCUENTRA TODAS LAS CONINCIDENCIAS EN EL CHAT
+        matches.value = document.querySelectorAll('.highlight-match');
+        matchCount.value = matches.value.length;
+
+        if (matchCount.value <= 0) return;
+        // SI SE ENCUENTRAN COINCIDENCIAS, SE RESALTA LA ACTUAL
+        highlightCurrentMatch();
+    };
+
+    const highlightCurrentMatch = () => {
+        // AGREGA LA CLASE ACTIVA A LA COINCIDENCIA ACTUAL
+        if (matches.value.length > 0 && currentMatchIndex.value < matches.value.length) {
+            const currentMatch = matches.value[currentMatchIndex.value];
+            currentMatch.classList.add('highlight-active');
+            // SE DESPLAZA HACIA LA COINCIDENCIA ACTUAL
+            currentMatch.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+            });
+        }
+    };
+
+    const handleMatchClick = (direction: string) => {
+        // SI NO HAY COINCIDENCIAS, NO HACE NADA
+        if (matchCount.value === 0) return;
+
+        // AUMENTA O DISMINUYE EL INDICE DE LA COINCIDENCIA Y SE ADECUAN LA COINCIDENCIA ACTUAL
+        currentMatchIndex.value =
+            direction === 'next' ? (currentMatchIndex.value + 1) % matchCount.value : (currentMatchIndex.value - 1 + matchCount.value) % matchCount.value;
+
+        highlightCurrentMatch();
     };
 </script>
 
@@ -716,5 +809,11 @@
     }
     .scrollbar-none::-webkit-scrollbar {
         display: none;
+    }
+
+    /* RESALTA LA COINCIDENCIA SELECCIONADA EN LA NAVEGACION DEL CHAT */
+    .highlight-active {
+        background-color: red !important;
+        color: white !important;
     }
 </style>

@@ -46,6 +46,7 @@ export default function authFunctions() {
             if (response?.data?.newtoken) {
                 // Handle new token
             }
+            
             return response.data;
         } catch (error) {
             const err = error as AxiosError;
@@ -67,7 +68,8 @@ export default function authFunctions() {
                 const responseData = err.response.data as ErrorResponse;
                 modalStore.showBasicDialog({ title: 'Aviso', message: responseData.message ?? 'Error desconocido' });
             }
-            return err;
+
+            throw err; // VUELVE A TIRAR EL ERROR PARA QUE EL BLOQUE CATCH DEL QUE LLAMO A LA FUNCION SE EJECUTE
         }
     };
 

@@ -24,16 +24,15 @@ export const useChatStore = defineStore('chat', {
     actions: {
         async readBots() {
             try {
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'GET',
                     url: `${this.url}/bots`,
                 });
-
-                this.bots = data;
-                return this.bots;
+                this.bots = response;
+                return {data: response, response: {status: 200}}
             } catch (error) {
                 console.error(`Un error ha ocurrido: ${error}`);
-                return [];
+                return { message: 'Error al obtener los archivos' };
             }
         },
         async readChats(id: number) {
@@ -42,17 +41,16 @@ export const useChatStore = defineStore('chat', {
                     method: 'GET',
                     url: `${this.url}/chat/${id}/messages`,
                 });
-
                 this.chat = data;
                 this.filterMessages(); // ACTUALIZA LOS MENSAJES FILTRADOS CUANDO SE CARGA EL CHAT
                 this.searchText = ''; // RESET DEL TEXTO DE BUSQUEDA CUANDO SE CAMBIA LA CONVERSACION
-                return this.chat;
+                return {data: data, response: {status: 200}};
             } catch (error) {
                 console.error(`Un error ha ocurrido: ${error}`);
-                return [];
+                return { message: 'Error al obtener el historial de mensajes' };
             }
         },
-        async sendMessageAPI(message: string, id: number): Promise<Chats | null> {
+        async sendMessageAPI(message: string, id: number) {
             this.isReplying = true;
             try {
                 const data = await solicitudServidor({
@@ -60,12 +58,11 @@ export const useChatStore = defineStore('chat', {
                     url: `${this.url}/chat/${id}/send`,
                     data: { message: message },
                 });
-
                 this.isReplying = false;
-                return data;
+                return {data: data as Chats, response: {status: 200}};
             } catch (error) {
                 console.error(`Un error ha ocurrido: ${error}`);
-                return null;
+                return { message: 'Error al enviar el mensaje' };
             }
         },
 
