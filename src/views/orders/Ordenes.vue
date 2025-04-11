@@ -1,7 +1,10 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <a href="javascript:;" class="hover:underline">Ordenes / Cotizaciones</a>
+            <a href="javascript:;" class="text-primary hover:underline">Ordenes</a>
+        </li>
+        <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2">
+            <span>Ordenes y Cotizaciones</span>
         </li>
     </ul>
 
@@ -17,7 +20,10 @@
                     v-model="(ordersStore.getFilters as ordersFilters).numero_orden"
                     @keyup.enter="handlePageChange({ current_page: ordersStore.getCurrentPage })"
                 />
-                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handlePageChange({ current_page: ordersStore.getCurrentPage })">
+                <button
+                    class="text-blue_plcco dark:text-white p-2 flex items-center justify-center"
+                    @click="handlePageChange({ current_page: ordersStore.getCurrentPage })"
+                >
                     <IconSearch />
                 </button>
             </div>
@@ -30,7 +36,10 @@
                     class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
                     @keyup.enter="handlePageChange({ current_page: ordersStore.getCurrentPage })"
                 />
-                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handlePageChange({ current_page: ordersStore.getCurrentPage })">
+                <button
+                    class="text-blue_plcco dark:text-white p-2 flex items-center justify-center"
+                    @click="handlePageChange({ current_page: ordersStore.getCurrentPage })"
+                >
                     <IconSearch />
                 </button>
             </div>
@@ -49,8 +58,13 @@
                     </option>
                 </select>
             </div>
-           <!-- BUSQUEDA POR FECHAS -->
-           <flat-pickr v-model="(ordersStore.getFilters as ordersFilters).rango_fechas" @input="handlePageChange({ current_page: ordersStore.getCurrentPage })" class="form-input" :config="rangeCalendar"></flat-pickr>
+            <!-- BUSQUEDA POR FECHAS -->
+            <flat-pickr
+                v-model="(ordersStore.getFilters as ordersFilters).rango_fechas"
+                @input="handlePageChange({ current_page: ordersStore.getCurrentPage })"
+                class="form-input"
+                :config="rangeCalendar"
+            ></flat-pickr>
         </div>
 
         <!-- Tabla -->
@@ -58,9 +72,9 @@
             <div class="datatable">
                 <!---- PAGINACION ---->
                 <vue3-datatable
-                    :rows="ordersStore.getAllOrders"
+                    :rows="ordersStore.getAll"
                     :columns="cols"
-                    :totalRows="ordersStore.getTotalOrders"
+                    :totalRows="ordersStore.getTotal"
                     :showPageSize="false"
                     paginationInfo="Mostrando {0} - {1} de {2} registros"
                     :isServerMode="true"
@@ -72,6 +86,9 @@
                     class="bg-white dark:bg-black text-dark dark:text-white-dark"
                     :search="(ordersStore.getFilters as ordersFilters).nombre_cliente"
                 >
+                    <template #id_tipo_moneda="data">
+                        <div>{{ data.value.id_tipo_moneda === 1 ? 'Pesos' : 'Dolares' }}</div>
+                    </template>
                     <template #total="data">
                         <div class="text-right text-primary">{{ formatMoney(data.value.total) }}</div>
                     </template>
@@ -79,20 +96,20 @@
                     <template #acciones="data">
                         <div class="flex justify-end gap-4 w-full">
                             <button
-                                @click="showAlert('revisar')"
+                                @click="showAlert('ver', data.value.id)"
                                 class="w-fit p-2 rounded-full dark:bg-dark/40 hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-slate-600"
                             >
                                 <IconEye class="border-amarillo text-blues_plcco-light" />
                             </button>
                             <button
-                                @click="showAlert('imprimir')"
+                                @click="showAlert('descargar', data.value.id)"
                                 class="w-fit p-2 rounded-full dark:bg-dark/40 hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-slate-600"
                             >
-                                <IconPrinter class="border-verde text-white-dark" />
+                                <IconDownload class="border-verde text-white-dark" />
                             </button>
                             <button
+                                @click="showAlert('editar', data.value.id)"
                                 class="w-fit p-2 rounded-full dark:bg-dark/40 hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-slate-600"
-                                @click="showAlert('editar')"
                             >
                                 <IconEdit class="text-yellow_plcco" />
                             </button>
@@ -102,29 +119,40 @@
             </div>
         </div>
     </div>
+    <ModalWindow ref="modalLoading" is-loading-modal="true" />
 </template>
 
 <script lang="ts" setup>
+    // VUE
     import { computed, onMounted, ref } from 'vue';
-    import { useMeta } from '@/composables/use-meta';
+    import { useRouter } from 'vue-router';
+
+    // DATATABLE
     import Vue3Datatable from '@bhplugin/vue3-datatable';
-    import IconEdit from '@/components/icon/icon-edit.vue';
-    import IconSearch from '@/components/icon/icon-search.vue';
+    import { useMeta } from '@/composables/use-meta';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
+
+    // INPUT DATEPICKER
+    import flatPickr from 'vue-flatpickr-component';
+    import 'flatpickr/dist/flatpickr.css';
+
+    // ICONS
+    import IconEdit from '@/components/icon/icon-edit.vue';
+    import IconSearch from '@/components/icon/icon-search.vue';
     import IconEye from '@/components/icon/icon-eye.vue';
-    import IconPrinter from '@/components/icon/icon-printer.vue';
+    import IconDownload from '@/components/icon/icon-download.vue';
+
+    // STORES
+    import { useAppStore } from '@/stores/index';
     import { useOrdersStore } from '@/stores/orderStore';
     import { useConceptStore } from '@/stores/conceptStore';
+
+    // OTROS
+    import { customSwal } from '@/mixins/generalfunctions';
     import { ordersFilters } from '@/types/orders';
     import { formatMoney } from '@/mixins/generalfunctions';
     import ModalWindow from '@/components/ModalWindow.vue';
-    import flatPickr from 'vue-flatpickr-component';
-    import 'flatpickr/dist/flatpickr.css';
-    import { useAppStore } from '@/stores/index';
-
-    // SWEET ALERTS
-    import { customSwal } from '@/mixins/generalfunctions'
 
     //Métodos
     // Computed para obtener categorías desde el store
@@ -132,10 +160,11 @@
     const ordersStore = useOrdersStore();
     const conceptStore = useConceptStore();
     const store = useAppStore();
+    const router = useRouter();
 
     onMounted(async () => {
         openModalLoading();
-        await ordersStore.readOrders();
+        await ordersStore.read();
         await conceptStore.readAllConcepts(); // get manufacter
         closeModalLoading();
     });
@@ -150,7 +179,7 @@
             { field: 'numero_orden', title: 'N° Orden' },
             { field: 'id_tipo_orden', title: 'Tipo' },
             { field: 'cliente', title: 'Cliente' },
-            { field: 'moneda', title: 'Moneda' },
+            { field: 'id_tipo_moneda', title: 'Moneda' },
             { field: 'total', title: 'Total', headerClass: 'justify-end' },
             { field: 'acciones', title: 'Acciones', headerClass: 'justify-end pr-8' },
         ]) || [];
@@ -171,7 +200,7 @@
             ordersStore.filters.page = data.current_page;
 
             // Obtener los datos del servidor usando los filtros actualizados
-            await ordersStore.readOrders();
+            await ordersStore.read();
         } catch (error) {
             console.error(`Un error ha ocurrido al cambiar de página: ${error}`);
         }
@@ -179,26 +208,36 @@
 
     // ----> MODALES <----
 
-    const showAlert = async (accion: string) => {
+    const showAlert = (accion: string, id?: any) => {
         customSwal({
             title: `Quieres ${accion} esta orden?`,
             icon: 'question',
             showDenyButton: true,
             confirmButtonText: `Si, ${accion}`,
-            denyButtonText: 'No, cancelar',
             thenFunction: async (result) => {
-                if (result.isConfirmed) {
-                    // Acción de confirmar
-                } else if (result.isDenied) {
-                    // Acción de cancelar
+                if (!result.isConfirmed) return;
+                openModalLoading();
+                switch (accion) {
+                    case 'ver':
+                        await ordersStore.view(id || console.error('No se encontro el id de la orden a revisar'));
+                        break;
+                    case 'descargar':
+                        await ordersStore.download(id || console.error('No se encontro el id de la orden a descargar'));
+                        break;
+                    case 'editar':
+                        await router.push({ name: 'EditarOrden', params: { id: id || console.error('No se encontro el id de la orden') } });
+                        break;
+                    default:
+                        break;
                 }
+                closeModalLoading();
             },
         });
     };
 
-    const loadingModal = ref<InstanceType<typeof ModalWindow> | null>(null);
-    const openModalLoading = () => loadingModal.value?.open();
-    const closeModalLoading = () => loadingModal.value?.close();
+    const modalLoading = ref<InstanceType<typeof ModalWindow> | null>(null);
+    const openModalLoading = () => modalLoading.value?.open();
+    const closeModalLoading = () => modalLoading.value?.close();
 
     // SELECTOR DE FECHAS
     const rangeCalendar: any = ref({
@@ -206,4 +245,5 @@
         mode: 'range',
         position: store.rtlClass === 'rtl' ? 'auto right' : 'auto left',
     });
+
 </script>

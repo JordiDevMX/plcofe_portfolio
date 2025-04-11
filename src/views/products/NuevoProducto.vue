@@ -25,7 +25,7 @@
             <!-- Sección 1 -->
             <!-- Fila 1 (N° Parte, Nombre, Serie, Fabricante) -->
             <div class="row-span-1">
-                <div class="border border-[#0d0f39] p-2 text-[#0d0f39] text-center rounded-xl uppercase mb-4">Datos Generales</div>
+                <div class="border border-[#0d0f39] dark:border-white-dark p-2 text-[#0d0f39] dark:text-white-light text-center rounded-xl uppercase mb-4">Datos Generales</div>
                 <div class="grid grid-cols-4 gap-3">
                     <div class="mb-5">
                         <label>N° Parte</label>
@@ -105,7 +105,7 @@
             <!-- Sección 2 -->
             <!-- Fila 4 (Cantidad, Costo, Precio, Ubicación) -->
             <div class="row-span-1">
-                <div class="border border-[#0d0f39] p-2 text-black text-center rounded-xl uppercase mb-4">Cantidades y Seriales</div>
+                <div class="border border-[#0d0f39] dark:border-white-dark p-2 text-[#0d0f39] dark:text-white-light text-center rounded-xl uppercase mb-4">Cantidades y Seriales</div>
                 <div class="grid grid-cols-4 gap-3">
                     <div class="mb-5">
                         <label>Cantidad</label>
@@ -566,7 +566,7 @@
 
     const handleUpdateProduct = async (id: string) => {
         const data = await productStore.readDetailedProduct(id);
-
+        
         oProduct.nombre = data?.nombre || '';
         oProduct.numero_parte = data?.numero_parte || '';
         oProduct.id_categoria = data?.id_categoria || null;

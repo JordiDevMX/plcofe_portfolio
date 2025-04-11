@@ -67,6 +67,13 @@ const routes: RouteRecordRaw[] = [
         meta: { requiresAuth: true },
     },
     {
+        path: '/EditarOrden/:id',
+        name: 'EditarOrden',
+
+        component: ListadoCompras,
+        meta: { requiresAuth: true },
+    },
+    {
         path: '/OrdenesEspeciales',
         name: 'OrdenesEspeciales',
 

@@ -1,7 +1,7 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <a href="javascript:;" class="color-blue_plcco hover:underline">Productos</a>
+            <a href="javascript:;" class="text-primary hover:underline">Productos</a>
         </li>
     </ul>
 
@@ -110,7 +110,7 @@
                         <!-- CONDICION -->
                         <td class="p-3">{{ oProduct.condicion.nombre }}</td>
                         <!-- PRECIO -->
-                        <td class="text-right p-3 font-medium text-blue_plcco dark:text-primary">{{ formatMoney(oProduct.precio_venta) }}</td>
+                        <td class="text-right p-3 font-medium text-primary">{{ formatMoney(oProduct.precio) }}</td>
                         <!-- UBICACION -->
                         <td class="p-3 hidden xl:table-cell">{{ oProduct.ubicacion }}</td>
                         <!-- ACCIONES -->
@@ -217,7 +217,7 @@
                             <span class="font-medium text-sm text-gray-700 dark:text-gray-300">Precio</span>
                         </div>
                         <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center font-medium text-primary dark:text-white">
-                            <span>{{ formatMoney(oProduct.precio_venta) }}</span>
+                            <span>{{ formatMoney(oProduct.precio) }}</span>
                         </div>
                     </div>
 

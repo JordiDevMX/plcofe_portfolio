@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import authFunctions from '@/mixins/authFunction';
-import { Cart, CartState } from '@/types/cart';
+import { Cart, CartState, Order } from '@/types/cart';
 const { solicitudServidor } = authFunctions();
 
 export const useCartStore = defineStore('cart', {
@@ -30,56 +30,43 @@ export const useCartStore = defineStore('cart', {
                 id_fabricante: product.fabricante,
             });
         },
-        async createOrder(orden: {
-            id_cliente: number;
-            id_tipo_orden: number;
-            fecha: string;
-            cantidad: number;
-            detalles: Array<object>;
-            nombre_cliente: string;
-            id_empresa: number;
-            id_idioma: number;
-            valor_tipo_cambio: number;
-            id_paqueteria: number;
-            numero_guia: string;
-            terminos_pago: string;
-            terminos_entrega: string;
-            id_tipo_moneda: number;
-            iva: number;
-            envio: number;
-            descuento: number;
-            comentarios: string;
-            id_cuenta_bancaria: number;
-            orden_especial: boolean;
-            id_estado_orden: number;
-            fecha_entrega: string;
-            email_cliente: string;
-            direccion1: string;
-            direccion2: string;
-            telefono: string;
-            codigo_postal: string;
-            referencia: string;
-            entre_calles: string;
-            ciudad: string;
-            estado: string;
-            enviar_confirmacion_email: boolean;
-        }): Promise<any> {
-            // CODIGO TEMPORAL PARA ASIGNAR ID DE PRODUCTO A NUEVOS PRODUCTOS
-            // CREADOS EN EL CARRITO
-            orden.detalles.find((producto: { id_producto?: number }, i) => {
-                if (!producto.id_producto) producto.id_producto = i + 10;
-            });
-
+        /**
+         * Crea una nueva orden o edita una existente en el sistema.
+         *
+         * @param orden - Objeto con todos los datos de la orden: productos, datos del cliente, información de envío, etc.
+         * @param id - ID de la orden a modificar. Si no se proporciona, se creará una nueva orden.
+         *
+         * @returns Un objeto con la siguiente estructura:
+         *   - data: Contiene la respuesta directa de la API con los datos de la orden creada/modificada
+         *   - response: Objeto con información sobre la respuesta HTTP (status: 200 para éxito)
+         *
+         * @throws Lanza un error con un mensaje descriptivo si la operación falla
+         *
+         * @example
+         * // Crear una nueva orden
+         * const nuevaOrden = await cartStore.createOrEditOrder(datosOrden);
+         *
+         * // Editar una orden existente
+         * const ordenEditada = await cartStore.createOrEditOrder(datosOrden, '123');
+         *
+         * @remarks
+         * La función maneja internamente la selección del método HTTP (POST para crear, PUT para editar)
+         * y construye la URL adecuada según se proporcione o no un ID.
+         */
+        async createOrEditOrder(orden: Order, id?: string): Promise<any> {
             try {
                 const response = await solicitudServidor({
-                    method: 'POST',
-                    url: '/api/ordenes',
+                    method: id ? 'PUT' : 'POST',
+                    url: id ? `api/ordenes/${id}` : 'api/ordenes',
                     data: orden,
                 });
-                return response;
+                // LO ESTOY REGRESANDO DE ESTA MANERA PORQUE ESTA API CALL NO ME REGRESA EL STATUS
+                // Y LO NECESITO PARA VALIDACIONES Y MANEJO DE ERRORES
+                return { data: response, response: { status: 200 } };
             } catch (error) {
                 console.error(`Ha ocurrido un error: ${error}`);
-                return { message: 'Error al crear la orden' };
+                // USO THROW PARA QUE EL BLOQUE CATCH DEL QUE LLAMO A LA FUNCION SE EJECUTE
+                throw { message: 'Error al crear la orden' };
             }
         },
     },
