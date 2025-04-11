@@ -1,10 +1,12 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <router-link to="/productos" class="hover:underline">Productos</router-link>
+            <router-link :to="`${sIdorden ? '/Ordenes' : '/Productos'}`" class="text-primary hover:underline">
+                {{ sIdorden ? 'Ordenes y Cotizaciones' : 'Productos' }}
+            </router-link>
         </li>
         <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2">
-            <span>Carrito</span>
+            <span>{{ sIdorden ? 'Editar Orden' : 'Carrito' }}</span>
         </li>
     </ul>
 
@@ -31,8 +33,7 @@
                                         <th class="p-2 text-center">
                                             <!-- BOTON PARA AGREGAR PRODUCTO EN EL CARRITO -->
                                             <button
-                                                type="button"
-                                                class="bg-primary text-white rounded-full px-2 py-2 hover:bg-blues_plcco active:bg-blue_plcco"
+                                                class="bg-primary text-white rounded-full px-2 py-2 hover:bg-blues_plcco active:bg-blue_plcco focus:bg-green_plcco"
                                                 @click="addCartProduct"
                                             >
                                                 <IconPlus />
@@ -67,7 +68,7 @@
                                         <td class="p-3 hidden lg:table-cell">
                                             <select
                                                 class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
-                                                v-model="oProduct.serialSeleccionado"
+                                                v-model="oProduct.seriales"
                                             >
                                                 <option :value="oProduct.seriales">
                                                     {{ oProduct.seriales }}
@@ -81,7 +82,7 @@
                                                 inputmode="decimal"
                                                 pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
                                                 min="0"
-                                                max="100"
+                                                required
                                                 class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                                 v-model="oProduct.precio"
                                             />
@@ -93,7 +94,7 @@
                                                 inputmode="decimal"
                                                 pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
                                                 min="0"
-                                                max="100"
+                                                required
                                                 class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                                 v-model="oProduct.cantidad"
                                             />
@@ -103,7 +104,7 @@
                                         <!-- ACCIONES -->
                                         <td class="p-3 text-center lg:table-cell">
                                             <button
-                                                class="w-fit p-2 rounded-full text-danger dark:bg-dark/40 hover:bg-white-light/40 dark:hover:bg-dark/60"
+                                                class="w-fit p-2 rounded-full text-danger dark:bg-dark/40 hover:bg-white-light/40 dark:hover:bg-dark/60 focus:bg-green_plcco"
                                                 @click="eliminarFila(index)"
                                                 title="Eliminar"
                                             >
@@ -136,8 +137,7 @@
                                         <p class="text-primary">{{ oProduct.id_fabricante?.nombre || 'Sin Fabricante' }}</p>
                                     </div>
                                     <button
-                                        type="button"
-                                        class="w-fit ml-4 p-2 rounded-full bg-white-light/40 dark:bg-dark/40 text-danger hover:bg-white-light/90 dark:hover:bg-dark/60"
+                                        class="w-fit ml-4 p-2 rounded-full bg-white-light/40 dark:bg-dark/40 text-danger hover:bg-white-light/90 dark:hover:bg-dark/60 focus:bg-green_plcco"
                                         @click="eliminarFila(index)"
                                     >
                                         <IconTrash />
@@ -176,7 +176,7 @@
                                             inputmode="decimal"
                                             pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
                                             min="0"
-                                            max="100"
+                                            required
                                             class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                             v-model="oProduct.precio"
                                         />
@@ -190,7 +190,7 @@
                                             inputmode="decimal"
                                             pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
                                             min="0"
-                                            max="100"
+                                            required
                                             class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                             v-model="oProduct.cantidad"
                                         />
@@ -209,8 +209,7 @@
                             <!-- AGREGAR PRODUCTO -->
                             <div class="flex justify-center my-4">
                                 <button
-                                    type="button"
-                                    class="bg-primary text-white rounded-md px-4 py-2 hover:bg-blues_plcco active:bg-blue_plcco flex items-center"
+                                    class="bg-primary text-white rounded-md px-4 py-2 hover:bg-blues_plcco active:bg-blue_plcco flex items-center focus:bg-green_plcco"
                                     @click="addCartProduct"
                                 >
                                     <IconPlus class="mr-2" />
@@ -235,19 +234,19 @@
                         <div class="flex flex-wrap gap-3 justify-center">
                             <button
                                 @click="handleOpenModal('remisiones')"
-                                class="btn flex items-center text-white bg-primary hover:bg-blues_plcco active:bg-blue_plcco border-none rounded-md cursor-pointer px-4 h-10 shadow-sm hover:shadow-md transition-shadow duration-200 min-w-[120px]"
+                                class="btn flex items-center text-white bg-primary hover:bg-blues_plcco active:bg-blue_plcco border-none rounded-md cursor-pointer px-4 h-10 shadow-sm hover:shadow-md transition-shadow duration-200 min-w-[120px] focus:bg-green_plcco"
                             >
                                 Remisión
                             </button>
                             <button
                                 @click="handleOpenModal('cotizaciones')"
-                                class="btn flex items-center text-white bg-primary hover:bg-blues_plcco active:bg-blue_plcco border-none rounded-md cursor-pointer px-4 h-10 shadow-sm hover:shadow-md transition-shadow duration-200 min-w-[120px]"
+                                class="btn flex items-center text-white bg-primary hover:bg-blues_plcco active:bg-blue_plcco border-none rounded-md cursor-pointer px-4 h-10 shadow-sm hover:shadow-md transition-shadow duration-200 min-w-[120px] focus:bg-green_plcco"
                             >
                                 Cotización
                             </button>
                             <button
                                 @click="handleOpenModal('especiales')"
-                                class="btn flex items-center text-white bg-primary hover:bg-blues_plcco active:bg-blue_plcco border-none rounded-md cursor-pointer px-4 h-10 shadow-sm hover:shadow-md transition-shadow duration-200 min-w-[120px]"
+                                class="btn flex items-center text-white bg-primary hover:bg-blues_plcco active:bg-blue_plcco border-none rounded-md cursor-pointer px-4 h-10 shadow-sm hover:shadow-md transition-shadow duration-200 min-w-[120px] focus:bg-green_plcco"
                             >
                                 Especial
                             </button>
@@ -265,7 +264,7 @@
                                 class="form-input border-0 rounded-l-md focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-primary placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
                             />
 
-                            <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center">
+                            <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center focus:bg-green_plcco">
                                 <IconSearch />
                             </button>
                         </div>
@@ -443,8 +442,6 @@
                                 type="number"
                                 inputmode="decimal"
                                 pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
-                                min="0"
-                                max="100"
                                 id="tipoCambio"
                                 class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
                                 required
@@ -489,7 +486,7 @@
                                         v-model="oOrden.id_tipo_moneda"
                                         id="USD"
                                         type="radio"
-                                        class="form-radio border-2 dark:border-gray-700"
+                                        class="form-radio border-2 dark:border-gray-700 focus:bg-primary-light dark:focus:bg-primary"
                                         :value="1"
                                         required
                                     />
@@ -500,7 +497,7 @@
                                         v-model="oOrden.id_tipo_moneda"
                                         id="MXN"
                                         type="radio"
-                                        class="form-radio border-2 dark:border-gray-700"
+                                        class="form-radio border-2 dark:border-gray-700 focus:bg-primary-light dark:focus:bg-primary"
                                         :value="2"
                                         required
                                     />
@@ -515,7 +512,7 @@
                                 type="checkbox"
                                 id="iva"
                                 name="iva"
-                                class="form-checkbox h-4 w-4 sm:h-5 sm:w-5 dark:border-gray-700 dark:bg-gray-700"
+                                class="form-checkbox h-4 w-4 sm:h-5 sm:w-5 dark:border-gray-700 dark:bg-gray-700 focus:bg-primary-light dark:focus:bg-primary"
                             />
                         </div>
                     </div>
@@ -536,7 +533,6 @@
                                     inputmode="decimal"
                                     pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
                                     min="0"
-                                    max="100"
                                     class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
                                     required
                                 />
@@ -558,6 +554,7 @@
                                     min="0"
                                     max="100"
                                     class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
+                                    required
                                 />
                             </div>
                         </div>
@@ -591,17 +588,15 @@
                     <!-- BOTONES -->
                     <div class="flex flex-col sm:flex-row justify-center gap-2 sm:gap-3 mt-6">
                         <button
-                            type="button"
-                            class="btn border-none shadow-none mb-2 sm:mb-0 bg-white-light text-black hover:bg-gray-400 active:bg-white-dark px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
-                            @click="cancelarOrden('remisiones')"
+                            class="btn border-none shadow-none mb-2 sm:mb-0 bg-white-light text-black hover:bg-gray-400 active:bg-white-dark px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors focus:bg-green_plcco"
+                            @click="handleCloseModal('remisiones', 'cerrar')"
                         >
                             <IconX class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
                             Cancelar
                         </button>
                         <button
-                            type="button"
-                            class="btn border-none bg-primary shadow-none text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
-                            @click="guardarOrden('remisiones')"
+                            class="btn border-none bg-primary shadow-none text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors focus:bg-green_plcco"
+                            @click="handleCloseModal('remisiones', 'guardar')"
                         >
                             <IconSave class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
                             Guardar
@@ -617,7 +612,9 @@
                 <div class="my-3 sm:my-5">
                     <div class="grid gap-2 sm:gap-3">
                         <!-- Header -->
-                        <h2 class="border border-[#0d0f39] p-2 text-[#0d0f39] dark:text-white dark:border-white text-center rounded-xl uppercase mb-2 sm:mb-4">
+                        <h2
+                            class="border border-[#0d0f39] p-2 text-[#0d0f39] dark:text-white-dark dark:border-white-dark text-center rounded-xl uppercase mb-2 sm:mb-4"
+                        >
                             Cotizaciones
                         </h2>
                         <!-- Row 1 -->
@@ -653,6 +650,8 @@
                                 <input
                                     v-model="oOrden.valor_tipo_cambio"
                                     type="number"
+                                    inputmode="decimal"
+                                    pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
                                     id="tipoCambio"
                                     class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
                                     required
@@ -694,7 +693,7 @@
                                             v-model="oOrden.id_tipo_moneda"
                                             id="USD"
                                             type="radio"
-                                            class="form-radio border-2 dark:border-gray-700"
+                                            class="form-radio border-2 dark:border-gray-700 focus:bg-primary-light dark:focus:bg-primary"
                                             :value="1"
                                             required
                                         />
@@ -705,7 +704,7 @@
                                             v-model="oOrden.id_tipo_moneda"
                                             id="MXN"
                                             type="radio"
-                                            class="form-radio border-2 dark:border-gray-700"
+                                            class="form-radio border-2 dark:border-gray-700 focus:bg-primary-light dark:focus:bg-primary"
                                             :value="2"
                                             required
                                         />
@@ -720,7 +719,7 @@
                                     type="checkbox"
                                     id="iva"
                                     name="iva"
-                                    class="form-checkbox h-4 w-4 sm:h-5 sm:w-5 dark:border-gray-700 dark:bg-gray-700"
+                                    class="form-checkbox h-4 w-4 sm:h-5 sm:w-5 dark:border-gray-700 dark:bg-gray-700 focus:bg-primary-light dark:focus:bg-primary"
                                 />
                             </div>
                         </div>
@@ -738,10 +737,10 @@
                                     <input
                                         v-model="oOrden.envio"
                                         type="number"
+                                        inputmode="decimal"
+                                        pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
                                         min="0"
                                         class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
-                                        inputmode="numeric"
-                                        pattern="[0-9]*"
                                         required
                                     />
                                 </div>
@@ -758,12 +757,13 @@
                                      O SOLO 100 EXACTOS. ADEMAS ACTIVA EL TECLADO NUMERICO EN CELULARES-->
                                     <input
                                         v-model="oOrden.descuento"
-                                        class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
                                         type="number"
                                         inputmode="decimal"
                                         pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
                                         min="0"
                                         max="100"
+                                        class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
+                                        required
                                     />
                                 </div>
                             </div>
@@ -797,17 +797,15 @@
                         <!-- BOTONES -->
                         <div class="flex flex-col sm:flex-row justify-center gap-2 sm:gap-3 mt-6">
                             <button
-                                type="button"
-                                class="btn border-none bg-white-light shadow-none mb-2 sm:mb-0 text-black hover:bg-gray-400 active:bg-white-dark px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
-                                @click="cancelarOrden('cotizaciones')"
+                                class="btn border-none bg-white-light shadow-none mb-2 sm:mb-0 text-black hover:bg-gray-400 active:bg-white-dark px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors focus:bg-green_plcco"
+                                @click="handleCloseModal('cotizaciones', 'cerrar')"
                             >
                                 <IconX class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
                                 Cancelar
                             </button>
                             <button
-                                type="button"
-                                class="btn border-none bg-primary shadow-none text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
-                                @click="guardarOrden('cotizaciones')"
+                                class="btn border-none bg-primary shadow-none text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors focus:bg-green_plcco"
+                                @click="handleCloseModal('cotizaciones', 'guardar')"
                             >
                                 <IconSave class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
                                 Guardar
@@ -860,6 +858,8 @@
                                 <input
                                     v-model="oOrden.valor_tipo_cambio"
                                     type="number"
+                                    inputmode="decimal"
+                                    pattern="(^100$)|(^[0-9]{1,2}([\\.][0-9]{1,2})?$)"
                                     id="tipoCambio"
                                     class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
                                     required
@@ -877,7 +877,7 @@
                                             v-model="oOrden.id_tipo_moneda"
                                             id="USD"
                                             type="radio"
-                                            class="form-radio border-2 dark:border-gray-700"
+                                            class="form-radio border-2 dark:border-gray-700 focus:bg-primary-light dark:focus:bg-primary"
                                             :value="1"
                                             required
                                         />
@@ -888,7 +888,7 @@
                                             v-model="oOrden.id_tipo_moneda"
                                             id="MXN"
                                             type="radio"
-                                            class="form-radio border-2 dark:border-gray-700"
+                                            class="form-radio border-2 dark:border-gray-700 focus:bg-primary-light dark:focus:bg-primary"
                                             :value="2"
                                             required
                                         />
@@ -903,7 +903,7 @@
                                     type="checkbox"
                                     id="iva"
                                     name="iva"
-                                    class="form-checkbox h-4 w-4 sm:h-5 sm:w-5 dark:border-gray-700 dark:bg-gray-700"
+                                    class="form-checkbox h-4 w-4 sm:h-5 sm:w-5 dark:border-gray-700 dark:bg-gray-700 focus:bg-primary-light dark:focus:bg-primary"
                                 />
                             </div>
                         </div>
@@ -922,8 +922,9 @@
                                         v-model="oOrden.envio"
                                         type="number"
                                         class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
-                                        inputmode="numeric"
-                                        pattern="[0-9]*"
+                                        inputmode="decimal"
+                                        pattern="(^[0-9]{1,2}([\.]?[0-9]{1,2})?$)"
+                                        min="0"
                                         required
                                     />
                                 </div>
@@ -939,9 +940,10 @@
                                     <input
                                         v-model="oOrden.descuento"
                                         type="number"
+                                        inputmode="decimal"
+                                        pattern="(^100$)|(^[0-9]{1,2}(\.[0-9]{1,2})?$)"
+                                        min="0"
                                         class="form-input rounded-l-none flex-1 border-2 text-sm text-black dark:text-white-dark dark:border-gray-700 dark:bg-[#1e1e1e]"
-                                        inputmode="numeric"
-                                        pattern="[0-9]*"
                                     />
                                 </div>
                             </div>
@@ -975,17 +977,15 @@
                         <!-- Botones -->
                         <div class="flex flex-col sm:flex-row justify-center gap-2 sm:gap-3 mt-6">
                             <button
-                                type="button"
-                                class="btn border-none bg-white-light shadow-none mb-2 sm:mb-0 text-black hover:bg-gray-400 active:bg-white-dark px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
-                                @click="cancelarOrden('especiales')"
+                                class="btn border-none bg-white-light shadow-none mb-2 sm:mb-0 text-black hover:bg-gray-400 active:bg-white-dark px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors focus:bg-green_plcco"
+                                @click="handleCloseModal('especiales', 'cerrar')"
                             >
                                 <IconX class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
                                 Cancelar
                             </button>
                             <button
-                                type="button"
-                                class="btn border-none bg-primary shadow-none text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
-                                @click="guardarOrden('especiales')"
+                                class="btn border-none bg-primary shadow-none text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors focus:bg-green_plcco"
+                                @click="handleCloseModal('especiales', 'guardar')"
                             >
                                 <IconSave class="mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5" />
                                 Guardar
@@ -1001,26 +1001,45 @@
 </template>
 
 <script lang="ts" setup>
+    // ICONS
     import IconPlus from '@/components/icon/icon-plus.vue';
     import IconSave from '@/components/icon/icon-save.vue';
     import IconTrash from '@/components/icon/icon-trash.vue';
     import IconSearch from '@/components/icon/icon-search.vue';
     import IconX from '@/components/icon/icon-x.vue';
+
     import { useMeta } from '@/composables/use-meta';
     import { formatMoney, customSwal } from '@/mixins/generalfunctions';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
-    import { computed, onMounted, reactive, Ref, ref, watch } from 'vue';
+    import { computed, onMounted, reactive, Ref, ref } from 'vue';
+    import ModalWindow from '@/components/ModalWindow.vue';
+    import { useRoute } from 'vue-router';
+
+    // STORES
     import { useConceptStore } from '@/stores/conceptStore';
     import { useCartStore } from '@/stores/cartStore';
-    import ModalWindow from '@/components/ModalWindow.vue';
+    import { useOrdersStore } from '@/stores/orderStore';
 
     const conceptStore = useConceptStore();
     const cartStore = useCartStore();
+    const ordersStore = useOrdersStore();
+    const route = useRoute();
 
     useMeta({ title: 'Dropdown' });
     useMeta({ title: 'Basic Table' });
 
+    onMounted(async () => {
+        openLoadingModal();
+        await conceptStore.readAllConcepts();
+        if (route.name === 'EditarOrden') {
+            if (!sIdorden) return console.error('No se recibio el ID de la orden a editar');
+            await handleUpdateOrder(sIdorden as string);
+        }
+        closeLoadingModal();
+    });
+
+    const sIdorden = route.params.id as string;
     const aCartProducts = ref(JSON.parse(JSON.stringify(cartStore.getCartProducts)));
 
     // INICIALIZANDO LA PROPIEDAD cantidad PARA QUE EL VALOR POR DEFECTO SEA 1 EN CASO DE QUE NO VALGA NADA
@@ -1086,43 +1105,6 @@
 
     const closeLoadingModal = () => modalLoading.value?.close();
 
-    async function guardarOrden(modal: string) {
-        switch (modal) {
-            case 'remisiones':
-                closeModalRemisiones();
-                break;
-            case 'cotizaciones':
-                closeModalCotizaciones();
-                break;
-            case 'especiales':
-                closeModalEspeciales();
-                break;
-            default:
-                console.error('Ocurrio un error al intentar cerrar la modal');
-                break;
-        }
-        actualizarOrden(modal);
-        await handleSubmit(modal);
-    }
-
-    function cancelarOrden(modal: string) {
-        switch (modal) {
-            case 'remisiones':
-                closeModalRemisiones();
-                break;
-            case 'cotizaciones':
-                closeModalCotizaciones();
-                break;
-            case 'especiales':
-                closeModalEspeciales();
-                break;
-            default:
-                console.error('Ocurrio un error al intentar cerrar la modal');
-                break;
-        }
-        vaciarModalWindow();
-    }
-
     function handleOpenModal(modal: string) {
         const esValido = validarFormularioYCarrito();
 
@@ -1144,6 +1126,29 @@
         }
     }
 
+    async function handleCloseModal(modal: string, accion: string) {
+        switch (modal) {
+            case 'remisiones':
+                closeModalRemisiones();
+                break;
+            case 'cotizaciones':
+                closeModalCotizaciones();
+                break;
+            case 'especiales':
+                closeModalEspeciales();
+                break;
+            default:
+                console.error(`Ocurrio un error al intentar ${accion === 'cerrar' ? 'cerrar' : 'abrir'} la modal`);
+                break;
+        }
+        if (accion === 'cerrar') vaciarModalWindow();
+
+        if (accion === 'guardar') {
+            actualizarOrden(modal);
+            await handleSubmit(modal, sIdorden);
+        }
+    }
+
     // ----> MANEJANDO DATOS <----
 
     // VARIABLES PARA MANEJAR IVA Y TIPO DE MONEDA
@@ -1157,6 +1162,7 @@
         cantidad: 0,
         detalles: [
             {
+                id_orden_detalle: 0,
                 id_producto: 0,
                 seriales: '',
                 nombre: '',
@@ -1203,10 +1209,6 @@
     const aCuentasBancarias = computed(() => conceptStore.getBankAccounts);
     const aIdiomas = computed(() => conceptStore.getLanguages);
     const aPaqueterias = computed(() => conceptStore.getCouriers);
-
-    onMounted(async () => {
-        await conceptStore.readAllConcepts();
-    });
 
     // VALIDANDO DATOS
     const formErrors = ref({
@@ -1255,8 +1257,17 @@
         }
 
         aCartProducts.value.forEach(
-            (producto: { id_producto: number; seriales: string; nombre: string; cantidad: number; precio: number; serialSeleccionado: string }) => {
+            (producto: {
+                id_orden_detalle: number;
+                id_producto: number;
+                seriales: string;
+                nombre: string;
+                cantidad: number;
+                precio: number;
+                serialSeleccionado: string;
+            }) => {
                 oOrden.detalles.push({
+                    id_orden_detalle: producto.id_orden_detalle,
                     id_producto: producto.id_producto,
                     seriales: producto.serialSeleccionado || producto.seriales,
                     nombre: producto.nombre || '',
@@ -1298,8 +1309,8 @@
                 sValidationErrorMsg = 'Asegurate de escoger un tipo de moneda';
                 bIsModalError = true;
                 break;
-            case oOrden.envio <= 0:
-                sValidationErrorMsg = 'El costo de envío debe ser mayor a 0';
+            case oOrden.envio < 0:
+                sValidationErrorMsg = 'El costo de envío no puede ser negativo';
                 bIsModalError = true;
                 break;
             case oOrden.descuento < 0:
@@ -1420,35 +1431,66 @@
     };
 
     // FUNCION PRINCIPAL PARA MANEJAR EL ENVIO DEL FORMULARIO
-    const handleSubmit = async (modal: string) => {
+    const handleSubmit = async (modal: string, editarOrden?: string) => {
         // VALIDANDO FORMULARIO Y CARRITO
         const esValido = validarModal(modal);
+        let result = { message: '', status: undefined, id_orden: editarOrden };
 
         if (!esValido) return;
 
+        openLoadingModal();
         try {
-            openLoadingModal();
+            const response = editarOrden ? await cartStore.createOrEditOrder(oOrden, editarOrden) : await cartStore.createOrEditOrder(oOrden);
 
-            const response = await cartStore.createOrder(oOrden);
-            closeLoadingModal();
-            if (response) {
-                customSwal({
-                    title: response.message || 'Orden Creada con Éxito!',
-                    icon: 'success',
-                    thenFunction: async (result) => {
-                        // REINICIANDO DATOS
-                        vaciarModalWindow();
-                        vaciarOrden();
-                    },
-                });
-            }
+            result.message = response?.data?.message || `Orden ${editarOrden ? 'editada' : 'creada'} con éxito!`;
+            result.status = response?.response?.status || 200;
+            result.id_orden = response?.data?.id || editarOrden;
         } catch (error: any) {
-            customSwal({
-                title: 'Error al crear la orden',
-                message: error.message || 'Ocurrió un error inesperado',
-                icon: 'error',
-            });
+            result.message = error?.message || 'Error al guardar la orden';
+            result.status = error?.response?.status;
+        } finally {
+            closeLoadingModal();
         }
+
+        // MOSTRANDO RESULTADO
+        customSwal({
+            title: result?.message,
+            icon: result?.status === 200 ? 'success' : 'error',
+            confirmButtonText: result?.status === 200 ? 'Ver Orden en PDF' : 'Aceptar',
+            showDenyButton: result?.status === 200 ? true : false,
+            denyButtonText: `Regresar`,
+            thenFunction: async (action) => {
+                // SOLO VACIA EL DOM EN CASO DE QUE LA RESPUESTA HAYA SIDO EXITOSA
+                if (result?.status !== 200) return;
+
+                if (action.isDismissed || action.isConfirmed || action.isDenied) {
+                    // REINICIANDO DATOS
+                    vaciarModalWindow();
+                    vaciarOrden();
+                }
+
+                // OPCION PARA VER LA ORDEN EN PDF
+                if (action.isConfirmed) {
+                    // "IF" AQUI PARA QUE TYPESCRIPT DEJE DE LLORAR...
+                    if (result?.id_orden) {
+                        openLoadingModal();
+                        try {
+                            await ordersStore.view(result.id_orden);
+                        } catch (error: any) {
+                            console.error(`Un error ha ocurrido: ${error}`);
+                            customSwal({
+                                title: error.message || 'Error al abrir el PDF',
+                                message: 'Intentalo de nuevo más tarde',
+                                icon: 'error',
+                            });
+                            throw { message: 'Error al abrir el PDF' };
+                        } finally {
+                            closeLoadingModal();
+                        }
+                    }
+                }
+            },
+        });
     };
 
     // ----> BORRANDO DATOS <----
@@ -1498,4 +1540,72 @@
         // oOrden.fecha_entrega = '';
         oOrden.id_estado_orden = 1;
     }
+
+    // ----> EDITANDO ORDENES <----
+
+    const handleUpdateOrder = async (id: string) => {
+        const response = await ordersStore.read(id);
+
+        if (!response.data) {
+            customSwal({
+                title: response.message || 'Error al actualizar la orden',
+                message: 'Intenta de nuevo más tarde',
+                icon: 'error',
+            });
+            return;
+        }
+        // DATOS DEL CARRITO
+        aCartProducts.value = response.data?.detalles || [];
+        oOrden.cantidad = response.data?.cantidad || 0;
+        oOrden.detalles = response.data?.detalles || [];
+
+        // DATOS DEL CLIENTE
+        oOrden.enviar_confirmacion_email = response.data?.cliente.enviar_confirmacion_email || false;
+        oOrden.nombre_cliente = `${response.data?.cliente.nombre} ${response.data?.cliente.apellido_paterno} ${response.data?.cliente.apellido_materno}` || '';
+        oOrden.email_cliente = response.data?.cliente.correo_electronico || '';
+        oOrden.direccion1 = response.data?.cliente.direccion1 || '';
+        oOrden.direccion2 = response.data?.cliente.direccion2 || '';
+        oOrden.telefono = response.data?.cliente.telefono || '';
+        oOrden.codigo_postal = response.data?.cliente.codigo_postal || '';
+        oOrden.referencia = response.data?.cliente.referencia || '';
+        oOrden.entre_calles = response.data?.cliente.entre_calles || '';
+        oOrden.ciudad = response.data?.cliente.ciudad || '';
+        oOrden.estado = response.data?.cliente.estado || '';
+
+        // DATOS GENERALES DE LAS MODALES
+        oOrden.id_empresa = response.data?.id_empresa || 0;
+        oOrden.id_idioma = response.data?.id_idioma || 0;
+        oOrden.valor_tipo_cambio = response.data?.valor_tipo_cambio || 0;
+        oOrden.id_tipo_moneda = response.data?.id_tipo_moneda || 0;
+        if (response.data?.iva) {
+            bIVA.value = true;
+            oOrden.iva = response.data?.iva;
+        } else {
+            bIVA.value = false;
+            oOrden.iva = 0;
+        }
+        oOrden.envio = response.data?.envio || 0;
+        oOrden.descuento = response.data?.descuento || 0;
+        oOrden.id_cuenta_bancaria = response.data?.id_cuenta_bancaria || 0;
+        oOrden.comentarios = response.data?.comentarios || '';
+
+        // DATOS ESPECIFICOS DE LA MODAL REMISIONES
+        // FIXME: ID PAQUETERIA DEBE SER OPCIONAL PORQUE SOLO EL TIPO DE ORDEN ES 1 (REMISION)
+        // LO ESTA USANDO
+        oOrden.id_paqueteria = response.data?.id_paqueteria || 1;
+        oOrden.numero_guia = response.data?.numero_guia || '';
+
+        // DATOS ESPECIFICOS DE LA MODAL COTIZACIONES
+        oOrden.terminos_pago = response.data?.terminos_pago || '';
+        oOrden.terminos_entrega = response.data?.terminos_entrega || '';
+
+        // OTROS DATOS
+        oOrden.id_cliente = response.data?.id_cliente || 1;
+        oOrden.id_tipo_orden = response.data?.id_tipo_orden || 0;
+        oOrden.fecha = response.data?.fecha || '';
+        oOrden.fecha_entrega = response.data?.fecha_entrega || '';
+        oOrden.id_estado_orden = response.data?.id_estado_orden || 1;
+        oOrden.id_tipo_orden = response.data?.id_tipo_orden || 0;
+        oOrden.orden_especial = response.data?.orden_especial || false;
+    };
 </script>
