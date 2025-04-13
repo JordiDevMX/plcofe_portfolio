@@ -28,12 +28,12 @@ export const useConditionsStore = defineStore('conditions', {
         async read(): Promise<void> {
             try {
                 this.isLoading = true;
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'GET',
                     url: this.url,
                     params: this.filters,
                 });
-                this.conditions = data;
+                this.conditions = response.data;
                 this.isLoading = false;
             } catch (error) {
                 console.error(`Un error ha ocurrido: ${error}`);
@@ -42,7 +42,7 @@ export const useConditionsStore = defineStore('conditions', {
         async addNew(nombre: string, abreviacion: string, descripcion: string): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'POST',
                     url: this.url,
                     data: {
@@ -52,7 +52,7 @@ export const useConditionsStore = defineStore('conditions', {
                     },
                 });
                 this.isLoading = false;
-                return data;
+                return response.data;
             } catch (error) {
                 console.error(`Ha ocurrido un error: ${error}`);
                 this.isLoading = false;
@@ -62,12 +62,12 @@ export const useConditionsStore = defineStore('conditions', {
         async delete(id: number): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'DELETE',
                     url: `${this.url}/${id}`,
                 });
                 this.isLoading = false;
-                return data;
+                return response.data;
             } catch (error) {
                 console.error(`Ah ocurrido un error: ${error}`);
                 return { message: 'Error al eliminar la condicion' }; // Returns a default error message
@@ -76,7 +76,7 @@ export const useConditionsStore = defineStore('conditions', {
         async edit(state: { idCondicion: number; nombreCondicion: string; abreviacion: string; descripcion: string }): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'PUT',
                     url: `${this.url}/${state.idCondicion}`,
                     data: {
@@ -86,7 +86,7 @@ export const useConditionsStore = defineStore('conditions', {
                     },
                 });
                 this.isLoading = false;
-                return data;
+                return response.data;
             } catch (error) {
                 console.error(`Ah ocurrido un error: ${error}`);
                 return { message: 'Error al editar la condicion' };

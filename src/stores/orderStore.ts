@@ -31,14 +31,14 @@ export const useOrdersStore = defineStore('orders', {
         async read(id?: string): Promise<any> {
             try {
                 this.isLoading = true;
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'GET',
                     url: id ? `/api/ordenes/${id}` : '/api/ordenes',
                     params: id ? {} : this.filters,
                 });
-                this.orders = data;
+                this.orders = response.data;
                 this.isLoading = false;
-                return {data: data as Order[], response: {status: 200}};
+                return {data: response.data as Order[], response: {status: 200}};
             } catch (error) {
                 console.error(`Un error ha ocurrido: ${error}`);
                 return { message: 'Error al enviar el mensaje' };

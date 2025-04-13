@@ -60,9 +60,8 @@ export const useCartStore = defineStore('cart', {
                     url: id ? `api/ordenes/${id}` : 'api/ordenes',
                     data: orden,
                 });
-                // LO ESTOY REGRESANDO DE ESTA MANERA PORQUE ESTA API CALL NO ME REGRESA EL STATUS
-                // Y LO NECESITO PARA VALIDACIONES Y MANEJO DE ERRORES
-                return { data: response, response: { status: 200 } };
+                // REFACTORIZACION PENDIENTE
+                return { data: response.data, response: { status: 200 } };
             } catch (error) {
                 console.error(`Ha ocurrido un error: ${error}`);
                 // USO THROW PARA QUE EL BLOQUE CATCH DEL QUE LLAMO A LA FUNCION SE EJECUTE

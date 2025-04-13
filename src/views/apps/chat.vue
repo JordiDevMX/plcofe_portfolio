@@ -318,6 +318,7 @@
                             <div class="flex sm:gap-5 gap-3">
                                 <div class="flex items-center space-x-2 rtl:space-x-reverse relative">
                                     <!-- NAVEGACION DE COINCIDENCIAS EN EL CHAT -->
+                                    <!-- 
                                     <div v-if="matchCount > 0" class="top-full right-0 flex items-center py-1 px-2">
                                         <button @click="handleMatchClick('prev')" class="p-1 hover:text-primary" title="Anterior coincidencia">
                                             <IconCaretDown class="rotate-180" />
@@ -337,6 +338,7 @@
                                     <div class="absolute ltr:right-2 rtl:left-2 top-1/2 -translate-y-1/2 peer-focus:text-primary">
                                         <icon-search />
                                     </div>
+                                    -->
                                 </div>
                             </div>
                         </div>
@@ -353,7 +355,7 @@
                                     </h4>
                                 </div>
                                 <template v-if="chatStore.getChats && chatStore.getChats.length">
-                                    <template v-for="(chat, index) in chatStore.getFilteredMessages" :key="index">
+                                    <template v-for="(chat, index) in chatStore.getChats" :key="index">
                                         <div class="flex items-start gap-2" :class="{ 'justify-end': chat.sender === 'user' }">
                                             <div class="flex-none" :class="{ 'order-2': chat.sender === 'user' }">
                                                 <!-- IMAGEN DEL USUARIO O DEL BOT -->
@@ -383,24 +385,13 @@
                                                                 : 'ltr:rounded-bl-none rtl:rounded-br-none'
                                                         "
                                                     >
-                                                        <!-- Usa v-html solo si hay algo que buscar y se encuentra -->
-                                                        <span
-                                                            v-if="
-                                                                searchMessage &&
-                                                                chat.message &&
-                                                                chat.message.toLowerCase().includes(searchMessage.toLowerCase())
-                                                            "
-                                                            v-html="highlightText(chat.message, searchMessage)"
-                                                        ></span>
-                                                        <!-- De lo contrario, muestra el mensaje normal -->
-                                                        <span v-else>
-                                                            {{ chat.message || 'Mensaje no encontrado' }}
-                                                        </span>
+                                                        <!-- MUESTRA EL MENSAJE FORMATEADO -->
+                                                        <span v-html="formatMarkdownLite(chat.message || chat.data?.message) || 'Error al mostrar el mensaje'"></span>
                                                     </div>
                                                 </div>
 
                                                 <div class="text-xs text-white-dark" :class="{ 'ltr:text-right rtl:text-left': chat.sender === 'user' }">
-                                                    {{ chat.timestamp ? formatDate('Chat', chat.timestamp) : 'Hora no encontrada' }}
+                                                    <span v-html="formatDate('Chat', chat.timestamp || chat.data?.timestamp) || 'Hora no encontrada'"></span>
                                                 </div>
                                             </div>
                                         </div>
@@ -445,6 +436,7 @@
                                             v-model="textMessage"
                                             @keydown.enter.exact="sendMessage"
                                             @input="autoResize"
+                                            rows="1"
                                         ></textarea>
                                     </perfect-scrollbar>
                                     <!-- BOTON PARA ENVIAR EMOJIS EN EL CHAT-->
@@ -460,7 +452,7 @@
                                         <IconSend class="w-5 h-5" />
                                     </button>
                                 </div>
-                                <div class="items-center space-x-3 rtl:space-x-reverse sm:py-0 py-3 hidden sm:block">
+                                <div class=" items-center space-x-3 rtl:space-x-reverse sm:py-0 py-3 hidden sm:block">
                                     <!-- MICROFONO -->
                                     <!-- <button type="button" class="bg-[#f4f4f4] dark:bg-[#1b2e4b] hover:bg-primary-light rounded-md p-2 hover:text-primary">
                                         <IconMicrophoneOff />
@@ -569,13 +561,13 @@
 
     const textareaChat = ref<HTMLTextAreaElement | null>(null);
 
-    onMounted(async () => {
+    onMounted(async () => { 
         openLoadingModal();
         const data = await chatStore.readBots();
         closeLoadingModal();
-        if (data.response?.status !== 200) {
+        if (data.status !== 200) {
             return customSwal({
-                title: data.message || 'Error al cargar los bots',
+                title: data.response?.data?.error || 'Error al Cargar los Chats',
                 message: 'Intente de nuevo más tarde',
                 icon: 'error',
             });
@@ -587,7 +579,7 @@
             (newBotId, oldBotId) => {
                 // SE RESETA EL INPUT DE BUSQUEDA DE MENSAJE CUANDO SE CAMBIA DE CHAT
                 searchMessage.value = '';
-                chatStore.updateSearchText('');
+                
                 // GUARDA EL BORRADOR ACTUAL ANTES DE CAMBIAR DE CHAT
                 if (oldBotId && textareaChat.value) {
                     draftMessages.value[oldBotId] = {
@@ -610,7 +602,7 @@
 
                 // SE RESETA EL INPUT DE BUSQUEDA DE MENSAJE CUANDO SE CAMBIA DE CHAT
                 searchMessage.value = '';
-                chatStore.updateSearchText('');
+               
             },
         );
     });
@@ -659,9 +651,9 @@
         openLoadingModal();
         const data = await chatStore.readChats(user.id);
         closeLoadingModal();
-        if (data.response?.status !== 200) {
+        if (data.status !== 200) {
             return customSwal({
-                title: data.message || 'Error al cargar el chat',
+                title: data.response?.data?.error || 'Error al cargar el historial de mensajes',
                 message: 'Intente de nuevo más tarde',
                 icon: 'error',
             });
@@ -698,9 +690,10 @@
         scrollToBottom();
 
         const data = await chatStore.sendMessageAPI(newMessage.message, selectedUser.value?.id);
-        if (data.response?.status !== 200) {
+        
+        if (data.status !== 200) {
             return customSwal({
-                title: data.message || 'Error al enviar el mensaje',
+                title: data.response?.data?.error || 'Error al enviar el mensaje',
                 message: 'Intente de nuevo más tarde',
                 icon: 'error',
             });
@@ -735,70 +728,123 @@
             return message; // EN CASO DE ERROR EN REGEX, SE DEVUELVE EL MENSAJE ORIGINAL
         }
     };
+    // ----> FORMATEANDO RESPUESTAS DE CHAT <----
 
-    // ----> MANEJO DE COINCIDENCIAS ENCONTRADAS EN EL INPUT DE BUSQUEDA DE MENSAJES <----
+    function formatMarkdownLite(text: string): string {
+        if (!text) return '';
 
-    // VARIABLES DE BUSQUEDA DE COINCIDENCIAS
-    const matchCount = ref(0);
-    const currentMatchIndex = ref(0);
-    const matches = ref();
+        // BLOQUES DE CODIGO (```language\n code \n```)
+        text = text.replace(/```(\w+)?\n([\s\S]*?)\n```/g, (match, lang, code) => {
+            const languageClass = lang ? `language-${lang}` : '';
+            // Basic HTML escaping for code content
+            const escapedCode = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return `<pre class="bg-[#171717] text-green_plcco-light rounded-md p-2"><code class=" ${languageClass}">${escapedCode.trim()}</code></pre>`;
+        });   
 
-    // METODOS DE BUSQUEDA DE COINCIDENCIAS
-    const updateSearchText = () => {
-        // SI ES UN TEXTO VACIO '' O EL ID DEL USUARIO SE RESETAN LOS COINCIDENCIAS Y EL VALOR DE MATCHCOUNT
-        // SE ESTABLECE A 0 PARA EVITAR QUE SE BUSQUE EN UN CHAT VACIO
-        if (!searchMessage.value || !selectedUser.value?.id) return (matchCount.value = 0);
-        chatStore.updateSearchText(searchMessage.value);
-
-        // REINICIA EL INDICE DE COINCIDENCIAS CUANDO SE CAMBIA EL TEXTO DE BUSQUEDA
-        currentMatchIndex.value = 0;
-
-        // ESTE BREVE PERIODO DE TIEMPO AGREGADO AYUDA A QUE LA FUNCION updateSearchText TERMINE SU EJECUCION
-        // ANTES DE QUE SE EJECUTE LA FUNCION updateMatches
-        setTimeout(() => {
-            updateMatches();
-        }, 100);
-    };
-
-    const updateMatches = () => {
-        if (!searchMessage.value || !selectedUser.value?.id) return;
-        // LIMPIA EL TEXTO RESALTADO ANTERIOR
-        document.querySelectorAll('.highlight-active').forEach((el) => {
-            el.classList.remove('highlight-active');
+        // HEADERS (#, ##, ###, etc.)
+        text = text.replace(/^(#{1,6})\s+(.*?)(\s*#*\s*)?$/gm, (match, hashes, content) => {
+            const level = hashes.length;
+            return `<h${level}>${content.trim()}</h${level}>`;
         });
 
-        // ENCUENTRA TODAS LAS CONINCIDENCIAS EN EL CHAT
-        matches.value = document.querySelectorAll('.highlight-match');
-        matchCount.value = matches.value.length;
+        // BLOQUES DE CITAS (>)
+        // MANEJA BLOQUES DE CITAS MULTI-LINEA
+        text = text.replace(/^>\s+(.*(?:\n(?:^>\s+.*)|$)*)/gm, (match, content) => {
+            // FORMATEA EL CONTENIDO DENTRO DE LOS BLOQUES DE CITAS, QUITANDO '>' DE MANERA RECURSIVA
+            const innerContent = content.replace(/^>\s?/gm, '');
+            // EVITA LA RECURSION INFINITA SI formatMarkdownLite DEVUELVE BLOQUES DE CITAS
+            // FORMATEA EL CONTENIDO DENTRO DE LOS BLOQUES DE CITAS
+            let formattedInnerContent = innerContent
+                .trim()
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // Bold
+                .replace(/\*(.*?)\*/g, '<em>$1</em>') // Italic
+                .replace(/`([^`]+?)`/g, '<code>$1</code>') // Inline Code
+                .replace(/\n/g, '<br>'); // Basic line breaks
+            return `<blockquote>${formattedInnerContent}</blockquote>`;
+        });
 
-        if (matchCount.value <= 0) return;
-        // SI SE ENCUENTRAN COINCIDENCIAS, SE RESALTA LA ACTUAL
-        highlightCurrentMatch();
-    };
+        // FORMATEA LAS LINEAS HORIZONTALES (---, ***, ___)
+        text = text.replace(/^(?:---|\*\*\*|___)\s*$/gm, '<hr>');
 
-    const highlightCurrentMatch = () => {
-        // AGREGA LA CLASE ACTIVA A LA COINCIDENCIA ACTUAL
-        if (matches.value.length > 0 && currentMatchIndex.value < matches.value.length) {
-            const currentMatch = matches.value[currentMatchIndex.value];
-            currentMatch.classList.add('highlight-active');
-            // SE DESPLAZA HACIA LA COINCIDENCIA ACTUAL
-            currentMatch.scrollIntoView({
-                behavior: 'smooth',
-                block: 'center',
-            });
-        }
-    };
+        // LISTAS (necesita manejo cuidadoso para evitar interferir con otros reglas)
+        // LISTAS DESORDENADAS (-)
+        // Procesa lineas consecutivas que comienzan con '-' o '* '
+        text = text.replace(/((?:^|\n)(?:- |\* )\s+.*)+/g, (match) => {
+            const items = match
+                .trim()
+                .split('\n')
+                .map((item) => `<li>${item.substring(item.search(/[-*]/) + 1).trim()}</li>`)
+                .join('');
+            return `\n<ul>${items}</ul>\n`; // AGREGA NUEVAS LINEAS PARA SEPARAR
+        });
+        
+        // LISTAS ORDENADAS (1.)
+        // Procesa lineas consecutivas que comienzan con 'digit.'
+        text = text.replace(/((?:^|\n)\d+\.\s+.*)+/g, (match) => {
+            const items = match
+                .trim()
+                .split('\n')
+                .map((item) => `<li>${item.substring(item.indexOf('.') + 1).trim()}</li>`)
+                .join('');
+            return `\n<ol>${items}</ol>\n`; // AGREGA NUEVAS LINEAS PARA SEPARAR
+        });
 
-    const handleMatchClick = (direction: string) => {
-        // SI NO HAY COINCIDENCIAS, NO HACE NADA
-        if (matchCount.value === 0) return;
+        // TABLAS (|---|---|) - Placeholder básico, parsing complejo necesario para soporte completo
+        // Este regex es básico y podría capturar patrones no deseados. Un biblioteca es mejor.
+        text = text.replace(/^\|.*?\|\r?\n\|[-| :]+?\|\r?\n(\|.*?\|\r?\n?)+/gm, (match) => {
+            const escapedTable = match.replace(/</g, '&lt;').replace(/>/g, '&gt;'); // EVITA QUE SE INYECTEN TAGS HTML (SEGURIDAD)
+            // SEPARA LAS FILAS DE LA TABLA
+            const rows = escapedTable.trim().split('\n');
+            const header = rows[0]
+                .split('|')
+                .slice(1, -1)
+                .map((h) => `<th>${h.trim()}</th>`)
+                .join('');
+            const bodyRows = rows
+                .slice(2)
+                .map((r) => {
+                    const cells = r
+                        .split('|')
+                        .slice(1, -1)
+                        .map((c) => `<td>${c.trim()}</td>`)
+                        .join('');
+                    return `<tr>${cells}</tr>`;
+                })
+                .join('');
+            return `\n<table><thead><tr>${header}</tr></thead><tbody>${bodyRows}</tbody></table>\n`;
+        });
 
-        // AUMENTA O DISMINUYE EL INDICE DE LA COINCIDENCIA Y SE ADECUAN LA COINCIDENCIA ACTUAL
-        currentMatchIndex.value =
-            direction === 'next' ? (currentMatchIndex.value + 1) % matchCount.value : (currentMatchIndex.value - 1 + matchCount.value) % matchCount.value;
+        // ELEMENTOS EN LINEA (procesa después de los bloques)
 
-        highlightCurrentMatch();
-    };
+        // NEGRITA (**text**)
+        text = text.replace(/(?<!\*)\*\*(?!\s)(.*?)(?<!\s)\*\*(?!\*)/g, '<strong>$1</strong>');
+
+        // ITALICA (*text*)
+        text = text.replace(/(?<![\*a-zA-Z0-9])\*(?!\s)(.*?)(?<!\s)\*(?![\*a-zA-Z0-9])/g, '<em>$1</em>');
+
+        // CODIGO DE UNA SOLA LINEA (`code`)
+        text = text.replace(/`([^`]+?)`/g, (match, code) => {
+            const escapedCode = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return `<code>${escapedCode}</code>`;
+        });
+
+        // LINKS ([text](url))
+        text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+
+        // AUTOLINK URLs (http://..., https://...)
+        // EVITA QUE SE INYECTEN LINKS DENTRO DE TAGS HTML EXISTENTES (<a>, <code>, <pre>)
+        text = text.replace(
+            /(?<!(?:src="|href="|=")|(?<=<code.*?>)|(?<=<pre.*?>))(https?:\/\/[^\s<>]+)(?![^<>]*>|[^<>]*(?:<\/code>|<\/pre>))/g,
+            '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>',
+        );
+
+        // PARRAFOS Y SALTOS DE LINEA
+        text = text.replace(/\n{2,}/g, '<br><br>');
+        text = text.replace(/\n/g, '<br>');
+
+
+        return text.trim();
+    }
 </script>
 
 <style>

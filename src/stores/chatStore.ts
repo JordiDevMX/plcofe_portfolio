@@ -10,7 +10,6 @@ export const useChatStore = defineStore('chat', {
     state: (): ChatState => ({
         chat: [] as Chats[],
         bots: [] as Bots[],
-        filteredMessages: [] as Chats[],
         searchText: '',
         url: apiChat.value,
         isReplying: false,
@@ -19,7 +18,6 @@ export const useChatStore = defineStore('chat', {
         getChats: (state): Chats[] => state.chat,
         getBots: (state): Bots[] => state.bots,
         getIsReplying: (state): boolean => state.isReplying,
-        getFilteredMessages: (state): Chats[] => state.filteredMessages,
     },
     actions: {
         async readBots() {
@@ -28,74 +26,60 @@ export const useChatStore = defineStore('chat', {
                     method: 'GET',
                     url: `${this.url}/bots`,
                 });
-                this.bots = response;
-                return {data: response, response: {status: 200}}
-            } catch (error) {
+                this.bots = response.data
+
+                return response
+            } catch (error: any) {
                 console.error(`Un error ha ocurrido: ${error}`);
-                return { message: 'Error al obtener los archivos' };
+                return error;
             }
         },
         async readChats(id: number) {
             try {
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'GET',
                     url: `${this.url}/chat/${id}/messages`,
                 });
-                this.chat = data;
-                this.filterMessages(); // ACTUALIZA LOS MENSAJES FILTRADOS CUANDO SE CARGA EL CHAT
+                this.chat = response.data;
                 this.searchText = ''; // RESET DEL TEXTO DE BUSQUEDA CUANDO SE CAMBIA LA CONVERSACION
-                return {data: data, response: {status: 200}};
-            } catch (error) {
+                
+                return response
+            } catch (error: any) {
                 console.error(`Un error ha ocurrido: ${error}`);
-                return { message: 'Error al obtener el historial de mensajes' };
+                // return { message: error.response.data.error || 'Error al obtener el historial de mensajes' };
+                return error
             }
-        },
+        },  
         async sendMessageAPI(message: string, id: number) {
             this.isReplying = true;
             try {
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'POST',
                     url: `${this.url}/chat/${id}/send`,
                     data: { message: message },
                 });
                 this.isReplying = false;
-                return {data: data as Chats, response: {status: 200}};
-            } catch (error) {
+                
+                return response;
+            } catch (error: any) {
                 console.error(`Un error ha ocurrido: ${error}`);
-                return { message: 'Error al enviar el mensaje' };
+                // return { message: error.response.data.error || 'Error al enviar el mensaje' };
+                return error;
             }
         },
 
         addMessage(message: Chats) {
-            // AGREGA UN MENSAJE AL ARREGLO DE CHAT
+            // AGREGA UN MENSAJE AL ARRAY DE CHATS
             this.chat.push(message);
-            // ACTUALIZA LOS MENSAJES FILTRADOS
-            this.filterMessages();
+           
+           
         },
-        updateSearchText(text: string) {
-            this.searchText = text;
-            this.filterMessages();
-        },
-
-        updateChat(updatedChat: Chats[]) {
-            this.chat = updatedChat;
-            this.filterMessages(); // ACTUALIZA LOS MENSAJES FILTRADOS
-        },
-
-        filterMessages() {
-            if (!this.searchText || this.searchText.trim() === '') {
-                this.filteredMessages = [...this.chat];
-            } else {
-                const searchTerm = this.searchText.toLowerCase();
-                this.filteredMessages = this.chat.filter((message) => message.message.toLowerCase().includes(searchTerm));
-            }
-        },
+       
+       
 
         clearChat() {
             // RESET DEL ARRAY DE MENSAJES DEL CHAT
             this.chat = [];
-            // RESET DEL ARRAY DE MENSAJES FILTRADOS
-            this.filteredMessages = [];
             // RESET DEL TEXTO DE BUSQUEDA
             this.searchText = '';
             // RESET DEL ESTADO DE RESPUESTA

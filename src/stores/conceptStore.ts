@@ -48,21 +48,21 @@ export const useConceptStore = defineStore('concept', {
         async readAllConcepts(): Promise<void> {
             const modalStore = useModalStore();
             try {
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'get',
                     url: '/api/conceptos',
                 });
                 modalStore.showHideDialog('hide');
-                this.dataConcepts.serie = data.series || [];
-                this.dataConcepts.manufacturer = data.fabricantes || [];
-                this.dataConcepts.category = data.categorias || [];
-                this.dataConcepts.subcategory = data.subcategorias || [];
-                this.dataConcepts.condition = data.condiciones || [];
-                this.dataConcepts.order_type = data.tipos_orden || [];
-                this.dataConcepts.bank_accounts = data.cuentas || [];
-                this.dataConcepts.companies = data.empresas || [];
-                this.dataConcepts.languages = data.idiomas || [];
-                this.dataConcepts.couriers = data.paqueterias || [];
+                this.dataConcepts.serie = response.data.series || [];
+                this.dataConcepts.manufacturer = response.data.fabricantes || [];
+                this.dataConcepts.category = response.data.categorias || [];
+                this.dataConcepts.subcategory = response.data.subcategorias || [];
+                this.dataConcepts.condition = response.data.condiciones || [];
+                this.dataConcepts.order_type = response.data.tipos_orden || [];
+                this.dataConcepts.bank_accounts = response.data.cuentas || [];
+                this.dataConcepts.companies = response.data.empresas || [];
+                this.dataConcepts.languages = response.data.idiomas || [];
+                this.dataConcepts.couriers = response.data.paqueterias || [];
             } catch (error: any) {
                 console.error('Error al obtener fabricantes:', error?.response?.data || error.message || 'Error desconocido');
                 modalStore.showHideDialog('hide');

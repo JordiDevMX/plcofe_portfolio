@@ -22,12 +22,12 @@ export const useOrderTypesStore = defineStore('orderTypes', {
         async read(): Promise<void> {
             try {
                 this.isLoading = true;
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'GET',
                     url: this.url,
                     params: this.filters,
                 });
-                this.orderTypes = data;
+                this.orderTypes = response.data;
                 this.isLoading = false;
             } catch (error) {
                 console.error(`Un error ha ocurrido: ${error}`);
@@ -36,13 +36,13 @@ export const useOrderTypesStore = defineStore('orderTypes', {
         async addNew(nombre: string): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'POST',
                     url: this.url,
                     data: { nombre: nombre },
                 });
                 this.isLoading = false;
-                return data;
+                return response.data;
             } catch (error) {
                 console.error(`Ha ocurrido un error: ${error}`);
                 this.isLoading = false;
@@ -52,12 +52,12 @@ export const useOrderTypesStore = defineStore('orderTypes', {
         async delete(id: number): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'DELETE',
                     url: `${this.url}/${id}`,
                 });
                 this.isLoading = false;
-                return data;
+                return response.data;
             } catch (error) {
                 console.error(`Ah ocurrido un error: ${error}`);
                 return { message: 'Error al eliminar el tipo de orden' }; // Returns a default error message
@@ -66,13 +66,13 @@ export const useOrderTypesStore = defineStore('orderTypes', {
         async edit(state: { idTipoOrden: number; nombreTipoOrden: string }): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'PUT',
                     url: `/api/conceptos/tipos-orden/${state.idTipoOrden}`,
                     data: { nombre: state.nombreTipoOrden },
                 });
                 this.isLoading = false;
-                return data;
+                return response.data;
             } catch (error) {
                 console.error(`Ah ocurrido un error: ${error}`);
                 return { message: 'Error al editar el tipo de orden' };
