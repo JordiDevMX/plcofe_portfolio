@@ -22,12 +22,12 @@ export const useManufacturersStore = defineStore('fabricantes', {
         async read(): Promise<void> {
             try {
                 this.isLoading = true;
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'GET',
                     url: this.url,
                     params: this.filters,
                 });
-                this.manufacturers = data;
+                this.manufacturers = response.data;
                 this.isLoading = false;
             } catch (error) {
                 console.error(`Un error ha ocurrido: ${error}`);
@@ -36,13 +36,13 @@ export const useManufacturersStore = defineStore('fabricantes', {
         async addNew(nombre: string): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'POST',
                     url: this.url,
                     data: { nombre: nombre },
                 });
                 this.isLoading = false;
-                return data;
+                return response.data;
             } catch (error) {
                 console.error(`Ha ocurrido un error: ${error}`);
                 this.isLoading = false;
@@ -52,12 +52,12 @@ export const useManufacturersStore = defineStore('fabricantes', {
         async delete(id: number): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'DELETE',
                     url: `${this.url}/${id}`,
                 });
                 this.isLoading = false;
-                return data;
+                return response.data;
             } catch (error) {
                 console.error(`Ah ocurrido un error: ${error}`);
                 return { message: 'Error al eliminar el fabricante' }; // Returns a default error message
@@ -66,13 +66,13 @@ export const useManufacturersStore = defineStore('fabricantes', {
         async edit(state: { idManufacturer: number; nombreFabricante: string }): Promise<{ message: string }> {
             try {
                 this.isLoading = true;
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'PUT',
                     url: `${this.url}/${state.idManufacturer}`,
                     data: { nombre: state.nombreFabricante },
                 });
                 this.isLoading = false;
-                return data;
+                return response.data;
             } catch (error) {
                 console.error(`Ah ocurrido un error: ${error}`);
                 return { message: 'Error al editar el fabricante' };

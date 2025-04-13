@@ -1,7 +1,6 @@
 export interface ChatState {
     bots: Bots[];
     chat: Chats[];
-    filteredMessages: Chats[];
     searchText: string;
     url: string;
     isReplying: boolean;
@@ -16,7 +15,7 @@ export interface Bots {
     image_url: string;
     last_message: string;
     last_message_time: string;
-    response?: any;
+
 }
 
 export interface Chats {
@@ -26,5 +25,5 @@ export interface Chats {
     message_type: string;
     timestamp: string;
     data?: any;
-    response?: any;
 }
+

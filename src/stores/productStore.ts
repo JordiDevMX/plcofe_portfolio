@@ -29,14 +29,13 @@ export const useProductsStore = defineStore('products', {
         // Obtener Listado de Productos
         async readProducts(filters = {}): Promise<void> {
             try {
-                const modalStore = useModalStore();
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'GET',
                     url: this.url,
                     params: { ...filters },
                 });
-                modalStore.showHideDialog('hide');
-                this.dataProducts.products = data;
+                
+                this.dataProducts.products = response.data;
             } catch (error) {
                 console.error(`Un error ha ocurrido: ${error}`);
                 
@@ -57,7 +56,7 @@ export const useProductsStore = defineStore('products', {
                     method: 'GET',
                     url: `${this.url}/${id}`,
                 });
-                return response;
+                return response.data;
             } catch (error) {
                 console.error(`Un error ha ocurrido: ${error}`);
             }
@@ -67,12 +66,12 @@ export const useProductsStore = defineStore('products', {
             const { imagenes, imagen_principal, ...oProductoSinImagenes } = oProduct;
 
             try {
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'PUT',
                     url: `${this.url}/${id}`,
                     data: oProductoSinImagenes,
                 });
-                return data;
+                return response.data;
             } catch (error) {
                 console.error(`Ah ocurrido un error: ${error}`);
                 return { message: 'Error al editar el producto' };
@@ -87,13 +86,13 @@ export const useProductsStore = defineStore('products', {
             imgsToUpload.forEach((img) => formImgs.append(`imagenes[]`, img));
 
             try {
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'POST',
                     url: `${this.url}/${id}/add-images`,
                     data: formImgs,
                 });
 
-                return data;
+                return response.data;
             } catch (error) {
                 console.error(`Ha ocurrido un error: ${error}`);
                 return { message: 'Error al agregar las imágenes del producto' };
@@ -101,12 +100,12 @@ export const useProductsStore = defineStore('products', {
         },
         async deleteImg(id_producto: string, id_imagen: string) {
             try {
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'DELETE',
                     url: `${this.url}/${id_producto}/imagen/${id_imagen}`,
                 });
 
-                return { data, status: '200' };
+                return { response: response.data, status: '200' };
             } catch (error) {
                 console.error(`Ha ocurrido un error: ${error}`);
                 return { message: 'Error al borrar las imágenes del producto' };
@@ -114,12 +113,12 @@ export const useProductsStore = defineStore('products', {
         },
         async setMainImg(id_producto: number, id_img: number) {
             try {
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'PUT',
                     url: `${this.url}/${id_producto}/set-imagen-principal/${id_img}`,
                 });
 
-                return data;
+                return response.data;
             } catch (error) {
                 console.error(`Ha ocurrido un error: `);
                 return { message: 'Error al seleccionar la imagen como principal' };

@@ -22,17 +22,17 @@ export const useAITrainingStore = defineStore('aitraining', {
     actions: {
         async readBotsFiles(botId: number) {
             try {
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'GET',
                     url: `${this.url}/${botId}/files`,
                     params: { ...this.botsKnowledgeFilters },
                 });
 
-                this.botsFiles = data;
+                this.botsFiles = response.data;
                 return this.botsFiles;
             } catch (error) {
                 console.error(`Un error ha ocurrido: ${error}`);
-                return { message: 'Error al obtener los archivos' };
+                return error;
             }
         },
         async uploadFile(botId: number, file: File) {
@@ -40,31 +40,31 @@ export const useAITrainingStore = defineStore('aitraining', {
             formFile.append('file', file);
 
             try {
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'POST',
                     url: `${this.url}/${botId}/upload`,
                     data: formFile,
                 });
 
-                this.botsFiles = data;
+                this.botsFiles = response.data;
                 return this.botsFiles;
             } catch (error) {
                 console.error(`Un error ha ocurrido: ${error}`);
-                return { message: 'Error al subir el archivo' };
+                return error;
             }
         },
         async deleteFile(botId: number, fileId: number) {
             try {
-                const data = await solicitudServidor({
+                const response = await solicitudServidor({
                     method: 'DELETE',
                     url: `${this.url}/${botId}/files/${fileId}`,
                 });
 
-                this.botsFiles = data;
+                this.botsFiles = response.data;
                 return this.botsFiles;
             } catch (error) {
                 console.error(`Un error ha ocurrido: ${error}`);
-                return { message: 'Error al eliminar el archivo' };
+                return error;
             }
         },
     },
