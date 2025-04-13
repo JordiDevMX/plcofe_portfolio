@@ -1,16 +1,21 @@
-import { createApp } from 'vue';
+import { createApp, markRaw } from 'vue';
 import App from '@/App.vue';
+import router from '@/router';
+import { createPinia } from 'pinia';
 
 const app = createApp(App);
-
-// pinia store
-import { createPinia } from 'pinia';
 const pinia = createPinia();
-app.use(pinia);
 
-import router from '@/router';
 app.use(router);
 
+// pinia store
+pinia.use(({ store }) => {
+    store.router = markRaw(router);
+});
+app.use(pinia);
+
+import { useAuthStore } from '@/stores/authStore';
+const authStore = useAuthStore();
 // main app css
 import '@/assets/css/app.css';
 
@@ -35,4 +40,12 @@ app.use(i18n);
 import Popper from 'vue3-popper';
 app.component('Popper', Popper);
 
-app.mount('#app');
+authStore.getUser().finally(() => {
+    // Check if the user is logged in
+    if (authStore.isLoggedIn) {
+        router.push({ name: 'home' }); // Redirect to home if logged in
+    } else {
+        router.push({ name: 'login' }); // Redirect to login if not logged in
+    }
+    app.mount('#app');
+});

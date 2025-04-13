@@ -7,7 +7,7 @@ const { solicitudServidor } = authFunctions();
 
 export const useAuthStore = defineStore('auth', {
     state: (): AuthState => ({
-        authUser: true,
+        authUser: false,
         authErrors: [],
         isValidated: false,
         router: null,
@@ -32,24 +32,23 @@ export const useAuthStore = defineStore('auth', {
             return data;
         },
         async handleLogin(data: { email: string; password: string }) {
-            const modalStore = useModalStore();
             this.authErrors = [];
-            //loader
-            modalStore.showLoader({ message: 'Iniciando sesion...' });
-
-            await this.getToken();
-            const oUser = await solicitudServidor({
-                method: 'post',
-                url: '/login',
-                data: {
-                    email: data.email,
-                    password: data.password,
-                },
-            });
-            this.authUser = oUser?.user;
-            oUser?.user && this.router?.push('/'); //si tiene autorizacion
-            oUser?.user && modalStore.showHideDialog('hide');
-            return oUser;
+            try {
+                await this.getToken();
+                const oUser = await solicitudServidor({
+                    method: 'post',
+                    url: '/login',
+                    data: {
+                        email: data.email,
+                        password: data.password,
+                    },
+                });
+                this.authUser = oUser?.user;
+                oUser?.user && this.router?.push({ name: 'home' }); //si tiene autorizacion
+            } catch (error) {
+                const err = error as any;
+                console.error(err);
+            }
         },
         async handleRegister(data: any) {
             const modalStore = useModalStore();

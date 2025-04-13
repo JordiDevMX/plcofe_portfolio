@@ -167,27 +167,21 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
     const store = useAppStore();
-    const authstore = useAuthStore();
-    const requiresAuth = to?.meta?.requiresAuth;
-    const isLoggedIn = authstore.isLoggedIn;
+    const authStore = useAuthStore();
+    // Check if user is authenticated
+    if (!authStore.isLoggedIn && to?.meta?.layout !== 'auth') {
+        return next({ name: 'login' });
+    }
+    if (authStore.isLoggedIn && to?.meta?.layout === 'auth' && to?.name !== 'ruleta') {
+        return next({ name: 'home' });
+    }
 
     if (to?.meta?.layout == 'auth') {
         store.setMainLayout('auth');
     } else {
         store.setMainLayout('app');
     }
-    // Si la ruta requiere autenticación y el usuario NO está logueado,
-    // redirige a la página de login.
-    if (requiresAuth && !isLoggedIn) {
-        next({ name: 'login' });
-        // Si el usuario intenta acceder a login pero YA está logueado,
-        // redirige a la página principal (home, por ejemplo).
-    } else if (to.name === 'login' && isLoggedIn) {
-        next({ name: 'home' }); // Cambia 'dashboard' por tu ruta principal autenticada
-        // En cualquier otro caso (ruta no protegida, o ruta protegida y usuario logueado), permite la navegación.
-    } else {
-        next();
-    }
+    next(true);
 });
 router.afterEach((to, from, next) => {
     appSetting.changeAnimation();

@@ -75,7 +75,7 @@
             </div>
         </div>
     </div>
-    <ModalWindow ref="modalLoading" isLoadingModal="true" loadingText="Iniciando sesion..."/>
+    <ModalWindow ref="modalLoading" isLoadingModal="true" loadingText="Iniciando sesion..." />
 </template>
 <script lang="ts" setup>
     import { ref } from 'vue';
@@ -103,6 +103,7 @@
      * If the form is valid, it calls the handleLogin function from the authStore to handle the login process.
      */
     const validateSubmit = async () => {
+        openModalLoading();
         // Validate email field
         if (oForm.value.email === '') {
             customSwal({
@@ -129,11 +130,7 @@
         }
         // Call the handleLogin function from the authStore to handle the login process
         openModalLoading();
-        const response = await authStore.handleLogin(oForm.value);
+        await authStore.handleLogin(oForm.value);
         closeModalLoading();
-        customSwal({
-            title: response?.message || 'Ocurrió un error al intentar iniciar sesión',
-            icon: response?.status === 200 ? 'success' : 'error',
-        });
     };
 </script>

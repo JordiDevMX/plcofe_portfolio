@@ -318,7 +318,7 @@
                             <div class="flex sm:gap-5 gap-3">
                                 <div class="flex items-center space-x-2 rtl:space-x-reverse relative">
                                     <!-- NAVEGACION DE COINCIDENCIAS EN EL CHAT -->
-                                    <!-- 
+                                    <!--
                                     <div v-if="matchCount > 0" class="top-full right-0 flex items-center py-1 px-2">
                                         <button @click="handleMatchClick('prev')" class="p-1 hover:text-primary" title="Anterior coincidencia">
                                             <IconCaretDown class="rotate-180" />
@@ -386,7 +386,9 @@
                                                         "
                                                     >
                                                         <!-- MUESTRA EL MENSAJE FORMATEADO -->
-                                                        <span v-html="formatMarkdownLite(chat.message || chat.data?.message) || 'Error al mostrar el mensaje'"></span>
+                                                        <span
+                                                            v-html="formatMarkdownLite(chat.message || chat.data?.message) || 'Error al mostrar el mensaje'"
+                                                        ></span>
                                                     </div>
                                                 </div>
 
@@ -452,7 +454,7 @@
                                         <IconSend class="w-5 h-5" />
                                     </button>
                                 </div>
-                                <div class=" items-center space-x-3 rtl:space-x-reverse sm:py-0 py-3 hidden sm:block">
+                                <div class="items-center space-x-3 rtl:space-x-reverse sm:py-0 py-3 hidden sm:block">
                                     <!-- MICROFONO -->
                                     <!-- <button type="button" class="bg-[#f4f4f4] dark:bg-[#1b2e4b] hover:bg-primary-light rounded-md p-2 hover:text-primary">
                                         <IconMicrophoneOff />
@@ -534,7 +536,6 @@
     import IconTrendingUp from '@/components/icon/icon-trending-up.vue';
     import IconBolt from '@/components/icon/icon-bolt.vue';
     import IconCaretDown from '@/components/icon/icon-caret-down.vue';
-    import IconCaretUp from '@/components/icon/icon-caret-up.vue';
 
     // STORES
     import { useAppStore } from '@/stores/index';
@@ -561,7 +562,7 @@
 
     const textareaChat = ref<HTMLTextAreaElement | null>(null);
 
-    onMounted(async () => { 
+    onMounted(async () => {
         openLoadingModal();
         const data = await chatStore.readBots();
         closeLoadingModal();
@@ -579,7 +580,7 @@
             (newBotId, oldBotId) => {
                 // SE RESETA EL INPUT DE BUSQUEDA DE MENSAJE CUANDO SE CAMBIA DE CHAT
                 searchMessage.value = '';
-                
+
                 // GUARDA EL BORRADOR ACTUAL ANTES DE CAMBIAR DE CHAT
                 if (oldBotId && textareaChat.value) {
                     draftMessages.value[oldBotId] = {
@@ -602,7 +603,6 @@
 
                 // SE RESETA EL INPUT DE BUSQUEDA DE MENSAJE CUANDO SE CAMBIA DE CHAT
                 searchMessage.value = '';
-               
             },
         );
     });
@@ -690,7 +690,7 @@
         scrollToBottom();
 
         const data = await chatStore.sendMessageAPI(newMessage.message, selectedUser.value?.id);
-        
+
         if (data.status !== 200) {
             return customSwal({
                 title: data.response?.data?.error || 'Error al enviar el mensaje',
@@ -739,7 +739,7 @@
             // Basic HTML escaping for code content
             const escapedCode = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             return `<pre class="bg-[#171717] text-green_plcco-light rounded-md p-2"><code class=" ${languageClass}">${escapedCode.trim()}</code></pre>`;
-        });   
+        });
 
         // HEADERS (#, ##, ###, etc.)
         text = text.replace(/^(#{1,6})\s+(.*?)(\s*#*\s*)?$/gm, (match, hashes, content) => {
@@ -777,7 +777,7 @@
                 .join('');
             return `\n<ul>${items}</ul>\n`; // AGREGA NUEVAS LINEAS PARA SEPARAR
         });
-        
+
         // LISTAS ORDENADAS (1.)
         // Procesa lineas consecutivas que comienzan con 'digit.'
         text = text.replace(/((?:^|\n)\d+\.\s+.*)+/g, (match) => {
@@ -841,7 +841,6 @@
         // PARRAFOS Y SALTOS DE LINEA
         text = text.replace(/\n{2,}/g, '<br><br>');
         text = text.replace(/\n/g, '<br>');
-
 
         return text.trim();
     }
