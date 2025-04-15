@@ -24,7 +24,7 @@ export const useCdfisStore = defineStore('cdfis', {
         getIsLoading: (state): boolean => state.isLoading,
     },
     actions: {
-        async read(): Promise<void> {
+        async read(): Promise<any> {
             try {
                 this.isLoading = true;
                 const response = await solicitudServidor({
@@ -34,11 +34,24 @@ export const useCdfisStore = defineStore('cdfis', {
                 });
                 this.cdfis = response.data;
                 this.isLoading = false;
-            } catch (error) {
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
+                this.isLoading = false;
                 console.error(`Un error ha ocurrido: ${error}`);
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al cargar las CDFIS',
+                };
             }
         },
-        async addNew(clave: string, descripcion: string): Promise<{ message: string }> {
+        async addNew(clave: string, descripcion: string): Promise<any> {
             try {
                 this.isLoading = true;
                 const response = await solicitudServidor({
@@ -50,14 +63,24 @@ export const useCdfisStore = defineStore('cdfis', {
                     },
                 });
                 this.isLoading = false;
-                return response.data;
-            } catch (error) {
-                console.error(`Ha ocurrido un error: ${error}`);
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
                 this.isLoading = false;
-                return { message: 'Error al crear la CDFIS' };
+                console.error(`Ha ocurrido un error: ${error}`);
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al agregar la CDFIS',
+                };
             }
         },
-        async delete(id: number): Promise<{ message: string }> {
+        async delete(id: number): Promise<any> {
             try {
                 this.isLoading = true;
                 const response = await solicitudServidor({
@@ -65,13 +88,24 @@ export const useCdfisStore = defineStore('cdfis', {
                     url: `${this.url}/${id}`,
                 });
                 this.isLoading = false;
-                return response.data;
-            } catch (error) {
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
+                this.isLoading = false;
                 console.error(`Ah ocurrido un error: ${error}`);
-                return { message: 'Error al eliminar la CDFIS' }; // Returns a default error message
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al eliminar la CDFIS',
+                };
             }
         },
-        async edit(state: { idCdfis: number; clave: string; descripcion: string }): Promise<{ message: string }> {
+        async edit(state: { idCdfis: number; clave: string; descripcion: string }): Promise<any> {
             try {
                 this.isLoading = true;
                 const response = await solicitudServidor({
@@ -83,10 +117,21 @@ export const useCdfisStore = defineStore('cdfis', {
                     },
                 });
                 this.isLoading = false;
-                return response.data;
-            } catch (error) {
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
+                this.isLoading = false;
                 console.error(`Ah ocurrido un error: ${error}`);
-                return { message: 'Error al editar la CDFIS' };
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al editar la CDFIS',
+                };
             }
         },
     },

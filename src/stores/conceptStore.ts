@@ -45,7 +45,7 @@ export const useConceptStore = defineStore('concept', {
         getCouriers: (state): Paqueteria[] => state.dataConcepts.couriers,
     },
     actions: {
-        async readAllConcepts(): Promise<void> {
+        async readAllConcepts(): Promise<any> {
             const modalStore = useModalStore();
             try {
                 const response = await solicitudServidor({
@@ -63,9 +63,21 @@ export const useConceptStore = defineStore('concept', {
                 this.dataConcepts.companies = response.data.empresas || [];
                 this.dataConcepts.languages = response.data.idiomas || [];
                 this.dataConcepts.couriers = response.data.paqueterias || [];
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
             } catch (error: any) {
-                console.error('Error al obtener fabricantes:', error?.response?.data || error.message || 'Error desconocido');
+                console.error('Error al obtener fabricantes:', error?.response?.data || 'Error desconocido');
                 modalStore.showHideDialog('hide');
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al obtener los conceptos',
+                };
             }
         },
     },

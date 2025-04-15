@@ -297,6 +297,8 @@
     import { useCartStore } from '@/stores/cartStore';
     import { formatMoney } from '@/mixins/generalfunctions';
     import ModalWindow from '@/components/ModalWindow.vue';
+    import { customSwal } from '@/mixins/generalfunctions';
+    import router from '@/router';
 
     // Métodos
     const productStore = useProductsStore();
@@ -340,11 +342,33 @@
     // OnMounted
     onMounted(async () => {
         openLoadingModal();
-        await productStore.readProducts(filters); // get data
-        await conceptStore.readAllConcepts(); // get manufacter
-        closeLoadingModal();
+        try {
+            const fetch = await productStore.readProducts(filters);
+            await conceptStore.readAllConcepts(); // get manufacturer
+            
+            switch (fetch.status) {
+                case 200:
+                    break;
+                case 500:
+                    router.push({ name: 'error500' });
+                    break;
+                case 503:
+                    router.push({ name: 'error503' });
+                    break;
+                case 'maintenance':
+                    router.push({ name: 'maintenance' });
+                    break;
+            }
+        } catch (error: any) {
+            customSwal({
+                title: error?.error || 'Error inesperado',
+                message: 'Intente de nuevo más tarde',
+                icon: 'error',
+            });
+        } finally {
+            closeLoadingModal();
+        }
     });
-
     // INDICADORES DE CARGA DE PRODUCTOS
     const modalLoading = ref<InstanceType<typeof ModalWindow> | null>(null);
     const openLoadingModal = () => modalLoading.value?.open();

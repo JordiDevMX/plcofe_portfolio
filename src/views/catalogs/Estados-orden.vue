@@ -16,7 +16,10 @@
                     v-model="(orderStatusStore.getFilters as orderStatusFilters).descripcion"
                     @keyup.enter="handlePageChange({ current_page: orderStatusStore.getCurrentPage })"
                 />
-                <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center" @click="handlePageChange({ current_page: orderStatusStore.getCurrentPage })">
+                <button
+                    class="text-blue_plcco dark:text-white p-2 flex items-center justify-center"
+                    @click="handlePageChange({ current_page: orderStatusStore.getCurrentPage })"
+                >
                     <IconSearch />
                 </button>
             </div>
@@ -116,6 +119,7 @@
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
     import { onMounted, reactive, ref } from 'vue';
     import ModalWindow from '@/components/ModalWindow.vue';
+    import router from '@/router';
 
     // VARIABLES
     const orderStatusStore = useOrderStatusStore();
@@ -135,7 +139,28 @@
     const getRowClass = (row: any) => 'hover:bg-white-light/40 dark:hover:bg-dark/40 transition';
 
     onMounted(async () => {
-        await orderStatusStore.read();
+        try {
+            const fetch = await orderStatusStore.read();
+            switch (fetch.status) {
+                case 200:
+                    break;
+            case 500:
+                router.push({ name: 'error500' });
+                break;
+            case 503:
+                router.push({ name: 'error503' });
+                break;
+            case 'maintenance':
+                router.push({ name: 'maintenance' });
+                break;
+            }
+        } catch (error: any) {
+            customSwal({
+                title: error?.error || 'Error inesperado',
+                message: 'Intente de nuevo más tarde',
+                icon: 'error',
+            });
+        }
     });
 
     // ----> PAGINACION <----

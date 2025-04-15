@@ -541,6 +541,7 @@
     import { useAppStore } from '@/stores/index';
     import { useChatStore } from '@/stores/chatStore';
     import { Bots, Chats } from '@/types/chat';
+    import router from '@/router';
 
     useMeta({ title: 'Chat' });
 
@@ -564,14 +565,29 @@
 
     onMounted(async () => {
         openLoadingModal();
-        const data = await chatStore.readBots();
-        closeLoadingModal();
-        if (data.status !== 200) {
-            return customSwal({
-                title: data.response?.data?.error || 'Error al Cargar los Chats',
+        try {
+            const fetch = await chatStore.readBots();
+            switch (fetch.status) {
+                case 200:
+                    break;
+                case 500:
+                    router.push({ name: 'error500' });
+                    break;
+                case 503:
+                    router.push({ name: 'error503' });
+                    break;
+                case 'maintenance':
+                    router.push({ name: 'maintenance' });
+                    break;
+            }
+        } catch (error: any) {
+            customSwal({
+                title: error?.error || 'Error inesperado',
                 message: 'Intente de nuevo más tarde',
                 icon: 'error',
             });
+        } finally {
+            closeLoadingModal();
         }
 
         // GUARDA Y RESTAURA LOS BORRADORES DE LOS MENSAJES
@@ -712,22 +728,22 @@
         });
     };
 
-    const highlightText = (message: string, searchTerm: string): string => {
-        // DEVUELVE EL MENSAJE ORIGINAL SI NO HAY TERMINO O MENSAJE
-        if (!searchTerm || !message) return message || '';
+    // const highlightText = (message: string, searchTerm: string): string => {
+    //     // DEVUELVE EL MENSAJE ORIGINAL SI NO HAY TERMINO O MENSAJE
+    //     if (!searchTerm || !message) return message || '';
 
-        try {
-            // INCLUYE CARACTERES ESPECIALES DE REGEX EN EL TERMINO DE BUSQUEDA
-            const escapedTerm = searchTerm.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
-            // CREA UNA EXPRESION REGULAR GLOBAL (g) E INSENSIBLE A MASYUCULAS/MINUSCULAS
-            const regex = new RegExp(escapedTerm, 'gi');
-            // REEMPLAZA TODAS LAS COINCIDENCIAS ENCONTRADAS CON EL MISMO TEXTO PERO ENVUELTO EN UN SPAN PARA RESALTARLAS
-            return message.replace(regex, (match) => `<span class="highlight-match bg-yellow-300 text-black px-1 rounded">${match}</span>`);
-        } catch (error) {
-            console.error('Error al resaltar el texto:', error);
-            return message; // EN CASO DE ERROR EN REGEX, SE DEVUELVE EL MENSAJE ORIGINAL
-        }
-    };
+    //     try {
+    //         // INCLUYE CARACTERES ESPECIALES DE REGEX EN EL TERMINO DE BUSQUEDA
+    //         const escapedTerm = searchTerm.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
+    //         // CREA UNA EXPRESION REGULAR GLOBAL (g) E INSENSIBLE A MASYUCULAS/MINUSCULAS
+    //         const regex = new RegExp(escapedTerm, 'gi');
+    //         // REEMPLAZA TODAS LAS COINCIDENCIAS ENCONTRADAS CON EL MISMO TEXTO PERO ENVUELTO EN UN SPAN PARA RESALTARLAS
+    //         return message.replace(regex, (match) => `<span class="highlight-match bg-yellow-300 text-black px-1 rounded">${match}</span>`);
+    //     } catch (error) {
+    //         console.error('Error al resaltar el texto:', error);
+    //         return message; // EN CASO DE ERROR EN REGEX, SE DEVUELVE EL MENSAJE ORIGINAL
+    //     }
+    // };
     // ----> FORMATEANDO RESPUESTAS DE CHAT <----
 
     function formatMarkdownLite(text: string): string {
@@ -857,8 +873,8 @@
     }
 
     /* RESALTA LA COINCIDENCIA SELECCIONADA EN LA NAVEGACION DEL CHAT */
-    .highlight-active {
+    /* .highlight-active {
         background-color: red !important;
         color: white !important;
-    }
+    } */
 </style>

@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router';
-import { useAppStore } from '@/stores/index';
 import appSetting from '@/app-setting';
+import { useAppStore } from '@/stores/index';
 
 import login from '../views/auth/boxed-login.vue';
 import HomeView from '../views/index.vue';
@@ -21,6 +21,9 @@ import chat from '@/views/apps/chat.vue';
 import AITraining from '@/views/apps/AITraining.vue';
 import { useAuthStore } from '@/stores/authStore';
 import error404 from '@/views/pages/error404.vue';
+import error500 from '@/views/pages/error500.vue';
+import error503 from '@/views/pages/error503.vue';
+import maintenance from '@/views/pages/maintenance.vue';
 
 const routes: RouteRecordRaw[] = [
     // dashboard
@@ -144,10 +147,29 @@ const routes: RouteRecordRaw[] = [
         component: AITraining,
         meta: { requiresAuth: false },
     },
+    // ERROR PAGES
     {
         path: '/:pathMatch(.*)',
         name: 'error404',
         component: error404,
+        meta: { requiresAuth: false, layout: 'auth' },
+    },
+    {
+        path: '/500',
+        name: 'error500',
+        component: error500,
+        meta: { requiresAuth: false, layout: 'auth' },
+    },
+    {
+        path: '/503',
+        name: 'error503',
+        component: error503,
+        meta: { requiresAuth: false, layout: 'auth' },
+    },
+    {
+        path: '/maintenance',
+        name: 'maintenance',
+        component: maintenance,
         meta: { requiresAuth: false, layout: 'auth' },
     },
 ];

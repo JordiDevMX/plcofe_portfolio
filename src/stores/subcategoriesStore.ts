@@ -19,7 +19,7 @@ export const useSubcategoriesStore = defineStore('subcategories', {
         getIsLoading: (state): boolean => state.isLoading,
     },
     actions: {
-        async read(): Promise<void> {
+        async read(): Promise<any> {
             try {
                 this.isLoading = true;
                 const response = await solicitudServidor({
@@ -29,31 +29,53 @@ export const useSubcategoriesStore = defineStore('subcategories', {
                 });
                 this.subcategories = response.data;
                 this.isLoading = false;
-            } catch (error) {
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
+                this.isLoading = false;
                 console.error(`Un error ha ocurrido: ${error}`);
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al cargar las subcategorías',
+                };
             }
         },
-        async addNew(idCategoria: number, nombreSubcategoria: string): Promise<{ message: string }> {
+        async addNew(idCategoria: number, nombreSubcategoria: string): Promise<any> {
             try {
                 this.isLoading = true;
-                // Llamada a la función solicitudServidor
                 const response = await solicitudServidor({
                     method: 'POST',
-                    url: this.url, // Endpoint para crear una categoría
+                    url: this.url,
                     data: {
                         id_categoria: idCategoria,
                         nombre: nombreSubcategoria,
-                    }, // El cuerpo de la solicitud
+                    },
                 });
                 this.isLoading = false;
-                return response.data;
-            } catch (error) {
-                console.error(`Ha ocurrido un error: ${error}`);
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
                 this.isLoading = false;
-                return { message: 'Error al crear la subcategoría' };
+                console.error(`Ha ocurrido un error: ${error}`);
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al crear la subcategoría',
+                };
             }
         },
-        async delete(idSubCategoria: number): Promise<{ message: string }> {
+        async delete(idSubCategoria: number): Promise<any> {
             try {
                 this.isLoading = true;
                 const response = await solicitudServidor({
@@ -61,13 +83,24 @@ export const useSubcategoriesStore = defineStore('subcategories', {
                     url: `${this.url}/${idSubCategoria}`,
                 });
                 this.isLoading = false;
-                return response.data;
-            } catch (error) {
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
+                this.isLoading = false;
                 console.error(`Ah ocurrido un error: ${error}`);
-                return { message: 'Error al eliminar la subcategoría' }; // Returns a default error message
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al eliminar la subcategoría',
+                };
             }
         },
-        async edit(state: { idCategoria: number; idSubcategoria: number; nombreSubcategoria: string }): Promise<{ message: string }> {
+        async edit(state: { idCategoria: number; idSubcategoria: number; nombreSubcategoria: string }): Promise<any> {
             try {
                 this.isLoading = true;
                 const response = await solicitudServidor({
@@ -79,10 +112,21 @@ export const useSubcategoriesStore = defineStore('subcategories', {
                     },
                 });
                 this.isLoading = false;
-                return response.data;
-            } catch (error) {
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
+                this.isLoading = false;
                 console.error(`Ah ocurrido un error: ${error}`);
-                return { message: 'Error al editar la subcategoría' };
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al editar la subcategoría',
+                };
             }
         },
     },

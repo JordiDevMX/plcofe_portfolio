@@ -1015,6 +1015,7 @@
     import { computed, onMounted, reactive, Ref, ref } from 'vue';
     import ModalWindow from '@/components/ModalWindow.vue';
     import { useRoute } from 'vue-router';
+    import { useRouter } from 'vue-router';
 
     // STORES
     import { useConceptStore } from '@/stores/conceptStore';
@@ -1025,18 +1026,36 @@
     const cartStore = useCartStore();
     const ordersStore = useOrdersStore();
     const route = useRoute();
+    const router = useRouter();
 
     useMeta({ title: 'Dropdown' });
     useMeta({ title: 'Basic Table' });
 
     onMounted(async () => {
         openLoadingModal();
-        await conceptStore.readAllConcepts();
-        if (route.name === 'EditarOrden') {
-            if (!sIdorden) return console.error('No se recibio el ID de la orden a editar');
-            await handleUpdateOrder(sIdorden as string);
+        try {
+            const fetch = await conceptStore.readAllConcepts();
+        switch (fetch.status) {
+            case 200:
+                break;
+            case 500:
+                router.push({ name: 'error500' });
+                break;
+            case 503:
+                router.push({ name: 'error503' });
+                break;
+            case 'maintenance':
+                router.push({ name: 'maintenance' });
+                break;
+        } } catch (error: any) {
+            customSwal({
+                title: error?.error || 'Error inesperado',
+                message: 'Intente de nuevo más tarde',
+                icon: 'error',
+            });
+        } finally {
+            closeLoadingModal();
         }
-        closeLoadingModal();
     });
 
     const sIdorden = route.params.id as string;
