@@ -152,11 +152,11 @@
             </div>
         </div>
     </div>
-    <ModalWindow ref="loadingModal" is-loading-modal="true" />
+    <ModalWindow ref="modalLoading" is-loading-modal="true" />
 </template>
 
 <script setup lang="ts">
-    import { ref, computed, onMounted } from 'vue';
+    import { ref, onMounted } from 'vue';
     import { useMeta } from '@/composables/use-meta';
     import ModalWindow from '@/components/ModalWindow.vue';
     import { useAITrainingStore } from '@/stores/AITrainingStore';
@@ -166,12 +166,17 @@
     import { formatDate } from '@/mixins/generalfunctions';
     import { BotsFiles } from '@/types/AITraining';
     import { showActionTakenModal } from '@/mixins/generalfunctions';
+    import { useRouter } from 'vue-router';
 
     useMeta({ title: 'Subir Archivo' });
 
-    const aiTrainingStore = useAITrainingStore();
+    // INDICADORES DE CARGA
+    const modalLoading = ref<InstanceType<typeof ModalWindow> | null>(null);
+    const openLoadingModal = () => modalLoading.value?.open();
+    const closeLoadingModal = () => modalLoading.value?.close();
+
+    const AITrainingStore = useAITrainingStore();
     const chatStore = useChatStore();
-    const loadingModal = ref<InstanceType<typeof ModalWindow> | null>(null);
     const fileInput = ref<HTMLInputElement | null>(null);
     const fileToUpload = ref<File | null>(null);
     const previewUrl = ref<string | null>(null);
@@ -180,14 +185,36 @@
     const isTxt = ref(false);
     const botFiles = ref<any[]>([]);
     const selectedBot = ref<any>(null);
+    const router = useRouter();
 
     onMounted(async () => {
-        await chatStore.readBots();
+        try {
+            const fetch = await chatStore.readBots();
+            switch (fetch.status) {
+                case 200:
+                    break;
+                case 500:
+                    router.push({ name: 'error500' });
+                    break;
+                case 503:
+                    router.push({ name: 'error503' });
+                    break;
+                case 'maintenance':
+                    router.push({ name: 'maintenance' });
+                    break;
+            }
+        } catch (error: any) {
+            customSwal({
+                title: error?.error || 'Error inesperado',
+                message: 'Intente de nuevo más tarde',
+                icon: 'error',
+            });
+        }
     });
 
     const handleSelectBot = async (botId: number) => {
         selectedBot.value = botId;
-        const response = (await aiTrainingStore.readBotsFiles(botId)) as BotsFiles[];
+        const response = (await AITrainingStore.readBotsFiles(botId)) as BotsFiles[];
         botFiles.value = response;
     };
 
@@ -213,10 +240,10 @@
                 if (result.isConfirmed) {
                     try {
                         botFiles.value.splice(index, 1);
-                        loadingModal.value?.open();
-                        await aiTrainingStore.deleteFile(selectedBot.value, fileId);
-                        await aiTrainingStore.readBotsFiles(selectedBot.value);
-                        loadingModal.value?.close();
+                        openLoadingModal();
+                        await AITrainingStore.deleteFile(selectedBot.value, fileId);
+                        await AITrainingStore.readBotsFiles(selectedBot.value);
+                        closeLoadingModal();
                         showActionTakenModal({
                             title: 'Archivo Eliminado Correctamente!',
                             icon: 'success',
@@ -285,11 +312,11 @@
         // Verificación de tipo para TypeScript
         if (!fileToUpload.value || !selectedBot.value) return;
 
-        loadingModal.value?.open();
+        openLoadingModal();
         try {
             // MANEJANDO LOGICA DE SUBIDA DE ARCHIVO
-            await aiTrainingStore.uploadFile(selectedBot.value, fileToUpload.value);
-            await aiTrainingStore.readBotsFiles(selectedBot.value);
+            await AITrainingStore.uploadFile(selectedBot.value, fileToUpload.value);
+            await AITrainingStore.readBotsFiles(selectedBot.value);
             botFiles.value.push({
                 id: selectedBot.value,
                 file_name: fileToUpload.value.name,
@@ -304,7 +331,7 @@
                 icon: 'error',
             });
         } finally {
-            loadingModal.value?.close();
+            closeLoadingModal();
             showActionTakenModal({
                 title: 'Archivo Subido Correctamente!',
                 icon: 'success',

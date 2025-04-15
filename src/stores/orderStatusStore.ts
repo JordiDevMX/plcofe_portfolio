@@ -19,64 +19,109 @@ export const useOrderStatusStore = defineStore('Estados de Orden', {
         getIsLoading: (state): boolean => state.isLoading,
     },
     actions: {
-        async read(): Promise<void> {
-            try {
-                this.isLoading = true;
-                const response = await solicitudServidor({
-                    method: 'GET',
-                    url: this.url,
-                    params: this.filters,
-                });
-                this.orderStatus = response.data;
-                this.isLoading = false;
-            } catch (error) {
-                console.error(`Un error ha ocurrido: ${error}`);
-            }
-        },
-        async addNew(descripcion: string): Promise<{ message: string }> {
-            try {
-                this.isLoading = true;
-                const response = await solicitudServidor({
-                    method: 'POST',
-                    url: this.url,
-                    data: { descripcion: descripcion },
-                });
-                this.isLoading = false;
-                return response.data;
-            } catch (error) {
-                console.error(`Ha ocurrido un error: ${error}`);
-                this.isLoading = false;
-                return { message: 'Error al crear el estado de orden' };
-            }
-        },
-        async delete(id: number): Promise<{ message: string }> {
-            try {
-                this.isLoading = true;
-                const response = await solicitudServidor({
-                    method: 'DELETE',
-                    url: `${this.url}/${id}`,
-                });
-                this.isLoading = false;
-                return response.data;
-            } catch (error) {
-                console.error(`Ah ocurrido un error: ${error}`);
-                return { message: 'Error al eliminar el estado de orden' }; // Returns a default error message
-            }
-        },
-        async edit(state: { idEstadoOrden: number; descripcionEstadoOrden: string }): Promise<{ message: string }> {
-            try {
-                this.isLoading = true;
-                const response = await solicitudServidor({
-                    method: 'PUT',
-                    url: `${this.url}/${state.idEstadoOrden}`,
-                    data: { descripcion: state.descripcionEstadoOrden },
-                });
-                this.isLoading = false;
-                return response.data;
-            } catch (error) {
-                console.error(`Ah ocurrido un error: ${error}`);
-                return { message: 'Error al editar el estado de orden' };
-            }
-        },
+        async read(): Promise<any> {
+    try {
+        this.isLoading = true;
+        const response = await solicitudServidor({
+            method: 'GET',
+            url: this.url,
+            params: this.filters,
+        });
+        this.orderStatus = response.data;
+        this.isLoading = false;
+        return {
+            ok: true,
+            status: response.status || 200,
+            data: response.data,
+            error: null,
+        };
+    } catch (error: any) {
+        this.isLoading = false;
+        console.error(`Un error ha ocurrido: ${error}`);
+        throw {
+            ok: false,
+            status: error?.response?.status,
+            data: error?.response?.data,
+            error: error?.response?.data?.message || 'Error al cargar los estados de orden',
+        };
+    }
+},
+        async addNew(descripcion: string): Promise<any> {
+    try {
+        this.isLoading = true;
+        const response = await solicitudServidor({
+            method: 'POST',
+            url: this.url,
+            data: { descripcion },
+        });
+        this.isLoading = false;
+        return {
+            ok: true,
+            status: response.status || 200,
+            data: response.data,
+            error: null,
+        };
+    } catch (error: any) {
+        this.isLoading = false;
+        console.error(`Ha ocurrido un error: ${error}`);
+        throw {
+            ok: false,
+            status: error?.response?.status,
+            data: error?.response?.data,
+            error: error?.response?.data?.message || 'Error al crear el estado de orden',
+        };
+    }
+},
+        async delete(id: number): Promise<any> {
+    try {
+        this.isLoading = true;
+        const response = await solicitudServidor({
+            method: 'DELETE',
+            url: `${this.url}/${id}`,
+        });
+        this.isLoading = false;
+        return {
+            ok: true,
+            status: response.status || 200,
+            data: response.data,
+            error: null,
+        };
+    } catch (error: any) {
+        this.isLoading = false;
+        console.error(`Ah ocurrido un error: ${error}`);
+        throw {
+            ok: false,
+            status: error?.response?.status,
+            data: error?.response?.data,
+            error: error?.response?.data?.message || 'Error al eliminar el estado de orden',
+        };
+    }
+},
+        async edit(state: { idEstadoOrden: number; descripcionEstadoOrden: string }): Promise<any> {
+    try {
+        this.isLoading = true;
+        const response = await solicitudServidor({
+            method: 'PUT',
+            url: `${this.url}/${state.idEstadoOrden}`,
+            data: { descripcion: state.descripcionEstadoOrden },
+        });
+        this.isLoading = false;
+        return {
+            ok: true,
+            status: response.status || 200,
+            data: response.data,
+            error: null,
+        };
+    } catch (error: any) {
+        this.isLoading = false;
+        console.error(`Ah ocurrido un error: ${error}`);
+        throw {
+            ok: false,
+            status: error?.response?.status,
+            data: error?.response?.data,
+            error: error?.response?.data?.message || 'Error al editar el estado de orden',
+        };
+    }
+}
     },
 });

@@ -22,65 +22,109 @@ export const useCategoriesStore = defineStore('categories', {
         getIsLoading: (state): boolean => state.isLoading,
     },
     actions: {
-        async read(): Promise<void> {
-            try {
-                this.isLoading = true;
-                const response = await solicitudServidor({
-                    method: 'GET',
-                    url: this.url,
-                    params: this.filters,
-                });
-                this.categories = response.data;
-                this.isLoading = false;
-            } catch (error) {
-                console.error(`Un error ha ocurrido: ${error}`);
-            }
-        },
-        async addNew(nombre: string): Promise<{ message: string }> {
-            try {
-                this.isLoading = true;
-                // Llamada a la función solicitudServidor
-                const response = await solicitudServidor({
-                    method: 'POST',
-                    url: this.url, // Endpoint para crear una categoría
-                    data: { nombre: nombre }, // El cuerpo de la solicitud
-                });
-                this.isLoading = false;
-                return response.data;
-            } catch (error) {
-                console.error(`Ha ocurrido un error: ${error}`);
-                this.isLoading = false;
-                return { message: 'Error al crear la categoría' };
-            }
-        },
-        async delete(id: number): Promise<{ message: string }> {
-            try {
-                this.isLoading = true;
-                const response = await solicitudServidor({
-                    method: 'DELETE',
-                    url: `${this.url}/${id}`,
-                });
-                this.isLoading = false;
-                return response.data;
-            } catch (error) {
-                console.error(`Ah ocurrido un error: ${error}`);
-                return { message: 'Error al eliminar la categoría' }; // Returns a default error message
-            }
-        },
-        async edit(state: { idCategoria: number; nombreCategoria: string }): Promise<{ message: string }> {
-            try {
-                this.isLoading = true;
-                const response = await solicitudServidor({
-                    method: 'PUT',
-                    url: `${this.url}/${state.idCategoria}`,
-                    data: { nombre: state.nombreCategoria },
-                });
-                this.isLoading = false;
-                return response.data;
-            } catch (error) {
-                console.error(`Ah ocurrido un error: ${error}`);
-                return { message: 'Error al editar la categoría' };
-            }
-        },
+        async read(): Promise<any> {
+    try {
+        this.isLoading = true;
+        const response = await solicitudServidor({
+            method: 'GET',
+            url: this.url,
+            params: this.filters,
+        });
+        this.categories = response.data;
+        this.isLoading = false;
+        return {
+            ok: true,
+            status: response.status || 200,
+            data: response.data,
+            error: null,
+        };
+    } catch (error: any) {
+        this.isLoading = false;
+        console.error(`Un error ha ocurrido: ${error}`);
+        throw {
+            ok: false,
+            status: error?.response?.status,
+            data: error?.response?.data,
+            error: error?.response?.data?.message || 'Error al cargar las categorías',
+        };
+    }
+},
+        async addNew(nombre: string): Promise<any> {
+    try {
+        this.isLoading = true;
+        const response = await solicitudServidor({
+            method: 'POST',
+            url: this.url,
+            data: { nombre },
+        });
+        this.isLoading = false;
+        return {
+            ok: true,
+            status: response.status || 200,
+            data: response.data,
+            error: null,
+        };
+    } catch (error: any) {
+        this.isLoading = false;
+        console.error(`Ha ocurrido un error: ${error}`);
+        throw {
+            ok: false,
+            status: error?.response?.status,
+            data: error?.response?.data,
+            error: error?.response?.data?.message || 'Error al agregar la categoría',
+        };
+    }
+},
+        async delete(id: number): Promise<any> {
+    try {
+        this.isLoading = true;
+        const response = await solicitudServidor({
+            method: 'DELETE',
+            url: `${this.url}/${id}`,
+        });
+        this.isLoading = false;
+        return {
+            ok: true,
+            status: response.status || 200,
+            data: response.data,
+            error: null,
+        };
+    } catch (error: any) {
+        this.isLoading = false;
+        console.error(`Ah ocurrido un error: ${error}`);
+        throw {
+            ok: false,
+            status: error?.response?.status,
+            data: error?.response?.data,
+            error: error?.response?.data?.message || 'Error al eliminar la categoría',
+        };
+    }
+},
+        async edit(state: { idCategoria: number; nombreCategoria: string }): Promise<any> {
+    try {
+        this.isLoading = true;
+        const response = await solicitudServidor({
+            method: 'PUT',
+            url: `${this.url}/${state.idCategoria}`,
+            data: { nombre: state.nombreCategoria },
+        });
+        this.isLoading = false;
+        return {
+            ok: true,
+            status: response.status || 200,
+            data: response.data,
+            error: null,
+        };
+    } catch (error: any) {
+        this.isLoading = false;
+        console.error(`Ah ocurrido un error: ${error}`);
+        throw {
+            ok: false,
+            status: error?.response?.status,
+            data: error?.response?.data,
+            error: error?.response?.data?.message || 'Error al editar la categoría',
+        };
+    }
+}
     },
 });

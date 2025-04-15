@@ -19,7 +19,7 @@ export const useManufacturersStore = defineStore('fabricantes', {
         getIsLoading: (state): boolean => state.isLoading,
     },
     actions: {
-        async read(): Promise<void> {
+        async read(): Promise<any> {
             try {
                 this.isLoading = true;
                 const response = await solicitudServidor({
@@ -29,27 +29,50 @@ export const useManufacturersStore = defineStore('fabricantes', {
                 });
                 this.manufacturers = response.data;
                 this.isLoading = false;
-            } catch (error) {
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
+                this.isLoading = false;
                 console.error(`Un error ha ocurrido: ${error}`);
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al cargar los fabricantes',
+                };
             }
         },
-        async addNew(nombre: string): Promise<{ message: string }> {
+        async addNew(nombre: string): Promise<any> {
             try {
                 this.isLoading = true;
                 const response = await solicitudServidor({
                     method: 'POST',
                     url: this.url,
-                    data: { nombre: nombre },
+                    data: { nombre },
                 });
                 this.isLoading = false;
-                return response.data;
-            } catch (error) {
-                console.error(`Ha ocurrido un error: ${error}`);
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
                 this.isLoading = false;
-                return { message: 'Error al crear el fabricante' };
+                console.error(`Ha ocurrido un error: ${error}`);
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al crear el fabricante',
+                };
             }
         },
-        async delete(id: number): Promise<{ message: string }> {
+        async delete(id: number): Promise<any> {
             try {
                 this.isLoading = true;
                 const response = await solicitudServidor({
@@ -57,13 +80,24 @@ export const useManufacturersStore = defineStore('fabricantes', {
                     url: `${this.url}/${id}`,
                 });
                 this.isLoading = false;
-                return response.data;
-            } catch (error) {
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
+                this.isLoading = false;
                 console.error(`Ah ocurrido un error: ${error}`);
-                return { message: 'Error al eliminar el fabricante' }; // Returns a default error message
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al eliminar el fabricante',
+                };
             }
         },
-        async edit(state: { idManufacturer: number; nombreFabricante: string }): Promise<{ message: string }> {
+        async edit(state: { idManufacturer: number; nombreFabricante: string }): Promise<any> {
             try {
                 this.isLoading = true;
                 const response = await solicitudServidor({
@@ -72,10 +106,21 @@ export const useManufacturersStore = defineStore('fabricantes', {
                     data: { nombre: state.nombreFabricante },
                 });
                 this.isLoading = false;
-                return response.data;
-            } catch (error) {
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
+                this.isLoading = false;
                 console.error(`Ah ocurrido un error: ${error}`);
-                return { message: 'Error al editar el fabricante' };
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al editar el fabricante',
+                };
             }
         },
     },

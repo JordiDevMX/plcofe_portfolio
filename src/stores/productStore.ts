@@ -15,113 +15,183 @@ export const useProductsStore = defineStore('products', {
             page: 1,
             per_page: 10,
         } as productsFilters,
-        url: '/api/productos'
-        
+        url: '/api/productos',
     }),
     getters: {
         getAllProducts: (state): any => state.dataProducts?.products.data,
         getCurrentPage: (state): number => state.dataProducts?.products.current_page,
         getPerPage: (state): number => state.dataProducts?.products.per_page,
         getFilters: (state): object => state.filters,
-        
     },
     actions: {
         // Obtener Listado de Productos
-        async readProducts(filters = {}): Promise<void> {
+        async readProducts(filters = {}): Promise<any> {
             try {
                 const response = await solicitudServidor({
                     method: 'GET',
                     url: this.url,
                     params: { ...filters },
                 });
-                
                 this.dataProducts.products = response.data;
-            } catch (error) {
+                console.log(response);
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
+                console.log(error);
                 console.error(`Un error ha ocurrido: ${error}`);
-                
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error inesperado',
+                };
             }
         },
         // Crear nuevo Producto
         async newProduct(data: any): Promise<any> {
-            const response = await solicitudServidor({
-                method: 'POST',
-                url: this.url,
-                data: data,
-            });
+            try {
+                const response = await solicitudServidor({
+                    method: 'POST',
+                    url: this.url,
+                    data: data,
+                });
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
+                console.error(`Ha ocurrido un error: ${error}`);
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al crear el producto',
+                };
+            }
         },
-
         async readDetailedProduct(id: string): Promise<any> {
             try {
                 const response = await solicitudServidor({
                     method: 'GET',
                     url: `${this.url}/${id}`,
                 });
-                return response.data;
-            } catch (error) {
-                console.error(`Un error ha ocurrido: ${error}`);
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
+                console.error(`Ha ocurrido un error: ${error}`);
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al obtener el detalle del producto',
+                };
             }
         },
         async editProduct(id: string, oProduct: { imagenes: Array<string>; imagen_principal: string; [key: string]: any }): Promise<any> {
             // SE ESTA HACIENDO LA DECONSTRUCCION PARA CREAR UN NUEVO OBJETO SIN IMAGENES
             const { imagenes, imagen_principal, ...oProductoSinImagenes } = oProduct;
-
             try {
                 const response = await solicitudServidor({
                     method: 'PUT',
                     url: `${this.url}/${id}`,
                     data: oProductoSinImagenes,
                 });
-                return response.data;
-            } catch (error) {
-                console.error(`Ah ocurrido un error: ${error}`);
-                return { message: 'Error al editar el producto' };
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
+                console.error(`Ha ocurrido un error: ${error}`);
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al editar el producto',
+                };
             }
         },
-        async addImage(id: string, newImages: Ref) {
+        async addImage(id: string, newImages: Ref): Promise<any> {
             // EXTRAYENDO SOLO LAS NUEVAS IMAGENES
             const imgsToUpload = newImages.value.filter((img: any) => img.file).map((img) => img.file);
-
             // GUARDANDO LAS NUEVAS IMAGENES EN LA FORM
             const formImgs = new FormData();
             imgsToUpload.forEach((img) => formImgs.append(`imagenes[]`, img));
-
             try {
                 const response = await solicitudServidor({
                     method: 'POST',
                     url: `${this.url}/${id}/add-images`,
                     data: formImgs,
                 });
-
-                return response.data;
-            } catch (error) {
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
                 console.error(`Ha ocurrido un error: ${error}`);
-                return { message: 'Error al agregar las imágenes del producto' };
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al agregar las imágenes del producto',
+                };
             }
         },
-        async deleteImg(id_producto: string, id_imagen: string) {
+        async deleteImg(id_producto: string, id_imagen: string): Promise<any> {
             try {
                 const response = await solicitudServidor({
                     method: 'DELETE',
                     url: `${this.url}/${id_producto}/imagen/${id_imagen}`,
                 });
-
-                return { response: response.data, status: '200' };
-            } catch (error) {
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
                 console.error(`Ha ocurrido un error: ${error}`);
-                return { message: 'Error al borrar las imágenes del producto' };
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al borrar las imágenes del producto',
+                };
             }
         },
-        async setMainImg(id_producto: number, id_img: number) {
+        async setMainImg(id_producto: number, id_img: number): Promise<any> {
             try {
                 const response = await solicitudServidor({
                     method: 'PUT',
                     url: `${this.url}/${id_producto}/set-imagen-principal/${id_img}`,
                 });
-
-                return response.data;
-            } catch (error) {
-                console.error(`Ha ocurrido un error: `);
-                return { message: 'Error al seleccionar la imagen como principal' };
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response.data,
+                    error: null,
+                };
+            } catch (error: any) {
+                console.error(`Ha ocurrido un error: ${error}`);
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al seleccionar la imagen como principal',
+                };
             }
         },
     },

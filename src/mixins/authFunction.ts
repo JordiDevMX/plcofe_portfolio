@@ -74,7 +74,7 @@ export default function authFunctions() {
                 });
             }
 
-            return err;
+            throw err;
         }
     };
 

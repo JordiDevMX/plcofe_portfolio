@@ -164,9 +164,32 @@
 
     onMounted(async () => {
         openModalLoading();
-        await ordersStore.read();
-        await conceptStore.readAllConcepts(); // get manufacter
-        closeModalLoading();
+        try {
+            await conceptStore.readAllConcepts(); // get manufacter
+            const fetch = await ordersStore.read();
+
+            switch (fetch.status) {
+                case 200:
+                    break;
+                case 500:
+                    router.push({ name: 'error500' });
+                    break;
+                case 503:
+                    router.push({ name: 'error503' });
+                    break;
+                case 'maintenance':
+                    router.push({ name: 'maintenance' });
+                    break;
+            }
+        } catch (error: any) {
+            customSwal({
+                title: error?.error || 'Error inesperado',
+                message: 'Intente de nuevo más tarde',
+                icon: 'error',
+            });
+        } finally {
+            closeModalLoading();
+        }
     });
 
     // Meta
@@ -245,5 +268,4 @@
         mode: 'range',
         position: store.rtlClass === 'rtl' ? 'auto right' : 'auto left',
     });
-
 </script>

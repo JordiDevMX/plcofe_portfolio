@@ -120,8 +120,9 @@
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
     import { onMounted, reactive, ref } from 'vue';
     import ModalWindow from '@/components/ModalWindow.vue';
+    import router from '@/router';
     
-    const categoriesStore = useCategoriesStore();
+    const categoriesStore = useCategoriesStore()
     
     // Meta
     useMeta({ title: 'Dropdown' });
@@ -138,7 +139,28 @@
     const getRowClass = (row: any) => 'hover:bg-white-light/40 dark:hover:bg-dark/40 transition';
 
     onMounted(async () => {
-        await categoriesStore.read();
+        try {
+            const fetch = await categoriesStore.read();
+            switch (fetch.status) {
+                case 200:
+                    break;
+                case 500:
+                    router.push({ name: 'error500' });
+                    break;
+                case 503:
+                    router.push({ name: 'error503' });
+                    break;
+                case 'maintenance':
+                    router.push({ name: 'maintenance' });
+                    break;
+            }
+        } catch (error: any) {
+            customSwal({
+                    title: error?.error || 'Error inesperado',
+                    message: 'Intente de nuevo más tarde',
+                    icon: 'error',
+                });
+        }
     });
 
     /**

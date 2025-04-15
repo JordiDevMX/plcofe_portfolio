@@ -29,47 +29,79 @@ export const useOrdersStore = defineStore('orders', {
     },
     actions: {
         async read(id?: string): Promise<any> {
-            try {
-                this.isLoading = true;
-                const response = await solicitudServidor({
-                    method: 'GET',
-                    url: id ? `/api/ordenes/${id}` : '/api/ordenes',
-                    params: id ? {} : this.filters,
-                });
-                this.orders = response.data;
-                this.isLoading = false;
-                return {data: response.data as Order[], response: {status: 200}};
-            } catch (error) {
-                console.error(`Un error ha ocurrido: ${error}`);
-                return { message: 'Error al enviar el mensaje' };
-            }
-        },
+    try {
+        this.isLoading = true;
+        const response = await solicitudServidor({
+            method: 'GET',
+            url: id ? `/api/ordenes/${id}` : '/api/ordenes',
+            params: id ? {} : this.filters,
+        });
+        this.orders = response.data;
+        this.isLoading = false;
+        return {
+            ok: true,
+            status: response.status || 200,
+            data: response.data,
+            error: null,
+        };
+    } catch (error: any) {
+        this.isLoading = false;
+        console.error(`Un error ha ocurrido: ${error}`);
+        throw {
+            ok: false,
+            status: error?.response?.status,
+            data: error?.response?.data,
+            error: error?.response?.data?.message || 'Error al cargar las órdenes',
+        };
+    }
+},
         async view(id: string): Promise<any> {
-            const url = `${URLOrders.value}/${id}/vista-previa`
-            try {
-                const data = await solicitudServidor({
-                    method: 'GET',
-                    url: url,
-                });
-                
-                window.open(url, '_blank');
-            } catch (error) {
-                console.error(`Un error ha ocurrido: ${error}`);
-                throw { message: 'Error al abrir el PDF' };
-            }
-        },
+    const url = `${URLOrders.value}/${id}/vista-previa`;
+    try {
+        await solicitudServidor({
+            method: 'GET',
+            url: url,
+        });
+        window.open(url, '_blank');
+        return {
+            ok: true,
+            status: 200,
+            data: null,
+            error: null,
+        };
+    } catch (error: any) {
+        console.error(`Un error ha ocurrido: ${error}`);
+        throw {
+            ok: false,
+            status: error?.response?.status,
+            data: error?.response?.data,
+            error: error?.response?.data?.message || 'Error al abrir el PDF',
+        };
+    }
+},
         async download(id: string): Promise<any> {
-            const url = `${URLOrders.value}/${id}/pdf`
-            try {
-                const data = await solicitudServidor({
-                    method: 'GET',
-                    url: url,
-                });
-                window.open(url, '_blank');
-            } catch (error) {
-                console.error(`Un error ha ocurrido: ${error}`);
-                throw { message: 'Error al descargar el PDF' };
-            }
-        }
+    const url = `${URLOrders.value}/${id}/pdf`;
+    try {
+        await solicitudServidor({
+            method: 'GET',
+            url: url,
+        });
+        window.open(url, '_blank');
+        return {
+            ok: true,
+            status: 200,
+            data: null,
+            error: null,
+        };
+    } catch (error: any) {
+        console.error(`Un error ha ocurrido: ${error}`);
+        throw {
+            ok: false,
+            status: error?.response?.status,
+            data: error?.response?.data,
+            error: error?.response?.data?.message || 'Error al descargar el PDF',
+        };
+    }
+}
     },
 });
