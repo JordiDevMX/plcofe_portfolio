@@ -145,7 +145,7 @@ const routes: RouteRecordRaw[] = [
         path: '/Apps/AITraining',
         name: 'AITraining',
         component: AITraining,
-        meta: { requiresAuth: true },
+        meta: { requiresAuth: false },
     },
     // ERROR PAGES
     {
@@ -203,7 +203,7 @@ router.beforeEach((to, from, next) => {
     } else {
         store.setMainLayout('app');
     }
-    next(false);
+    next(true);
 });
 router.afterEach((to, from, next) => {
     appSetting.changeAnimation();
