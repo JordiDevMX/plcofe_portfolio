@@ -110,7 +110,7 @@
                                                 </router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/Catalog/Cdfis" @click="toggleMobileMenu"> 
+                                                <router-link to="/Catalog/Cdfis" @click="toggleMobileMenu">
                                                     {{ $t('cdfis') }}
                                                 </router-link>
                                             </li>
@@ -123,8 +123,15 @@
                                                 <router-link to="/Catalog/Subcategories" @click="toggleMobileMenu">
                                                     {{ $t('subcategory') }}
                                                 </router-link>
+                                            </li>
+                                            <li>
                                                 <router-link to="/Catalog/Order-Types" @click="toggleMobileMenu">
                                                     {{ $t('order_types') }}
+                                                </router-link>
+                                            </li>
+                                            <li>
+                                                <router-link to="/Catalog/Clients" @click="toggleMobileMenu">
+                                                    {{ $t('clients') }}
                                                 </router-link>
                                             </li>
                                         </ul>
@@ -183,6 +190,7 @@
     import { useAppStore } from '@/stores/index';
     import VueCollapsible from 'vue-height-collapsible/vue3';
 
+    // ICONS
     import IconCaretsDown from '@/components/icon/icon-carets-down.vue';
     import IconMenuDashboard from '@/components/icon/menu/icon-menu-dashboard.vue';
     import IconMinus from '@/components/icon/icon-minus.vue';
@@ -194,6 +202,7 @@
     import IconMenuApps from '../icon/menu/icon-menu-apps.vue';
     import IconMenuForms from '../icon/menu/icon-menu-forms.vue';
     import IconMenuDocumentation from '../icon/menu/icon-menu-documentation.vue';
+    import IconMenuUsers from '../icon/menu/icon-menu-users.vue';
 
     const store = useAppStore();
     const route = useRouter();

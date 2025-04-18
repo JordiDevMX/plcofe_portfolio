@@ -24,6 +24,7 @@ import error404 from '@/views/pages/error404.vue';
 import error500 from '@/views/pages/error500.vue';
 import error503 from '@/views/pages/error503.vue';
 import maintenance from '@/views/pages/maintenance.vue';
+import Clientes from '@/views/catalogs/Clientes.vue';
 
 const routes: RouteRecordRaw[] = [
     // dashboard
@@ -136,6 +137,12 @@ const routes: RouteRecordRaw[] = [
         meta: { requiresAuth: true },
     },
     {
+        path: '/Catalog/Clients',
+        name: 'Clients',
+        component: Clientes,
+        meta: { requiresAuth: true },
+    },
+    {
         path: '/Apps/Chats',
         name: 'Chats',
         component: chat,
@@ -145,7 +152,7 @@ const routes: RouteRecordRaw[] = [
         path: '/Apps/AITraining',
         name: 'AITraining',
         component: AITraining,
-        meta: { requiresAuth: false },
+        meta: { requiresAuth: true },
     },
     // ERROR PAGES
     {
