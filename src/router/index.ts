@@ -210,7 +210,7 @@ router.beforeEach((to, from, next) => {
     } else {
         store.setMainLayout('app');
     }
-    next(true);
+    next();
 });
 router.afterEach((to, from, next) => {
     appSetting.changeAnimation();
