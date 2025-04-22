@@ -596,22 +596,6 @@
         oProduct.imagen_principal = data?.imagen_principal || '';
     };
 
-    // CREAR PRODUCTO
-
-    // async function handleCreateProduct(producto: any) {
-        
-    //     try {
-    //         const response = await productStore.newProduct(producto);
-    //         console.log(response);
-    //     } catch (error: any) {
-    //         console.error(`Ha ocurrido un error: ${error}`);
-    //         customSwal({
-    //             title: error?.error || 'Error inesperado',
-    //             message: 'Intente de nuevo más tarde',
-    //             icon: 'error',
-    //         });
-    //     } 
-    // }
 </script>
 
 <style scoped>

@@ -320,9 +320,6 @@
                 case 503:
                     router.push({ name: 'error503' });
                     break;
-                // case 'maintenance':
-                //     router.push({ name: 'maintenance' });
-                //     break;
             }
         } catch (error: any) {
             customSwal({

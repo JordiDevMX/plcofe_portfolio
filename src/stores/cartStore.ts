@@ -54,12 +54,6 @@ export const useCartStore = defineStore('cart', {
          * y construye la URL adecuada según se proporcione o no un ID.
          */
         async createOrEditOrder(orden: Order, id?: string): Promise<any> {
-            
-            // orden.detalles.forEach((detalle) => {
-            //     if (detalle.id_producto !== null || detalle.id_producto !== undefined){
-            //         detalle.id_producto = 1;
-            //     }
-            // });
             try {
                 const response = await solicitudServidor({
                     method: id ? 'PUT' : 'POST',
