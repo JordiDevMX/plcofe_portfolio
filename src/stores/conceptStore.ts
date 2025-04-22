@@ -63,7 +63,7 @@ export const useConceptStore = defineStore('concept', {
                 this.dataConcepts.companies = response.empresas || [];
                 this.dataConcepts.languages = response.idiomas || [];
                 this.dataConcepts.couriers = response.paqueterias || [];
-                console.log(response);
+
                 return {
                     ok: true,
                     status: response.status || 200,

@@ -27,7 +27,6 @@ export const useChatStore = defineStore('chat', {
                     url: `${this.url}/bots`,
                 });
                 this.bots = response;
-                console.log(response);
                 return {
                     ok: true,
                     status: response.status || 200,
@@ -35,7 +34,6 @@ export const useChatStore = defineStore('chat', {
                     error: null,
                 };
             } catch (error: any) {
-                console.log(error);
                 console.error(`Un error ha ocurrido: ${error}`);
                 throw {
                     ok: false,

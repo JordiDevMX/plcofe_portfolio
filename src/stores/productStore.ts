@@ -33,7 +33,7 @@ export const useProductsStore = defineStore('products', {
                     params: { ...filters },
                 });
                 this.dataProducts.products = response.data;
-                console.log(response);
+                
                 return {
                     ok: true,
                     status: response.status || 200,
@@ -41,7 +41,7 @@ export const useProductsStore = defineStore('products', {
                     error: null,
                 };
             } catch (error: any) {
-                console.log(error);
+                
                 console.error(`Un error ha ocurrido: ${error}`);
                 throw {
                     ok: false,
@@ -53,14 +53,14 @@ export const useProductsStore = defineStore('products', {
         },
         // Crear nuevo Producto
         async newProduct(producto: any): Promise<any> {
-            console.log(producto);
+            
             try {
                 const response = await solicitudServidor({
                     method: 'POST',
                     url: this.url,
                     data: producto,
                 });
-                console.log(response);
+                
                 return {
                     ok: true,
                     status: response.status || 200,
@@ -68,7 +68,7 @@ export const useProductsStore = defineStore('products', {
                     error: null,
                 };
             } catch (error: any) {
-                console.log(error);
+                
                 console.error(`Ha ocurrido un error: ${error}`);
                 throw {
                     ok: false,
