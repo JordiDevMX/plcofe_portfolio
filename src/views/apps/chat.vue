@@ -709,12 +709,12 @@
 
         if (data.status !== 200) {
             return customSwal({
-                title: data.response?.data?.error || 'Error al enviar el mensaje',
+                title: data?.error || 'Error al enviar el mensaje',
                 message: 'Intente de nuevo más tarde',
                 icon: 'error',
             });
         }
-        chatStore.addMessage(data as Chats);
+        chatStore.addMessage(data.data as Chats);
         scrollToBottom();
     };
 

@@ -26,16 +26,14 @@ export const useChatStore = defineStore('chat', {
                     method: 'GET',
                     url: `${this.url}/bots`,
                 });
-                this.bots = response.data;
-                console.log(response);
+                this.bots = response;
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
-                console.log(error);
                 console.error(`Un error ha ocurrido: ${error}`);
                 throw {
                     ok: false,
@@ -46,29 +44,29 @@ export const useChatStore = defineStore('chat', {
             }
         },
         async readChats(id: number): Promise<any> {
-    try {
-        const response = await solicitudServidor({
-            method: 'GET',
-            url: `${this.url}/chat/${id}/messages`,
-        });
-        this.chat = response.data;
-        this.searchText = '';
-        return {
-            ok: true,
-            status: response.status || 200,
-            data: response.data,
-            error: null
-        };
-    } catch (error: any) {
-        console.error(`Un error ha ocurrido: ${error}`);
-        throw {
-            ok: false,
-            status: error?.response?.status,
-            data: error?.response?.data,
-            error: error?.response?.data?.error || 'Error al obtener el historial de mensajes'
-        };
-    }
-},
+            try {
+                const response = await solicitudServidor({
+                    method: 'GET',
+                    url: `${this.url}/chat/${id}/messages`,
+                });
+                this.chat = response;
+                this.searchText = '';
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response,
+                    error: null,
+                };
+            } catch (error: any) {
+                console.error(`Un error ha ocurrido: ${error}`);
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.error || 'Error al obtener el historial de mensajes',
+                };
+            }
+        },
         async sendMessageAPI(message: string, id: number) {
             this.isReplying = true;
             try {
@@ -79,7 +77,12 @@ export const useChatStore = defineStore('chat', {
                 });
                 this.isReplying = false;
 
-                return response;
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response,
+                    error: null,
+                };
             } catch (error: any) {
                 console.error(`Un error ha ocurrido: ${error}`);
                 throw {
@@ -88,8 +91,6 @@ export const useChatStore = defineStore('chat', {
                     data: error?.response?.data,
                     error: error?.response?.data?.message || 'Error al enviar el mensaje',
                 };
-                
-                
             }
         },
 

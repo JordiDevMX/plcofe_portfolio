@@ -7,7 +7,7 @@ const { solicitudServidor } = authFunctions();
 
 export const useAuthStore = defineStore('auth', {
     state: (): AuthState => ({
-        authUser: false,
+        authUser: null,
         authErrors: [],
         isValidated: false,
         router: null,

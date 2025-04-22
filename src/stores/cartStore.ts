@@ -54,27 +54,27 @@ export const useCartStore = defineStore('cart', {
          * y construye la URL adecuada según se proporcione o no un ID.
          */
         async createOrEditOrder(orden: Order, id?: string): Promise<any> {
-    try {
-        const response = await solicitudServidor({
-            method: id ? 'PUT' : 'POST',
-            url: id ? `api/ordenes/${id}` : 'api/ordenes',
-            data: orden,
-        });
-        return {
-            ok: true,
-            status: response.status || 200,
-            data: response.data,
-            error: null
-        };
-    } catch (error: any) {
-        console.error(`Ha ocurrido un error: ${error}`);
-        throw {
-            ok: false,
-            status: error?.response?.status,
-            data: error?.response?.data,
-            error: error?.response?.data?.message || 'Error al crear o editar la orden'
-        };
-    }
-},
+            try {
+                const response = await solicitudServidor({
+                    method: id ? 'PUT' : 'POST',
+                    url: id ? `api/ordenes/${id}` : 'api/ordenes',
+                    data: orden,
+                });
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response,
+                    error: null
+                };
+            } catch (error: any) {
+                console.error(`Ha ocurrido un error: ${error}`);
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al crear o editar la orden',
+                };
+            }
+        },
     },
 });

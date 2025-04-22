@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import authFunctions from '@/mixins/authFunction';
 import { useModalStore } from './modalStore';
-import { ProductState, productsData, productsFilters } from '@/types/products';
+import { Product, ProductState, productsData, productsFilters } from '@/types/products';
 import { Ref } from 'vue';
 const { solicitudServidor } = authFunctions();
 
@@ -33,15 +33,15 @@ export const useProductsStore = defineStore('products', {
                     params: { ...filters },
                 });
                 this.dataProducts.products = response.data;
-                console.log(response);
+                
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
-                console.log(error);
+                
                 console.error(`Un error ha ocurrido: ${error}`);
                 throw {
                     ok: false,
@@ -52,20 +52,23 @@ export const useProductsStore = defineStore('products', {
             }
         },
         // Crear nuevo Producto
-        async newProduct(data: any): Promise<any> {
+        async newProduct(producto: any): Promise<any> {
+            
             try {
                 const response = await solicitudServidor({
                     method: 'POST',
                     url: this.url,
-                    data: data,
+                    data: producto,
                 });
+                
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
+                
                 console.error(`Ha ocurrido un error: ${error}`);
                 throw {
                     ok: false,
@@ -84,7 +87,7 @@ export const useProductsStore = defineStore('products', {
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
@@ -109,7 +112,7 @@ export const useProductsStore = defineStore('products', {
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
@@ -137,7 +140,7 @@ export const useProductsStore = defineStore('products', {
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
@@ -159,7 +162,7 @@ export const useProductsStore = defineStore('products', {
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
@@ -181,7 +184,7 @@ export const useProductsStore = defineStore('products', {
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {

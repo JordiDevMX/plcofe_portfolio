@@ -53,20 +53,21 @@ export const useConceptStore = defineStore('concept', {
                     url: '/api/conceptos',
                 });
                 modalStore.showHideDialog('hide');
-                this.dataConcepts.serie = response.data.series || [];
-                this.dataConcepts.manufacturer = response.data.fabricantes || [];
-                this.dataConcepts.category = response.data.categorias || [];
-                this.dataConcepts.subcategory = response.data.subcategorias || [];
-                this.dataConcepts.condition = response.data.condiciones || [];
-                this.dataConcepts.order_type = response.data.tipos_orden || [];
-                this.dataConcepts.bank_accounts = response.data.cuentas || [];
-                this.dataConcepts.companies = response.data.empresas || [];
-                this.dataConcepts.languages = response.data.idiomas || [];
-                this.dataConcepts.couriers = response.data.paqueterias || [];
+                this.dataConcepts.serie = response.series || [];
+                this.dataConcepts.manufacturer = response.fabricantes || [];
+                this.dataConcepts.category = response.categorias || [];
+                this.dataConcepts.subcategory = response.subcategorias || [];
+                this.dataConcepts.condition = response.condiciones || [];
+                this.dataConcepts.order_type = response.tipos_orden || [];
+                this.dataConcepts.bank_accounts = response.cuentas || [];
+                this.dataConcepts.companies = response.empresas || [];
+                this.dataConcepts.languages = response.idiomas || [];
+                this.dataConcepts.couriers = response.paqueterias || [];
+
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {

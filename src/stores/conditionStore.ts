@@ -33,12 +33,12 @@ export const useConditionsStore = defineStore('conditions', {
             url: this.url,
             params: this.filters,
         });
-        this.conditions = response.data;
+        this.conditions = response;
         this.isLoading = false;
         return {
             ok: true,
             status: response.status || 200,
-            data: response.data,
+            data: response,
             error: null,
         };
     } catch (error: any) {
@@ -68,7 +68,7 @@ export const useConditionsStore = defineStore('conditions', {
         return {
             ok: true,
             status: response.status || 200,
-            data: response.data,
+            data: response,
             error: null,
         };
     } catch (error: any) {
@@ -93,7 +93,7 @@ export const useConditionsStore = defineStore('conditions', {
         return {
             ok: true,
             status: response.status || 200,
-            data: response.data,
+            data: response,
             error: null,
         };
     } catch (error: any) {
@@ -123,7 +123,7 @@ export const useConditionsStore = defineStore('conditions', {
         return {
             ok: true,
             status: response.status || 200,
-            data: response.data,
+            data: response,
             error: null,
         };
     } catch (error: any) {

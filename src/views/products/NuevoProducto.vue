@@ -25,7 +25,9 @@
             <!-- Sección 1 -->
             <!-- Fila 1 (N° Parte, Nombre, Serie, Fabricante) -->
             <div class="row-span-1">
-                <div class="border border-[#0d0f39] dark:border-white-dark p-2 text-[#0d0f39] dark:text-white-light text-center rounded-xl uppercase mb-4">Datos Generales</div>
+                <div class="border border-[#0d0f39] dark:border-white-dark p-2 text-[#0d0f39] dark:text-white-light text-center rounded-xl uppercase mb-4">
+                    Datos Generales
+                </div>
                 <div class="grid grid-cols-4 gap-3">
                     <div class="mb-5">
                         <label>N° Parte</label>
@@ -105,7 +107,9 @@
             <!-- Sección 2 -->
             <!-- Fila 4 (Cantidad, Costo, Precio, Ubicación) -->
             <div class="row-span-1">
-                <div class="border border-[#0d0f39] dark:border-white-dark p-2 text-[#0d0f39] dark:text-white-light text-center rounded-xl uppercase mb-4">Cantidades y Seriales</div>
+                <div class="border border-[#0d0f39] dark:border-white-dark p-2 text-[#0d0f39] dark:text-white-light text-center rounded-xl uppercase mb-4">
+                    Cantidades y Seriales
+                </div>
                 <div class="grid grid-cols-4 gap-3">
                     <div class="mb-5">
                         <label>Cantidad</label>
@@ -220,7 +224,8 @@
                     <button
                         type="submit"
                         class="btn border-none bg-primary shadow-inherit text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm"
-                    >
+                        >
+                        <!-- @click.prevent="handleCreateProduct(oProduct)" -->
                         <IconSave class="mr-2" />
                         Guardar Producto
                     </button>
@@ -279,6 +284,7 @@
     import { useProductsStore } from '@/stores/productStore';
     import { RouteLocation, useRoute, useRouter } from 'vue-router';
     import ModalWindow from '@/components/ModalWindow.vue';
+    // import type { Product } from '@/types/products';
 
     const conceptStore = useConceptStore();
     const productStore = useProductsStore();
@@ -566,7 +572,7 @@
 
     const handleUpdateProduct = async (id: string) => {
         const data = await productStore.readDetailedProduct(id);
-        
+
         oProduct.nombre = data?.nombre || '';
         oProduct.numero_parte = data?.numero_parte || '';
         oProduct.id_categoria = data?.id_categoria || null;
@@ -589,6 +595,7 @@
         oProduct.imagenes = data?.imagenes || [];
         oProduct.imagen_principal = data?.imagen_principal || '';
     };
+
 </script>
 
 <style scoped>

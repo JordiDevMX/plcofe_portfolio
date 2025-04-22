@@ -27,12 +27,12 @@ export const useOrderTypesStore = defineStore('orderTypes', {
                     url: this.url,
                     params: this.filters,
                 });
-                this.orderTypes = response.data;
+                this.orderTypes = response;
                 this.isLoading = false;
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
@@ -58,7 +58,7 @@ export const useOrderTypesStore = defineStore('orderTypes', {
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
@@ -83,7 +83,7 @@ export const useOrderTypesStore = defineStore('orderTypes', {
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
@@ -109,7 +109,7 @@ export const useOrderTypesStore = defineStore('orderTypes', {
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {

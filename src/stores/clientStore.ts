@@ -55,11 +55,11 @@ export const useClientStore = defineStore('clients', {
                     params: !id_cliente ? { ...this.filters } : undefined,
                 });
                 this.isLoading = false;
-                if (!id_cliente) this.clients = response.data;
+                if (!id_cliente) this.clients = response;
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     message: 'Clientes cargados correctamente',
                 };
             } catch (error: any) {
@@ -106,7 +106,7 @@ export const useClientStore = defineStore('clients', {
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     message: 'Cliente editado correctamente',
                 };
             } catch (error: any) {
@@ -152,7 +152,7 @@ export const useClientStore = defineStore('clients', {
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     message: 'Cliente creado correctamente',
                 };
             } catch (error: any) {
@@ -197,7 +197,7 @@ export const useClientStore = defineStore('clients', {
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     message: 'Cliente eliminado correctamente',
                 };
             } catch (error: any) {

@@ -32,12 +32,12 @@ export const useCdfisStore = defineStore('cdfis', {
                     url: this.url,
                     params: this.filters,
                 });
-                this.cdfis = response.data;
+                this.cdfis = response;
                 this.isLoading = false;
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
@@ -66,7 +66,7 @@ export const useCdfisStore = defineStore('cdfis', {
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
@@ -91,7 +91,7 @@ export const useCdfisStore = defineStore('cdfis', {
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
@@ -120,7 +120,7 @@ export const useCdfisStore = defineStore('cdfis', {
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {

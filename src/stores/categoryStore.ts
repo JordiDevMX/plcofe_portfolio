@@ -30,12 +30,12 @@ export const useCategoriesStore = defineStore('categories', {
             url: this.url,
             params: this.filters,
         });
-        this.categories = response.data;
+        this.categories = response;
         this.isLoading = false;
         return {
             ok: true,
             status: response.status || 200,
-            data: response.data,
+            data: response,
             error: null,
         };
     } catch (error: any) {
@@ -61,7 +61,7 @@ export const useCategoriesStore = defineStore('categories', {
         return {
             ok: true,
             status: response.status || 200,
-            data: response.data,
+            data: response,
             error: null,
         };
     } catch (error: any) {
@@ -86,7 +86,7 @@ export const useCategoriesStore = defineStore('categories', {
         return {
             ok: true,
             status: response.status || 200,
-            data: response.data,
+            data: response,
             error: null,
         };
     } catch (error: any) {
@@ -112,7 +112,7 @@ export const useCategoriesStore = defineStore('categories', {
         return {
             ok: true,
             status: response.status || 200,
-            data: response.data,
+            data: response,
             error: null,
         };
     } catch (error: any) {
