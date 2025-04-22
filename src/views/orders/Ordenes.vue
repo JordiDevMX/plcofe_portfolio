@@ -167,7 +167,6 @@
         try {
             await conceptStore.readAllConcepts(); // get manufacter
             const fetch = await ordersStore.read();
-
             switch (fetch.status) {
                 case 200:
                     break;

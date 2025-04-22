@@ -1021,6 +1021,7 @@
     import { useConceptStore } from '@/stores/conceptStore';
     import { useCartStore } from '@/stores/cartStore';
     import { useOrdersStore } from '@/stores/orderStore';
+    import NuevoProducto from './NuevoProducto.vue';
 
     const conceptStore = useConceptStore();
     const cartStore = useCartStore();
@@ -1035,19 +1036,20 @@
         openLoadingModal();
         try {
             const fetch = await conceptStore.readAllConcepts();
-        switch (fetch.status) {
-            case 200:
-                break;
-            case 500:
-                router.push({ name: 'error500' });
-                break;
-            case 503:
-                router.push({ name: 'error503' });
-                break;
-            case 'maintenance':
-                router.push({ name: 'maintenance' });
-                break;
-        } } catch (error: any) {
+            switch (fetch.status) {
+                case 200:
+                    break;
+                case 500:
+                    router.push({ name: 'error500' });
+                    break;
+                case 503:
+                    router.push({ name: 'error503' });
+                    break;
+                case 'maintenance':
+                    router.push({ name: 'maintenance' });
+                    break;
+            }
+        } catch (error: any) {
             customSwal({
                 title: error?.error || 'Error inesperado',
                 message: 'Intente de nuevo más tarde',
@@ -1056,6 +1058,7 @@
         } finally {
             closeLoadingModal();
         }
+        handleUpdateOrder(sIdorden);
     });
 
     const sIdorden = route.params.id as string;
@@ -1182,7 +1185,7 @@
         detalles: [
             {
                 id_orden_detalle: 0,
-                id_producto: 0,
+                id_producto: 1,
                 seriales: '',
                 nombre: '',
                 cantidad: 0,
@@ -1193,9 +1196,7 @@
         id_empresa: 0,
         id_idioma: 0,
         valor_tipo_cambio: 0,
-        // FIXME: ID PAQUETERIA DEBE SER OPCIONAL PORQUE SOLO EL TIPO DE ORDEN ES 1 (REMISION)
-        // LO ESTA USANDO
-        id_paqueteria: 1,
+        id_paqueteria: 0,
         numero_guia: '',
         terminos_pago: '',
         terminos_entrega: '',
@@ -1287,7 +1288,7 @@
             }) => {
                 oOrden.detalles.push({
                     id_orden_detalle: producto.id_orden_detalle,
-                    id_producto: producto.id_producto,
+                    id_producto: producto.id_producto || 1,
                     seriales: producto.serialSeleccionado || producto.seriales,
                     nombre: producto.nombre || '',
                     cantidad: producto.cantidad,
@@ -1495,6 +1496,7 @@
                         openLoadingModal();
                         try {
                             await ordersStore.view(result.id_orden);
+                            // router.push(NuevoProducto);
                         } catch (error: any) {
                             console.error(`Un error ha ocurrido: ${error}`);
                             customSwal({

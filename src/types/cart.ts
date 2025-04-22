@@ -19,7 +19,7 @@ export interface Cart {
 export interface Order {
     // DATOS DEL CARRITO
     cantidad: number;
-    detalles: Array<object>;
+    detalles: Array<detalles>;
     
     // DATOS DEL CLIENTE
     id_cliente: number;
@@ -61,4 +61,13 @@ export interface Order {
     id_tipo_orden: number;
     orden_especial: boolean;
     
+}
+
+export interface detalles {
+    id_orden_detalle: number;
+    id_producto: number;
+    seriales: string;
+    nombre: string;
+    cantidad: number;
+    precio: number;
 }

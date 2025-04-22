@@ -26,12 +26,12 @@ export const useSeriesStore = defineStore('series', {
             url: '/api/conceptos/series',
             params: this.filters,
         });
-        this.series = response.data;
+        this.series = response;
         this.isLoading = false;
         return {
             ok: true,
             status: response.status || 200,
-            data: response.data,
+            data: response,
             error: null,
         };
     } catch (error: any) {
@@ -57,7 +57,7 @@ export const useSeriesStore = defineStore('series', {
         return {
             ok: true,
             status: response.status || 200,
-            data: response.data,
+            data: response,
             error: null,
         };
     } catch (error: any) {
@@ -82,7 +82,7 @@ export const useSeriesStore = defineStore('series', {
         return {
             ok: true,
             status: response.status || 200,
-            data: response.data,
+            data: response,
             error: null,
         };
     } catch (error: any) {
@@ -108,7 +108,7 @@ export const useSeriesStore = defineStore('series', {
         return {
             ok: true,
             status: response.status || 200,
-            data: response.data,
+            data: response,
             error: null,
         };
     } catch (error: any) {

@@ -27,12 +27,12 @@ export const useSubcategoriesStore = defineStore('subcategories', {
                     url: this.url,
                     params: this.filters,
                 });
-                this.subcategories = response.data;
+                this.subcategories = response;
                 this.isLoading = false;
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
@@ -61,7 +61,7 @@ export const useSubcategoriesStore = defineStore('subcategories', {
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
@@ -86,7 +86,7 @@ export const useSubcategoriesStore = defineStore('subcategories', {
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
@@ -115,7 +115,7 @@ export const useSubcategoriesStore = defineStore('subcategories', {
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {

@@ -27,11 +27,11 @@ export const useAITrainingStore = defineStore('aitraining', {
                     url: `${this.url}/${botId}/files`,
                     params: { ...this.botsKnowledgeFilters },
                 });
-                this.botsFiles = response.data;
+                this.botsFiles = response;
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
@@ -53,11 +53,11 @@ export const useAITrainingStore = defineStore('aitraining', {
                     url: `${this.url}/${botId}/upload`,
                     data: formFile,
                 });
-                this.botsFiles = response.data;
+                this.botsFiles = response;
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
@@ -76,11 +76,11 @@ export const useAITrainingStore = defineStore('aitraining', {
                     method: 'DELETE',
                     url: `${this.url}/${botId}/files/${fileId}`,
                 });
-                this.botsFiles = response.data;
+                this.botsFiles = response;
                 return {
                     ok: true,
                     status: response.status || 200,
-                    data: response.data,
+                    data: response,
                     error: null,
                 };
             } catch (error: any) {
