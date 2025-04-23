@@ -1219,12 +1219,6 @@ import { Order } from '@/types/cart';
     // OTROS CAMPOS...
     });
 
-    // Función auxiliar para validar formato de email
-    // const validarEmail = (email: string) => {
-    //     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    //     return regex.test(email);
-    // };
-
     const validarProductosCarrito = (productos: Ref) => {
         for (const producto of productos.value) {
             // VALIDANDO VALORES DE LOS PRODUCTOS DEL CARRITO
@@ -1433,28 +1427,26 @@ import { Order } from '@/types/cart';
 
     // FUNCION PRINCIPAL PARA MANEJAR EL ENVIO DEL FORMULARIO
     const handleSubmit = async (modal: string, editarOrden?: string) => {
-        console.log(editarOrden);
+        
         // VALIDANDO FORMULARIO Y CARRITO
         const esValido = validarModal(modal);
-        let result = { message: '', status: undefined, id_orden: editarOrden };
-        console.log(result);
+        let result = { message: '', status: undefined, id_orden: editarOrden || '', id_orden_encabezado: '' };
         if (!esValido) return;
 
         openLoadingModal();
         try {
             const response = editarOrden ? await cartStore.createOrEditOrder(oOrden, editarOrden) 
             : await cartStore.createOrEditOrder(oOrden);
-            console.log(response);
-            result.message = response?.message || `Orden ${editarOrden ? 'editada' : 'creada'} con éxito!`;
-            result.status = response?.response?.status || 200;
-            result.id_orden = response?.id || editarOrden;
+            result.message = response?.data?.message || `Orden ${editarOrden ? 'editada' : 'creada'} con éxito!`;
+            result.status = response?.status || 200;
+            result.id_orden = response?.data?.id || editarOrden;
+            result.id_orden_encabezado = response?.data?.orden?.id_orden_encabezado as string || 'id_orden_encabezado no encontrada';
         } catch (error: any) {
             result.message = error?.message || 'Error al guardar la orden';
             result.status = error?.response?.status;
         } finally {
             closeLoadingModal();
         }
-        console.log(result);
         // MOSTRANDO RESULTADO
         customSwal({
             title: result?.message,
@@ -1465,7 +1457,6 @@ import { Order } from '@/types/cart';
             thenFunction: async (action) => {
                 // SOLO VACIA EL DOM EN CASO DE QUE LA RESPUESTA HAYA SIDO EXITOSA
                 if (result?.status !== 200) return;
-                console.log(result);
                 if (action.isDismissed || action.isConfirmed || action.isDenied) {
                     // REINICIANDO DATOS
                     vaciarModalWindow();
@@ -1474,16 +1465,11 @@ import { Order } from '@/types/cart';
 
                 // OPCION PARA VER LA ORDEN EN PDF
                 if (action.isConfirmed) {
-                    console.log(result);
-                    // "IF" AQUI PARA QUE TYPESCRIPT DEJE DE LLORAR...
-                    if (result?.id_orden) {
+                    if (result?.id_orden || result?.id_orden_encabezado) {
                         openLoadingModal();
                         try {
-                            console.log(result);
-                            console.log(result.id_orden);
-                            const response = await ordersStore.view(result.id_orden);
+                            await ordersStore.view(result.id_orden ? result.id_orden : result.id_orden_encabezado);
                             router.push({ name: 'ListadoCompras' });
-                            console.log(response);
                         } catch (error: any) {
                             console.error(`Un error ha ocurrido: ${error}`);
                             customSwal({
