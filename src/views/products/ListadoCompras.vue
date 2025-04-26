@@ -1,12 +1,12 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <router-link :to="`${sIdorden ? '/Ordenes' : '/Productos'}`" class="text-primary hover:underline">
-                {{ sIdorden ? 'Ordenes y Cotizaciones' : 'Productos' }}
+            <router-link :to="`${sIdOrden ? '/Ordenes' : '/Productos'}`" class="text-primary hover:underline">
+                {{ sIdOrden ? 'Ordenes y Cotizaciones' : 'Productos' }}
             </router-link>
         </li>
         <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2">
-            <span>{{ sIdorden ? 'Editar Orden' : 'Carrito' }}</span>
+            <span>{{ sIdOrden ? 'Editar Orden' : 'Carrito' }}</span>
         </li>
     </ul>
 
@@ -297,13 +297,33 @@
                         </div>
                         <form id="form__carrito" method="get">
                             <input
-                                v-model="oOrden.nombre_cliente"
+                                v-model="oOrden.nombre"
                                 type="text"
-                                id="name"
-                                name="name"
-                                autocomplete="name"
-                                :class="{ 'border-red-500 border-2': formErrors.nombre_cliente, 'form-input border-2 mb-2': true }"
+                                id="given-name"
+                                name="given-name"
+                                autocomplete="given-name"
+                                :class="{ 'border-red-500 border-2': formErrors.nombre, 'form-input border-2 mb-2': true }"
                                 placeholder="Nombre..."
+                                required
+                            />
+                            <input
+                                v-model="oOrden.apellido_paterno"
+                                type="text"
+                                id="family-name"
+                                name="family-name"
+                                autocomplete="family-name"
+                                :class="{ 'border-red-500 border-2': formErrors.apellido_paterno, 'form-input border-2 mb-2': true }"
+                                placeholder="Apellido Paterno..."
+                                required
+                            />
+                            <input
+                                v-model="oOrden.apellido_materno"
+                                type="text"
+                                id="additional-name"
+                                name="additional-name"
+                                autocomplete="additional-name"
+                                :class="{ 'border-red-500 border-2': formErrors.apellido_materno, 'form-input border-2 mb-2': true }"
+                                placeholder="Apellido Materno..."
                                 required
                             />
                             <input
@@ -321,7 +341,7 @@
                                 type="text"
                                 id="address-line1"
                                 name="address-line1"
-                                autocomplete="address"
+                                autocomplete="address-line1"
                                 class="form-input border-2 mb-2"
                                 placeholder="Dirección 1..."
                                 required
@@ -1009,10 +1029,10 @@
     import IconX from '@/components/icon/icon-x.vue';
 
     import { useMeta } from '@/composables/use-meta';
-    import { formatMoney, customSwal } from '@/mixins/generalfunctions';
+    import { formatMoney, customSwal, validEmail } from '@/mixins/generalfunctions';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
-    import { computed, onMounted, reactive, Ref, ref } from 'vue';
+    import { computed, onMounted, popScopeId, reactive, Ref, ref } from 'vue';
     import ModalWindow from '@/components/ModalWindow.vue';
     import { useRoute } from 'vue-router';
     import { useRouter } from 'vue-router';
@@ -1022,6 +1042,7 @@
     import { useCartStore } from '@/stores/cartStore';
     import { useOrdersStore } from '@/stores/orderStore';
     import NuevoProducto from './NuevoProducto.vue';
+import { Order } from '@/types/cart';
 
     const conceptStore = useConceptStore();
     const cartStore = useCartStore();
@@ -1049,6 +1070,8 @@
                     router.push({ name: 'maintenance' });
                     break;
             }
+            // SOLO SE EJECUTA SI SE ENCUENTRA UN ID DE ORDEN
+            if (sIdOrden) await handleUpdateOrder(sIdOrden);
         } catch (error: any) {
             customSwal({
                 title: error?.error || 'Error inesperado',
@@ -1058,10 +1081,9 @@
         } finally {
             closeLoadingModal();
         }
-        handleUpdateOrder(sIdorden);
     });
 
-    const sIdorden = route.params.id as string;
+    const sIdOrden = route.params.id as string;
     const aCartProducts = ref(JSON.parse(JSON.stringify(cartStore.getCartProducts)));
 
     // INICIALIZANDO LA PROPIEDAD cantidad PARA QUE EL VALOR POR DEFECTO SEA 1 EN CASO DE QUE NO VALGA NADA
@@ -1167,7 +1189,7 @@
 
         if (accion === 'guardar') {
             actualizarOrden(modal);
-            await handleSubmit(modal, sIdorden);
+            await handleSubmit(modal, sIdOrden);
         }
     }
 
@@ -1177,52 +1199,9 @@
     const bIVA = ref(false);
 
     const oOrden = reactive({
-        // FIXME: SE DEBE USAR UN ID DE CLIENTE REAL
-        id_cliente: 1,
-        id_tipo_orden: 0,
         fecha: new Date().toISOString().split('.')[0],
-        cantidad: 0,
-        detalles: [
-            {
-                id_orden_detalle: 0,
-                id_producto: 1,
-                seriales: '',
-                nombre: '',
-                cantidad: 0,
-                precio: 0,
-            },
-        ],
-        nombre_cliente: '',
-        id_empresa: 0,
-        id_idioma: 0,
-        valor_tipo_cambio: 0,
-        id_paqueteria: 0,
-        numero_guia: '',
-        terminos_pago: '',
-        terminos_entrega: '',
-        id_tipo_moneda: 0,
-        iva: 0,
-        envio: 0,
-        descuento: 0,
-        comentarios: '',
-        id_cuenta_bancaria: 0,
-        orden_especial: false,
-        // FIXME: SE DEBE USAR UN ESTADO DE ORDEN REAL
-        id_estado_orden: 1,
         fecha_entrega: new Date().toISOString().split('.')[0],
-
-        // DATOS ADICIONALES DEL CLIENTE
-        email_cliente: '',
-        direccion1: '',
-        direccion2: '',
-        telefono: '',
-        codigo_postal: '',
-        referencia: '',
-        entre_calles: '',
-        ciudad: '',
-        estado: '',
-        enviar_confirmacion_email: false,
-    });
+    }) as Order;
 
     // USANDO DATOS DE LA API
     const aEmpresas = computed(() => conceptStore.getCompanies);
@@ -1232,17 +1211,13 @@
 
     // VALIDANDO DATOS
     const formErrors = ref({
-        nombre_cliente: false,
-        productos: [],
-        email_cliente: false,
-        // OTROS CAMPOS...
+        nombre: false,
+        apellido_paterno: false,
+    apellido_materno: false,
+    productos: [],
+    email_cliente: false,
+    // OTROS CAMPOS...
     });
-
-    // Función auxiliar para validar formato de email
-    const validarEmail = (email: string) => {
-        const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        return regex.test(email);
-    };
 
     const validarProductosCarrito = (productos: Ref) => {
         for (const producto of productos.value) {
@@ -1264,10 +1239,10 @@
 
         switch (modal) {
             case 'remisiones':
-                oOrden.id_tipo_orden = 1;
+                oOrden.id_tipo_orden = 2;
                 break;
             case 'cotizaciones':
-                oOrden.id_tipo_orden = 2;
+                oOrden.id_tipo_orden = 1;
                 break;
             case 'especiales':
                 oOrden.id_tipo_orden = 3;
@@ -1317,11 +1292,11 @@
 
         // VALIDACION DE LAS MODALES
         switch (true) {
-            case oOrden.id_empresa <= 0:
+            case oOrden.id_empresa <= 0 || !oOrden.id_empresa:
                 sValidationErrorMsg = 'Asegurate de escoger una empresa valida';
                 bIsModalError = true;
                 break;
-            case oOrden.id_idioma <= 0:
+            case oOrden.id_idioma <= 0 || !oOrden.id_idioma:
                 sValidationErrorMsg = 'Asegurate de escoger un idioma valido';
                 bIsModalError = true;
                 break;
@@ -1342,7 +1317,7 @@
                 bIsModalError = true;
                 break;
 
-            case oOrden.id_cuenta_bancaria <= 0:
+            case oOrden.id_cuenta_bancaria <= 0 || !oOrden.id_cuenta_bancaria:
                 sValidationErrorMsg = 'Asegurate de escoger una cuenta bancaria';
                 bIsModalError = true;
                 break;
@@ -1352,7 +1327,7 @@
         switch (modal) {
             // VALIDACIONES ESPECIFICAS EN REMISIONES
             case 'remisiones':
-                if (oOrden.id_paqueteria <= 0) {
+                if (!oOrden.id_paqueteria) {
                     sValidationErrorMsg = 'Asegurate de escoger una paquetería valida';
                     bIsModalError = true;
                 }
@@ -1431,11 +1406,11 @@
             case !validarProductosCarrito(aCartProducts):
                 sValidationErrorMsg = 'Todos los productos deben tener número de parte, precio y cantidad válidos';
                 break;
-            case !oOrden.nombre_cliente:
+            case !oOrden.nombre:
                 sValidationErrorMsg = 'Ingresa el nombre del cliente';
-                formErrors.value.nombre_cliente = true;
+                formErrors.value.nombre = true;
                 break;
-            case !validarEmail(oOrden.email_cliente):
+            case !validEmail(oOrden.email_cliente):
                 sValidationErrorMsg = 'El correo electrónico ingresado no es válido';
                 formErrors.value.email_cliente = true;
                 break;
@@ -1452,26 +1427,26 @@
 
     // FUNCION PRINCIPAL PARA MANEJAR EL ENVIO DEL FORMULARIO
     const handleSubmit = async (modal: string, editarOrden?: string) => {
+        
         // VALIDANDO FORMULARIO Y CARRITO
         const esValido = validarModal(modal);
-        let result = { message: '', status: undefined, id_orden: editarOrden };
-
+        let result = { message: '', status: undefined, id_orden: editarOrden || '', id_orden_encabezado: '' };
         if (!esValido) return;
 
         openLoadingModal();
         try {
-            const response = editarOrden ? await cartStore.createOrEditOrder(oOrden, editarOrden) : await cartStore.createOrEditOrder(oOrden);
-
+            const response = editarOrden ? await cartStore.createOrEditOrder(oOrden, editarOrden) 
+            : await cartStore.createOrEditOrder(oOrden);
             result.message = response?.data?.message || `Orden ${editarOrden ? 'editada' : 'creada'} con éxito!`;
-            result.status = response?.response?.status || 200;
+            result.status = response?.status || 200;
             result.id_orden = response?.data?.id || editarOrden;
+            result.id_orden_encabezado = response?.data?.orden?.id_orden_encabezado as string || 'id_orden_encabezado no encontrada';
         } catch (error: any) {
             result.message = error?.message || 'Error al guardar la orden';
             result.status = error?.response?.status;
         } finally {
             closeLoadingModal();
         }
-
         // MOSTRANDO RESULTADO
         customSwal({
             title: result?.message,
@@ -1482,7 +1457,6 @@
             thenFunction: async (action) => {
                 // SOLO VACIA EL DOM EN CASO DE QUE LA RESPUESTA HAYA SIDO EXITOSA
                 if (result?.status !== 200) return;
-
                 if (action.isDismissed || action.isConfirmed || action.isDenied) {
                     // REINICIANDO DATOS
                     vaciarModalWindow();
@@ -1491,12 +1465,11 @@
 
                 // OPCION PARA VER LA ORDEN EN PDF
                 if (action.isConfirmed) {
-                    // "IF" AQUI PARA QUE TYPESCRIPT DEJE DE LLORAR...
-                    if (result?.id_orden) {
+                    if (result?.id_orden || result?.id_orden_encabezado) {
                         openLoadingModal();
                         try {
-                            await ordersStore.view(result.id_orden);
-                            // router.push(NuevoProducto);
+                            await ordersStore.view(result.id_orden ? result.id_orden : result.id_orden_encabezado);
+                            router.push({ name: 'ListadoCompras' });
                         } catch (error: any) {
                             console.error(`Un error ha ocurrido: ${error}`);
                             customSwal({
@@ -1521,7 +1494,7 @@
         oOrden.id_empresa = 0;
         oOrden.id_idioma = 0;
         oOrden.valor_tipo_cambio = 0;
-        oOrden.id_paqueteria = 1;
+        oOrden.id_paqueteria = null;
         oOrden.numero_guia = '';
         oOrden.id_tipo_moneda = 0;
         // sTipoMoneda.value = '';
@@ -1548,7 +1521,9 @@
         cartStore.cartProducts = [];
         // DATOS ADICIONALES DEL CLIENTE (DATOS DE LA FORM)
         oOrden.enviar_confirmacion_email = false;
-        oOrden.nombre_cliente = '';
+        oOrden.nombre = '';
+        oOrden.apellido_paterno = '';
+        oOrden.apellido_materno = '';
         oOrden.email_cliente = '';
         oOrden.direccion1 = '';
         oOrden.direccion2 = '';
@@ -1582,7 +1557,9 @@
 
         // DATOS DEL CLIENTE
         oOrden.enviar_confirmacion_email = response.data?.cliente.enviar_confirmacion_email || false;
-        oOrden.nombre_cliente = `${response.data?.cliente.nombre} ${response.data?.cliente.apellido_paterno} ${response.data?.cliente.apellido_materno}` || '';
+        oOrden.nombre = response.data?.cliente.nombre || '';
+        oOrden.apellido_paterno = response.data?.cliente.apellido_paterno || '';
+        oOrden.apellido_materno = response.data?.cliente.apellido_materno || '';
         oOrden.email_cliente = response.data?.cliente.correo_electronico || '';
         oOrden.direccion1 = response.data?.cliente.direccion1 || '';
         oOrden.direccion2 = response.data?.cliente.direccion2 || '';
@@ -1613,7 +1590,7 @@
         // DATOS ESPECIFICOS DE LA MODAL REMISIONES
         // FIXME: ID PAQUETERIA DEBE SER OPCIONAL PORQUE SOLO EL TIPO DE ORDEN ES 1 (REMISION)
         // LO ESTA USANDO
-        oOrden.id_paqueteria = response.data?.id_paqueteria || 1;
+        oOrden.id_paqueteria = response.data?.id_paqueteria || null;
         oOrden.numero_guia = response.data?.numero_guia || '';
 
         // DATOS ESPECIFICOS DE LA MODAL COTIZACIONES

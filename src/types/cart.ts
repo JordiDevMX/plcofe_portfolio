@@ -24,7 +24,9 @@ export interface Order {
     // DATOS DEL CLIENTE
     id_cliente: number;
     enviar_confirmacion_email: boolean;
-    nombre_cliente: string;
+    nombre: string;
+    apellido_paterno: string;
+    apellido_materno: string;
     email_cliente: string;
     direccion1: string;
     direccion2: string;
@@ -50,7 +52,7 @@ export interface Order {
     fecha: string;
     
     // DATOS ESPECIFICOS DE LA ORDEN REMISION
-    id_paqueteria: number;
+    id_paqueteria: number | null;
     numero_guia: string;
     
     // DATOS ESPECIFICOS DE LA ORDEN COTIZACION

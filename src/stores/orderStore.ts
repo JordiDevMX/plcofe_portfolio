@@ -63,12 +63,8 @@ export const useOrdersStore = defineStore('orders', {
                     url: url,
                 });
                 window.open(url, '_blank');
-                return {
-                    ok: true,
-                    status: 200,
-                    data: null,
-                    error: null,
-                };
+                // LA API RESPONSE HABITUAL NO ESTA AQUI PORQUE PROVOCA QUE 
+                // NO SE ABRA UNA NUEVA VENTANA CON LA ORDEN EN ALGUNAS OCASIONES
             } catch (error: any) {
                 console.error(`Un error ha ocurrido: ${error}`);
                 throw {
