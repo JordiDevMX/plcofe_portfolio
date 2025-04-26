@@ -10,6 +10,12 @@ jobs:
         name: Deploy PLCCO APP FE
         runs-on: ubuntu-latest
 
+        env:
+            NODE_ENV: production
+            MODE: production
+            VITE_API_ENDPOINT: ${{ secrets.VITE_API_ENDPOINT }}
+            VITE_API_CHAT: ${{ secrets.VITE_API_CHAT }}
+
         steps:
             - name: Checkout repository
               uses: actions/checkout@v4
@@ -56,17 +62,7 @@ jobs:
                   source: dist/*
                   target: admin.plccompany.com.mx/
 
-            - name: Deploy env files to cPanel
-              uses: appleboy/scp-action@v0.1.7
-              with:
-                  host: ${{ secrets.HOST }}
-                  username: ${{ secrets.USERNAME }}
-                  password: ${{ secrets.PASSWORD }}
-                  port: ${{ secrets.PORT }}
-                  source: env.prod
-                  target: admin.plccompany.com.mx/
-
-            - name: Finalize extraction and rename .env.prod to .env
+            - name: Finalize extraction
               uses: appleboy/ssh-action@master
               with:
                   host: ${{ secrets.HOST }}
@@ -75,11 +71,5 @@ jobs:
                   port: ${{ secrets.PORT }}
                   script: |
                       cd admin.plccompany.com.mx
-                      if [ -d dist ]; then
-                        mv dist/* .
-                        rm -rf dist
-                      fi
-                      # Renombrar .env.prod a .env
-                      if [ -f .env.prod ]; then
-                        mv .env.prod .env
-                      fi
+                      mv dist/* .
+                      rm -rf dist
