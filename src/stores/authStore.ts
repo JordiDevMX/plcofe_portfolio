@@ -45,6 +45,7 @@ export const useAuthStore = defineStore('auth', {
                 });
                 this.authUser = oUser?.user;
                 oUser?.user && this.router?.push({ name: 'home' }); //si tiene autorizacion
+                sessionStorage.setItem('x-api-message-key', oUser?.user?.x_api_message_key);
             } catch (error) {
                 const err = error as any;
                 console.error(err);
