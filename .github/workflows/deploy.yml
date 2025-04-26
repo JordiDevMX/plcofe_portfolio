@@ -25,6 +25,16 @@ jobs:
             - name: Build project
               run: npm run build
 
+            - name: Validate dist folder is not empty
+              run: |
+                  echo "Verificando contenido de dist/"
+                  if [ -z "$(ls -A dist)" ]; then
+                    echo "❌ ERROR: La carpeta dist/ está vacía. Abortando el deploy."
+                    exit 1
+                  else
+                    echo "✅ dist/ contiene archivos. Continuando el deploy."
+                  fi
+
             - name: Clear previous files in cPanel folder
               uses: appleboy/ssh-action@master
               with:
@@ -44,7 +54,7 @@ jobs:
                   password: ${{ secrets.PASSWORD }}
                   port: ${{ secrets.PORT }}
                   source: |
-                      dist/*
+                      dist
                       .env.prod
                   target: admin.plccompany.com.mx/
 
