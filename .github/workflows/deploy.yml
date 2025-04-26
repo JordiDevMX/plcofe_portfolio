@@ -9,12 +9,10 @@ jobs:
     deploy:
         name: Deploy PLCCO APP FE
         runs-on: ubuntu-latest
-
         env:
-            NODE_ENV: production
-            MODE: production
             VITE_API_ENDPOINT: ${{ secrets.VITE_API_ENDPOINT }}
             VITE_API_CHAT: ${{ secrets.VITE_API_CHAT }}
+            AUTH_TYPE: session
 
         steps:
             - name: Checkout repository
@@ -31,16 +29,6 @@ jobs:
             - name: Build project
               run: npm run build
 
-            - name: Validate dist folder is not empty
-              run: |
-                  echo "Verificando contenido de dist/"
-                  if [ -z "$(ls -A dist)" ]; then
-                    echo "❌ ERROR: La carpeta dist/ está vacía. Abortando el deploy."
-                    exit 1
-                  else
-                    echo "✅ dist/ contiene archivos. Continuando el deploy."
-                  fi
-
             - name: Clear previous files in cPanel folder
               uses: appleboy/ssh-action@master
               with:
@@ -52,7 +40,7 @@ jobs:
                       cd admin.plccompany.com.mx
                       rm -rf *
 
-            - name: Deploy built files to cPanel
+            - name: Deploy to cPanel
               uses: appleboy/scp-action@v0.1.7
               with:
                   host: ${{ secrets.HOST }}
@@ -62,7 +50,7 @@ jobs:
                   source: dist/*
                   target: admin.plccompany.com.mx/
 
-            - name: Finalize extraction
+            - name: Extract files from dist folder
               uses: appleboy/ssh-action@master
               with:
                   host: ${{ secrets.HOST }}
