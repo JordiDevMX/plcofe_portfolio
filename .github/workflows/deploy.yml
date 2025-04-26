@@ -54,7 +54,7 @@ jobs:
                   password: ${{ secrets.PASSWORD }}
                   port: ${{ secrets.PORT }}
                   source: |
-                      dist
+                      dist/**
                       .env.prod
                   target: admin.plccompany.com.mx/
 
