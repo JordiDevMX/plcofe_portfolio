@@ -46,16 +46,24 @@ jobs:
                       cd admin.plccompany.com.mx
                       rm -rf *
 
-            - name: Deploy built files and environment file to cPanel
+            - name: Deploy built files to cPanel
               uses: appleboy/scp-action@v0.1.7
               with:
                   host: ${{ secrets.HOST }}
                   username: ${{ secrets.USERNAME }}
                   password: ${{ secrets.PASSWORD }}
                   port: ${{ secrets.PORT }}
-                  source: |
-                      dist/**
-                      .env.prod
+                  source: dist/*
+                  target: admin.plccompany.com.mx/
+
+            - name: Deploy env files to cPanel
+              uses: appleboy/scp-action@v0.1.7
+              with:
+                  host: ${{ secrets.HOST }}
+                  username: ${{ secrets.USERNAME }}
+                  password: ${{ secrets.PASSWORD }}
+                  port: ${{ secrets.PORT }}
+                  source: env.prod
                   target: admin.plccompany.com.mx/
 
             - name: Finalize extraction and rename .env.prod to .env
