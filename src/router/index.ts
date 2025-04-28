@@ -28,19 +28,17 @@ import Clientes from '@/views/catalogs/Clientes.vue';
 
 const routes: RouteRecordRaw[] = [
     // dashboard
-    { path: '/', name: 'home', component: HomeView, meta: { requiresAuth: true } },
+    { 
+        path: '/', 
+        name: 'home', 
+        component: Productos, 
+        meta: { requiresAuth: true } 
+    },
     {
         path: '/auth/login',
         name: 'login',
         component: login,
         meta: { layout: 'auth', requiresAuth: false },
-    },
-    {
-        path: '/Productos',
-        name: 'Productos',
-
-        component: Productos,
-        meta: { requiresAuth: true },
     },
     {
         path: '/NuevoProducto',
