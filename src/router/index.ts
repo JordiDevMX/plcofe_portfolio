@@ -3,7 +3,6 @@ import appSetting from '@/app-setting';
 import { useAppStore } from '@/stores/index';
 
 import login from '../views/auth/boxed-login.vue';
-import HomeView from '../views/index.vue';
 import Productos from '@/views/products/Productos.vue';
 import NuevoProducto from '@/views/products/NuevoProducto.vue';
 import ListadoCompras from '@/views/products/ListadoCompras.vue';
