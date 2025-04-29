@@ -124,8 +124,7 @@
     const manufacturersStore = useManufacturersStore();
 
     // Meta
-    useMeta({ title: 'Dropdown' });
-    useMeta({ title: 'Basic Table' });
+    useMeta({ title: 'Catálogo | Fabricantes' });
 
     // Columnas y filas de la tabla
     const cols =

@@ -1050,8 +1050,7 @@ import { Order } from '@/types/cart';
     const route = useRoute();
     const router = useRouter();
 
-    useMeta({ title: 'Dropdown' });
-    useMeta({ title: 'Basic Table' });
+    useMeta({ title: 'Listado de Compras' });
 
     onMounted(async () => {
         openLoadingModal();

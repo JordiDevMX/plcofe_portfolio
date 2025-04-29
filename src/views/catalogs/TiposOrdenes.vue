@@ -126,8 +126,7 @@
     const orderTypeStore = useOrderTypesStore();
 
     // Meta
-    useMeta({ title: 'Dropdown' });
-    useMeta({ title: 'Basic Table' });
+    useMeta({ title: 'Catálogo | Tipos de Ordenes' });
 
     // Columnas y filas de la tabla
     const cols =

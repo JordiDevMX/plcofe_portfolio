@@ -543,7 +543,7 @@
     import { Bots, Chats } from '@/types/chat';
     import router from '@/router';
 
-    useMeta({ title: 'Chat' });
+    useMeta({ title: 'Apps | Chat' });
 
     const store = useAppStore();
     const chatStore = useChatStore();

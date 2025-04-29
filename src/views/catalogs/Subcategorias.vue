@@ -136,8 +136,7 @@
     const categoriesStore = useCategoriesStore();
 
     // Meta
-    useMeta({ title: 'Dropdown' });
-    useMeta({ title: 'Basic Table' });
+    useMeta({ title: 'Catálogo | Subcategorías' });
 
     // Columnas y filas de la tabla
     const cols =

@@ -126,8 +126,7 @@
     const router = useRouter();
 
     // Meta
-    useMeta({ title: 'Dropdown' });
-    useMeta({ title: 'Basic Table' });
+    useMeta({ title: 'Catálogo | Series' });
 
     // Columnas y filas de la tabla
     const cols =

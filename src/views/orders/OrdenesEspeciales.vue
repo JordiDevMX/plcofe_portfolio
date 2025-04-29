@@ -249,8 +249,8 @@
     import { customSwal } from '@/mixins/generalfunctions';
 
     // Meta
-    useMeta({ title: 'Dropdown' });
-    useMeta({ title: 'Basic Table' });
+    useMeta({ title: 'Ordenes | Especiales' });
+    
 
     // ----> MANEJANDO MODALES <----
     const modalCapturarPago = ref<InstanceType<typeof ModalWindow> | null>(null);

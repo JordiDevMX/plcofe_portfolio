@@ -149,8 +149,7 @@
     const cdfisStore = useCdfisStore();
 
     // Meta
-    useMeta({ title: 'Dropdown' });
-    useMeta({ title: 'Basic Table' });
+    useMeta({ title: 'Catálogo | CDFIS' });
 
     // Columnas y filas de la tabla
     const cols =

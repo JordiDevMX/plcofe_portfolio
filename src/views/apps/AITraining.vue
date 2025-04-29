@@ -168,7 +168,7 @@
     import { showActionTakenModal } from '@/mixins/generalfunctions';
     import { useRouter } from 'vue-router';
 
-    useMeta({ title: 'Subir Archivo' });
+    useMeta({ title: 'Apps | Entrenamiento de IAs' });
 
     // INDICADORES DE CARGA
     const modalLoading = ref<InstanceType<typeof ModalWindow> | null>(null);

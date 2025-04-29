@@ -318,8 +318,7 @@
     });
 
     // Meta
-    useMeta({ title: 'Dropdown' });
-    useMeta({ title: 'Basic Table' });
+    useMeta({ title: 'Productos' });
 
     /**
      * Handle selection change event from a filter component.

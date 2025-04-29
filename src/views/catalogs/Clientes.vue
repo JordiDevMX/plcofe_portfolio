@@ -289,8 +289,7 @@
     const clientsStore = useClientStore();
 
     // Meta
-    useMeta({ title: 'Dropdown' });
-    useMeta({ title: 'Basic Table' });
+    useMeta({ title: 'Catálogo | Clientes' });
 
     // Columnas y filas de la tabla
     const cols =

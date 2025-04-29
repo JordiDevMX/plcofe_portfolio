@@ -184,8 +184,7 @@
     const conditionsStore = useConditionsStore();
 
     // Meta
-    useMeta({ title: 'Dropdown' });
-    useMeta({ title: 'Basic Table' });
+    useMeta({ title: 'Catálogo | Condiciones' });
 
     // Columnas y filas de la tabla
     const cols =
