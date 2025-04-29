@@ -21,7 +21,6 @@
             </div>
 
             <!-- Formulario para ingresar los detalles del producto -->
-
             <!-- Sección 1 -->
             <!-- Fila 1 (N° Parte, Nombre, Serie, Fabricante) -->
             <div class="row-span-1">
@@ -77,7 +76,7 @@
                     </div>
                     <div class="mb-5">
                         <label>Revisión</label>
-                        <input type="number" class="form-input border-2" maxlength="50" min="1" v-model="oProduct.revision" />
+                        <input type="text" class="form-input border-2" v-model="oProduct.revision" />
                     </div>
                     <div class="mb-5">
                         <label>Selecciona una Condición:</label>
@@ -224,10 +223,10 @@
                     <button
                         type="submit"
                         class="btn border-none bg-primary shadow-inherit text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm"
-                        >
-                        <!-- @click.prevent="handleCreateProduct(oProduct)" -->
+                        @click.prevent="handleSaveChanges(route)"
+                    >
                         <IconSave class="mr-2" />
-                        Guardar Producto
+                        {{ sIdProducto ? 'Actualizar' : 'Guardar' }}
                     </button>
                 </div>
             </div>
@@ -284,7 +283,6 @@
     import { useProductsStore } from '@/stores/productStore';
     import { RouteLocation, useRoute, useRouter } from 'vue-router';
     import ModalWindow from '@/components/ModalWindow.vue';
-    // import type { Product } from '@/types/products';
 
     const conceptStore = useConceptStore();
     const productStore = useProductsStore();
@@ -413,7 +411,16 @@
             Array.from(files).forEach((file: any) => {
                 const reader = new FileReader();
                 reader.onload = (e) => {
-                    newImages.value.push({ url: e.target?.result as string, file });
+                    // Estructura compatible con ProductImgs
+                    const imgObj = {
+                        id_imagen: Date.now(), // id temporal único
+                        id_producto: 0, // 0 porque aún no existe en BD
+                        url: e.target?.result as string,
+                        file,
+                        pivot: { es_principal: oProduct.imagenes.length === 0 ? 1 : 0 }, // la primera imagen subida se convierte en principal
+                        thumbnail_url: e.target?.result as string,
+                    };
+                    oProduct.imagenes.push(imgObj);
                 };
                 reader.readAsDataURL(file);
             });
@@ -443,6 +450,17 @@
                             });
                         }
 
+                        // Si la imagen aún no existe en la base de datos (id_producto == 0 o null), solo eliminar del array
+                        if (!imagenPorEliminar.id_producto) {
+                            oProduct.imagenes.splice(index, 1);
+                            closeLoadingImgsModal();
+                            return customSwal({
+                                title: 'Imagen eliminada',
+                                icon: 'success',
+                            });
+                        }
+
+                        // Si la imagen ya existe en la base de datos, hacer API call
                         response = await productStore.deleteImg(imagenPorEliminar.id_producto, imagenPorEliminar.id_imagen);
                         if (response) oProduct.imagenes.splice(index, 1);
                     }
@@ -450,7 +468,7 @@
                     closeLoadingImgsModal();
 
                     customSwal({
-                        title: response.data.message,
+                        title: response?.data?.message || 'Imagen eliminada',
                         icon: 'success',
                     });
                 }
@@ -513,7 +531,7 @@
         precio: 0,
         precio_venta: 0,
         seriales: '',
-        ebay_listing_id: 0,
+        ebay_listing_id: '',
         fecha_alta: new Date().toISOString().split('T')[0],
         imagenes: [] as ProductImgs[],
         imagen_principal: '',
@@ -542,6 +560,25 @@
                 return false;
             }
         }
+
+        // Validar que el input de imágenes no esté vacío
+        if (!oProduct.imagenes || oProduct.imagenes.length === 0) {
+            customSwal({
+                title: 'Debes agregar al menos una imagen del producto',
+                icon: 'error',
+            });
+            return false;
+        }
+
+        // Validar que todas las imágenes sean menores a 5MB
+        // 5 * 1024 * 1024 = 5,242,880 bytes (5 MB en bytes)
+        if (oProduct.imagenes.length > 0 && oProduct.imagenes.some((img) => img.file && img.file.size > 5 * 1024 * 1024)) {
+            customSwal({
+                title: 'Todas las imágenes deben ser menores a 5MB',
+                icon: 'error',
+            });
+            return false;
+        }
         return true;
     };
 
@@ -550,21 +587,74 @@
         // SOLO CONTINUA SI TODOS LOS CAMPOS OBLIGATORIOS TIENEN DATOS VALIDOS
         const response = formDataValidation();
         if (response) {
-            // SI SE ESTA EDITANDO UN PRODUCTO, HACER LO SIGUIENTE:
-            if (oModo.name === 'EditarProducto') {
-                openLoadingImgsModal();
-                const productData = {
-                    ...oProduct,
-                    imagenes: oProduct.imagenes.map((image) => image.url),
-                };
-                const response = await productStore.editProduct(idProducto as string, productData);
+            openLoadingModal();
+            try {
+                // SI SE ESTA EDITANDO UN PRODUCTO:
+                if (oModo.name === 'EditarProducto') {
+                    const productData = {
+                        ...oProduct,
+                        imagenes: oProduct.imagenes.map((image) => image.url),
+                    };
+                    await productStore.editProduct(idProducto as string, productData);
+                }
+                // SI SE ESTA CREANDO UN PRODUCTO:
+                if (oModo.name === 'NuevoProducto') {
+                    // Construir FormData para enviar archivos correctamente
+                    const formData = new FormData();
+                    // Lista de campos a agregar dinámicamente
+                    const campos = [
+                        'nombre',
+                        'numero_parte',
+                        'descripcion',
+                        'revision',
+                        'ubicacion',
+                        'comentarios',
+                        'inventario',
+                        'costo',
+                        'precio',
+                        'precio_venta',
+                        'seriales',
+                        'ebay_listing_id',
+                        'fecha_alta',
+                        'id_fabricante',
+                        'id_categoria',
+                        'id_subcategoria',
+                        'id_condicion',
+                        'id_serie',
+                    ];
+                    campos.forEach((campo) => {
+                        const valor = oProduct[campo];
+                        if (valor !== undefined && valor !== null && valor !== '') {
+                            formData.append(campo, String(valor));
+                        }
+                    });
+                    formData.append('subir_woocommerce', '0');
+                    formData.append('subir_ebay', '0');
+
+                    // Agrega las imágenes como 'imagenes[]' (sin índice)
+                    oProduct.imagenes.forEach((img) => {
+                        if (img.file) formData.append('imagenes[]', img.file);
+                    });
+                    // Agrega la imagen principal solo una vez (como en Insomnia)
+                    const principal = oProduct.imagenes.find(img => img.pivot?.es_principal === 1 && img.file);
+                    if (principal && principal.file) formData.append('imagen_principal', principal.file);
+                    
+                    await productStore.newProduct(formData);
+                }
                 showActionTakenModal({
-                    title: response.message,
+                    title: `Producto ${oModo.name === 'NuevoProducto' ? 'creado' : 'editado'} con éxito`,
+                    icon: 'success',
                 });
-                closeLoadingImgsModal();
+                // REGRESA AL USUARIO A LA PAGINA PRODUCTOS
+                router.push('/productos');
+            } catch (error: any) {
+                customSwal({
+                    title: error?.data?.message || 'Ocurrió un error al guardar el producto',
+                    icon: 'error',
+                });
+            } finally {
+                closeLoadingModal();
             }
-            // REGRESA AL USUARIO A LA PAGINA PRODUCTOS
-            router.push('/productos');
         }
     }
 
@@ -582,7 +672,7 @@
         oProduct.id_serie = data?.id_serie || null;
         oProduct.sku = data?.sku || '';
         oProduct.descripcion = data?.descripcion || '';
-        oProduct.revision = data?.revision || null;
+        oProduct.revision = data?.revision || '';
         oProduct.ubicacion = data?.ubicacion || '';
         oProduct.comentarios = data?.comentarios || '';
         oProduct.inventario = data?.inventario || null;
@@ -590,12 +680,11 @@
         oProduct.precio = data?.precio || null;
         oProduct.precio_venta = data?.precio_venta || null;
         oProduct.seriales = data?.seriales || '';
-        oProduct.ebay_listing_id = data?.ebay_listing_id || null;
+        oProduct.ebay_listing_id = data?.ebay_listing_id || '';
         oProduct.fecha_alta = data?.fecha_alta || '';
         oProduct.imagenes = data?.imagenes || [];
         oProduct.imagen_principal = data?.imagen_principal || '';
     };
-
 </script>
 
 <style scoped>
