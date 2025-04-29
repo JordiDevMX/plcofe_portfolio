@@ -21,7 +21,6 @@
             </div>
 
             <!-- Formulario para ingresar los detalles del producto -->
-
             <!-- Sección 1 -->
             <!-- Fila 1 (N° Parte, Nombre, Serie, Fabricante) -->
             <div class="row-span-1">
@@ -412,7 +411,16 @@
             Array.from(files).forEach((file: any) => {
                 const reader = new FileReader();
                 reader.onload = (e) => {
-                    newImages.value.push({ url: e.target?.result as string, file });
+                    // Estructura compatible con ProductImgs
+                    const imgObj = {
+                        id_imagen: Date.now(), // id temporal único
+                        id_producto: 0, // 0 porque aún no existe en BD
+                        url: e.target?.result as string,
+                        file,
+                        pivot: { es_principal: oProduct.imagenes.length === 0 ? 1 : 0 }, // la primera imagen subida se convierte en principal
+                        thumbnail_url: e.target?.result as string,
+                    };
+                    oProduct.imagenes.push(imgObj);
                 };
                 reader.readAsDataURL(file);
             });
@@ -442,6 +450,17 @@
                             });
                         }
 
+                        // Si la imagen aún no existe en la base de datos (id_producto == 0 o null), solo eliminar del array
+                        if (!imagenPorEliminar.id_producto) {
+                            oProduct.imagenes.splice(index, 1);
+                            closeLoadingImgsModal();
+                            return customSwal({
+                                title: 'Imagen eliminada',
+                                icon: 'success',
+                            });
+                        }
+
+                        // Si la imagen ya existe en la base de datos, hacer API call
                         response = await productStore.deleteImg(imagenPorEliminar.id_producto, imagenPorEliminar.id_imagen);
                         if (response) oProduct.imagenes.splice(index, 1);
                     }
@@ -449,7 +468,7 @@
                     closeLoadingImgsModal();
 
                     customSwal({
-                        title: response.data.message,
+                        title: response?.data?.message || 'Imagen eliminada',
                         icon: 'success',
                     });
                 }
@@ -550,6 +569,16 @@
             });
             return false;
         }
+
+        // Validar que todas las imágenes sean menores a 5MB
+        // 5 * 1024 * 1024 = 5,242,880 bytes (5 MB en bytes)
+        if (oProduct.imagenes.length > 0 && oProduct.imagenes.some((img) => img.file && img.file.size > 5 * 1024 * 1024)) {
+            customSwal({
+                title: 'Todas las imágenes deben ser menores a 5MB',
+                icon: 'error',
+            });
+            return false;
+        }
         return true;
     };
 
@@ -570,7 +599,40 @@
                 }
                 // SI SE ESTA CREANDO UN PRODUCTO:
                 if (oModo.name === 'NuevoProducto') {
-                    await productStore.newProduct(oProduct);
+                    // Construir FormData para enviar archivos correctamente
+                    const formData = new FormData();
+                    // Agrega todos los campos requeridos y opcionales, igual que en Insomnia
+                    // Convierte todos los valores a string y no agregues campos vacíos/null
+                    if (oProduct.nombre) formData.append('nombre', String(oProduct.nombre));
+                    if (oProduct.numero_parte) formData.append('numero_parte', String(oProduct.numero_parte));
+                    if (oProduct.descripcion) formData.append('descripcion', String(oProduct.descripcion));
+                    if (oProduct.revision) formData.append('revision', String(oProduct.revision));
+                    if (oProduct.ubicacion) formData.append('ubicacion', String(oProduct.ubicacion));
+                    if (oProduct.comentarios) formData.append('comentarios', String(oProduct.comentarios));
+                    if (oProduct.inventario != null) formData.append('inventario', String(oProduct.inventario));
+                    if (oProduct.costo != null) formData.append('costo', String(oProduct.costo));
+                    if (oProduct.precio != null) formData.append('precio', String(oProduct.precio));
+                    if (oProduct.precio_venta != null) formData.append('precio_venta', String(oProduct.precio_venta));
+                    if (oProduct.seriales) formData.append('seriales', String(oProduct.seriales));
+                    if (oProduct.ebay_listing_id) formData.append('ebay_listing_id', String(oProduct.ebay_listing_id));
+                    if (oProduct.fecha_alta) formData.append('fecha_alta', String(oProduct.fecha_alta));
+                    if (oProduct.id_fabricante) formData.append('id_fabricante', String(oProduct.id_fabricante));
+                    if (oProduct.id_categoria) formData.append('id_categoria', String(oProduct.id_categoria));
+                    if (oProduct.id_subcategoria) formData.append('id_subcategoria', String(oProduct.id_subcategoria));
+                    if (oProduct.id_condicion) formData.append('id_condicion', String(oProduct.id_condicion));
+                    if (oProduct.id_serie) formData.append('id_serie', String(oProduct.id_serie));
+                    formData.append('subir_woocommerce', '0');
+                    formData.append('subir_ebay', '0');
+
+                    // Agrega las imágenes como 'imagenes[]' (sin índice)
+                    oProduct.imagenes.forEach((img) => {
+                        if (img.file) formData.append('imagenes[]', img.file);
+                    });
+                    // Agrega la imagen principal solo una vez (como en Insomnia)
+                    const principal = oProduct.imagenes.find(img => img.pivot?.es_principal === 1 && img.file);
+                    if (principal && principal.file) formData.append('imagen_principal', principal.file);
+                    
+                    await productStore.newProduct(formData);
                 }
                 showActionTakenModal({
                     title: `Producto ${oModo.name === 'NuevoProducto' ? 'creado' : 'editado'} con éxito`,
