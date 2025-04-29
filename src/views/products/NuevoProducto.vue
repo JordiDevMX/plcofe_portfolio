@@ -601,26 +601,33 @@
                 if (oModo.name === 'NuevoProducto') {
                     // Construir FormData para enviar archivos correctamente
                     const formData = new FormData();
-                    // Agrega todos los campos requeridos y opcionales, igual que en Insomnia
-                    // Convierte todos los valores a string y no agregues campos vacíos/null
-                    if (oProduct.nombre) formData.append('nombre', String(oProduct.nombre));
-                    if (oProduct.numero_parte) formData.append('numero_parte', String(oProduct.numero_parte));
-                    if (oProduct.descripcion) formData.append('descripcion', String(oProduct.descripcion));
-                    if (oProduct.revision) formData.append('revision', String(oProduct.revision));
-                    if (oProduct.ubicacion) formData.append('ubicacion', String(oProduct.ubicacion));
-                    if (oProduct.comentarios) formData.append('comentarios', String(oProduct.comentarios));
-                    if (oProduct.inventario != null) formData.append('inventario', String(oProduct.inventario));
-                    if (oProduct.costo != null) formData.append('costo', String(oProduct.costo));
-                    if (oProduct.precio != null) formData.append('precio', String(oProduct.precio));
-                    if (oProduct.precio_venta != null) formData.append('precio_venta', String(oProduct.precio_venta));
-                    if (oProduct.seriales) formData.append('seriales', String(oProduct.seriales));
-                    if (oProduct.ebay_listing_id) formData.append('ebay_listing_id', String(oProduct.ebay_listing_id));
-                    if (oProduct.fecha_alta) formData.append('fecha_alta', String(oProduct.fecha_alta));
-                    if (oProduct.id_fabricante) formData.append('id_fabricante', String(oProduct.id_fabricante));
-                    if (oProduct.id_categoria) formData.append('id_categoria', String(oProduct.id_categoria));
-                    if (oProduct.id_subcategoria) formData.append('id_subcategoria', String(oProduct.id_subcategoria));
-                    if (oProduct.id_condicion) formData.append('id_condicion', String(oProduct.id_condicion));
-                    if (oProduct.id_serie) formData.append('id_serie', String(oProduct.id_serie));
+                    // Lista de campos a agregar dinámicamente
+                    const campos = [
+                        'nombre',
+                        'numero_parte',
+                        'descripcion',
+                        'revision',
+                        'ubicacion',
+                        'comentarios',
+                        'inventario',
+                        'costo',
+                        'precio',
+                        'precio_venta',
+                        'seriales',
+                        'ebay_listing_id',
+                        'fecha_alta',
+                        'id_fabricante',
+                        'id_categoria',
+                        'id_subcategoria',
+                        'id_condicion',
+                        'id_serie',
+                    ];
+                    campos.forEach((campo) => {
+                        const valor = oProduct[campo];
+                        if (valor !== undefined && valor !== null && valor !== '') {
+                            formData.append(campo, String(valor));
+                        }
+                    });
                     formData.append('subir_woocommerce', '0');
                     formData.append('subir_ebay', '0');
 
