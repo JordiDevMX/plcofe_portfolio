@@ -58,13 +58,32 @@
                     </option>
                 </select>
             </div>
-            <!-- BUSQUEDA POR FECHAS -->
-            <flat-pickr
-                v-model="(ordersStore.getFilters as ordersFilters).rango_fechas"
-                @input="handlePageChange({ current_page: ordersStore.getCurrentPage })"
-                class="form-input"
-                :config="rangeCalendar"
-            ></flat-pickr>
+            <!-- BUSQUEDA POR FECHA DE INICIO -->
+            <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
+                <div class="custom-date-icon">
+                    <input
+                        type="date"
+                        v-model="(ordersStore.getFilters as ordersFilters).fecha_inicio"
+                        class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
+                        @change="handlePageChange({ current_page: ordersStore.getCurrentPage })"
+                        title="Fecha Inicio"
+                    />
+                    <div class="calendar-icon">📅</div>
+                </div>
+            </div>
+            <!-- BUSQUEDA POR FECHA FINAL -->
+            <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
+                <div class="custom-date-icon">
+                    <input
+                        type="date"
+                        v-model="(ordersStore.getFilters as ordersFilters).fecha_fin"
+                        class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
+                        @change="handlePageChange({ current_page: ordersStore.getCurrentPage })"
+                        title="Fecha Final"
+                    />
+                    <div class="calendar-icon">📅</div>
+                </div>
+            </div>
         </div>
 
         <!-- Tabla -->
@@ -86,6 +105,9 @@
                     class="bg-white dark:bg-black text-dark dark:text-white-dark"
                     :search="(ordersStore.getFilters as ordersFilters).nombre_cliente"
                 >
+                    <template #fecha="data">
+                        <div>{{ formatDate('Chat', data.value.fecha) }}</div>
+                    </template>
                     <template #id_tipo_moneda="data">
                         <div>{{ data.value.id_tipo_moneda === 1 ? 'Pesos' : 'Dolares' }}</div>
                     </template>
@@ -133,10 +155,6 @@
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
 
-    // INPUT DATEPICKER
-    import flatPickr from 'vue-flatpickr-component';
-    import 'flatpickr/dist/flatpickr.css';
-
     // ICONS
     import IconEdit from '@/components/icon/icon-edit.vue';
     import IconSearch from '@/components/icon/icon-search.vue';
@@ -144,14 +162,13 @@
     import IconDownload from '@/components/icon/icon-download.vue';
 
     // STORES
-    import { useAppStore } from '@/stores/index';
     import { useOrdersStore } from '@/stores/orderStore';
     import { useConceptStore } from '@/stores/conceptStore';
 
     // OTROS
     import { customSwal } from '@/mixins/generalfunctions';
     import { ordersFilters } from '@/types/orders';
-    import { formatMoney } from '@/mixins/generalfunctions';
+    import { formatMoney, formatDate } from '@/mixins/generalfunctions';
     import ModalWindow from '@/components/ModalWindow.vue';
 
     //Métodos
@@ -159,7 +176,6 @@
     const manufacturer = computed(() => conceptStore.getOrderTypes);
     const ordersStore = useOrdersStore();
     const conceptStore = useConceptStore();
-    const store = useAppStore();
     const router = useRouter();
 
     onMounted(async () => {
@@ -260,11 +276,36 @@
     const modalLoading = ref<InstanceType<typeof ModalWindow> | null>(null);
     const openModalLoading = () => modalLoading.value?.open();
     const closeModalLoading = () => modalLoading.value?.close();
-
-    // SELECTOR DE FECHAS
-    const rangeCalendar: any = ref({
-        dateFormat: 'd-m-Y',
-        mode: 'range',
-        position: store.rtlClass === 'rtl' ? 'auto right' : 'auto left',
-    });
 </script>
+
+<style lang="scss" scoped>
+    .card-body {
+        color: inherit;
+    }
+
+    /* Estilo para el contenedor del input */
+    .custom-date-icon {
+        position: relative;
+        width: 100%;
+    }
+
+    .custom-date-icon {
+        position: relative;
+        width: 100%;
+    }
+    .custom-date-icon input[type='date'] {
+        appearance: none; // oculta el icono nativo en la mayoría de navegadores
+    }
+    .custom-date-icon input[type='date']::-webkit-calendar-picker-indicator {
+        opacity: 0; // oculta el icono nativo en Chrome/Safari
+    }
+    .custom-date-icon .calendar-icon {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        font-size: 1.2rem;
+        color: #888;
+    }
+</style>
