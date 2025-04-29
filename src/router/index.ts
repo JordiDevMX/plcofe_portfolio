@@ -3,7 +3,6 @@ import appSetting from '@/app-setting';
 import { useAppStore } from '@/stores/index';
 
 import login from '../views/auth/boxed-login.vue';
-import HomeView from '../views/index.vue';
 import Productos from '@/views/products/Productos.vue';
 import NuevoProducto from '@/views/products/NuevoProducto.vue';
 import ListadoCompras from '@/views/products/ListadoCompras.vue';
@@ -28,19 +27,17 @@ import Clientes from '@/views/catalogs/Clientes.vue';
 
 const routes: RouteRecordRaw[] = [
     // dashboard
-    { path: '/', name: 'home', component: HomeView, meta: { requiresAuth: true } },
+    { 
+        path: '/', 
+        name: 'home', 
+        component: Productos, 
+        meta: { requiresAuth: true } 
+    },
     {
         path: '/auth/login',
         name: 'login',
         component: login,
         meta: { layout: 'auth', requiresAuth: false },
-    },
-    {
-        path: '/Productos',
-        name: 'Productos',
-
-        component: Productos,
-        meta: { requiresAuth: true },
     },
     {
         path: '/NuevoProducto',
