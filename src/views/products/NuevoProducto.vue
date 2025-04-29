@@ -77,7 +77,7 @@
                     </div>
                     <div class="mb-5">
                         <label>Revisión</label>
-                        <input type="number" class="form-input border-2" maxlength="50" min="1" v-model="oProduct.revision" />
+                        <input type="text" class="form-input border-2" v-model="oProduct.revision" />
                     </div>
                     <div class="mb-5">
                         <label>Selecciona una Condición:</label>
@@ -224,10 +224,10 @@
                     <button
                         type="submit"
                         class="btn border-none bg-primary shadow-inherit text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm"
-                        >
-                        <!-- @click.prevent="handleCreateProduct(oProduct)" -->
+                        @click.prevent="handleSaveChanges(route)"
+                    >
                         <IconSave class="mr-2" />
-                        Guardar Producto
+                        {{ sIdProducto ? 'Actualizar' : 'Guardar' }}
                     </button>
                 </div>
             </div>
@@ -284,7 +284,6 @@
     import { useProductsStore } from '@/stores/productStore';
     import { RouteLocation, useRoute, useRouter } from 'vue-router';
     import ModalWindow from '@/components/ModalWindow.vue';
-    // import type { Product } from '@/types/products';
 
     const conceptStore = useConceptStore();
     const productStore = useProductsStore();
@@ -513,7 +512,7 @@
         precio: 0,
         precio_venta: 0,
         seriales: '',
-        ebay_listing_id: 0,
+        ebay_listing_id: '',
         fecha_alta: new Date().toISOString().split('T')[0],
         imagenes: [] as ProductImgs[],
         imagen_principal: '',
@@ -542,6 +541,15 @@
                 return false;
             }
         }
+
+        // Validar que el input de imágenes no esté vacío
+        if (!oProduct.imagenes || oProduct.imagenes.length === 0) {
+            customSwal({
+                title: 'Debes agregar al menos una imagen del producto',
+                icon: 'error',
+            });
+            return false;
+        }
         return true;
     };
 
@@ -550,21 +558,34 @@
         // SOLO CONTINUA SI TODOS LOS CAMPOS OBLIGATORIOS TIENEN DATOS VALIDOS
         const response = formDataValidation();
         if (response) {
-            // SI SE ESTA EDITANDO UN PRODUCTO, HACER LO SIGUIENTE:
-            if (oModo.name === 'EditarProducto') {
-                openLoadingImgsModal();
-                const productData = {
-                    ...oProduct,
-                    imagenes: oProduct.imagenes.map((image) => image.url),
-                };
-                const response = await productStore.editProduct(idProducto as string, productData);
+            openLoadingModal();
+            try {
+                // SI SE ESTA EDITANDO UN PRODUCTO:
+                if (oModo.name === 'EditarProducto') {
+                    const productData = {
+                        ...oProduct,
+                        imagenes: oProduct.imagenes.map((image) => image.url),
+                    };
+                    await productStore.editProduct(idProducto as string, productData);
+                }
+                // SI SE ESTA CREANDO UN PRODUCTO:
+                if (oModo.name === 'NuevoProducto') {
+                    await productStore.newProduct(oProduct);
+                }
                 showActionTakenModal({
-                    title: response.message,
+                    title: `Producto ${oModo.name === 'NuevoProducto' ? 'creado' : 'editado'} con éxito`,
+                    icon: 'success',
                 });
-                closeLoadingImgsModal();
+                // REGRESA AL USUARIO A LA PAGINA PRODUCTOS
+                router.push('/productos');
+            } catch (error: any) {
+                customSwal({
+                    title: error?.data?.message || 'Ocurrió un error al guardar el producto',
+                    icon: 'error',
+                });
+            } finally {
+                closeLoadingModal();
             }
-            // REGRESA AL USUARIO A LA PAGINA PRODUCTOS
-            router.push('/productos');
         }
     }
 
@@ -582,7 +603,7 @@
         oProduct.id_serie = data?.id_serie || null;
         oProduct.sku = data?.sku || '';
         oProduct.descripcion = data?.descripcion || '';
-        oProduct.revision = data?.revision || null;
+        oProduct.revision = data?.revision || '';
         oProduct.ubicacion = data?.ubicacion || '';
         oProduct.comentarios = data?.comentarios || '';
         oProduct.inventario = data?.inventario || null;
@@ -590,12 +611,11 @@
         oProduct.precio = data?.precio || null;
         oProduct.precio_venta = data?.precio_venta || null;
         oProduct.seriales = data?.seriales || '';
-        oProduct.ebay_listing_id = data?.ebay_listing_id || null;
+        oProduct.ebay_listing_id = data?.ebay_listing_id || '';
         oProduct.fecha_alta = data?.fecha_alta || '';
         oProduct.imagenes = data?.imagenes || [];
         oProduct.imagen_principal = data?.imagen_principal || '';
     };
-
 </script>
 
 <style scoped>
