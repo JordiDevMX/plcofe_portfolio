@@ -53,9 +53,9 @@
                         <Popper :placement="store.rtlClass === 'rtl' ? 'bottom-end' : 'bottom-start'" offsetDistance="8" class="!block">
                             <button class="relative group block">
                                 <img
-                                    class="w-9 h-9 rounded-full object-cover saturate-50 group-hover:saturate-100"
-                                    src="/assets/images/user-profile.jpeg"
-                                    alt=""
+                                    class="w-9 h-9 rounded-full object-cover saturate-50 group-hover:saturate-100 dark:invert dark:brightness-200"
+                                    :src="authStore.user?.image || '/assets/images/user-profile.svg'"
+                                    alt="user-profile-picture"
                                 />
                             </button>
                             <template #content="{ close }">
@@ -63,15 +63,15 @@
                                     <li>
                                         <div class="flex items-center px-4 py-4">
                                             <div class="flex-none">
-                                                <img class="rounded-md w-10 h-10 object-cover" src="/assets/images/user-profile.jpeg" alt="" />
+                                                <img class="rounded-md w-10 h-10 object-cover dark:invert dark:brightness-200" :src="authStore.user?.image || '/assets/images/user-profile.svg'" alt="" />
                                             </div>
                                             <div class="ltr:pl-4 rtl:pr-4 truncate">
                                                 <h4 class="text-base">
-                                                    John Doe
+                                                    {{ authStore.user?.name || 'John Doe' }}
                                                     <span class="text-xs bg-success-light rounded text-success px-1 ltr:ml-2 rtl:ml-2">Pro</span>
                                                 </h4>
                                                 <a class="text-black/60 hover:text-primary dark:text-dark-light/60 dark:hover:text-white" href="javascript:;">
-                                                    johndoe@gmail.com
+                                                    {{ authStore.user?.email || 'johndoe@gmail.com' }}
                                                 </a>
                                             </div>
                                         </div>
@@ -113,6 +113,9 @@
     import { useAppStore } from '@/stores/index';
     import { useRoute } from 'vue-router';
     import IconLaptop from '@/components/icon/icon-laptop.vue';
+    import { useAuthStore } from '@/stores/authStore';
+
+    // ICONS
     import IconLockDots from '@/components/icon/icon-lock-dots.vue';
     import IconLogout from '@/components/icon/icon-logout.vue';
     import IconMenu from '@/components/icon/icon-menu.vue';
@@ -121,7 +124,6 @@
     import IconSun from '@/components/icon/icon-sun.vue';
     import IconUser from '@/components/icon/icon-user.vue';
     import IconXCircle from '@/components/icon/icon-x-circle.vue';
-    import { useAuthStore } from '@/stores/authStore';
 
     const store = useAppStore();
     const route = useRoute();

@@ -13,7 +13,7 @@
                 <div class="flex justify-between items-center">
                     <div class="flex items-center">
                         <div class="flex-shrink-0 relative">
-                            <img :src="`${loginUser.image_url || '/assets/images/user-profile.jpeg'}`" class="rounded-full h-12 w-12 object-cover" />
+                            <img :src="`${loginUser.image_url || '/assets/images/user-profile.svg'}`" class="rounded-full h-12 w-12 object-cover dark:invert dark:brightness-200" />
                             <!-- INDICADOR DE USUARIO ACTIVO EN PANEL-->
                             <!-- <template v-if="person.active">
                                 <div class="absolute bottom-0 ltr:right-0 rtl:left-0">
@@ -293,13 +293,12 @@
                                     <icon-menu />
                                 </button>
                                 <div class="relative flex-none">
-                                    <!-- FIXME: SE NECESITA USAR UNA IMAGEN DE USUARIO POR DEFECTO REAL -->
                                     <img
                                         :src="`${
                                             selectedUser.image_url ||
                                             'https://static.vecteezy.com/system/resources/previews/021/059/825/large_2x/chatgpt-logo-chat-gpt-icon-on-green-background-free-vector.jpg'
                                         }`"
-                                        class="rounded-full w-10 h-10 sm:h-12 sm:w-12 object-cover"
+                                        class="rounded-full w-10 h-10 sm:h-12 sm:w-12 object-cover dark:invert dark:brightness-200"
                                     />
                                     <!-- INDICADOR DE USUARIO ACTIVO EN CHAT SELECCIONADO-->
                                     <!-- <div class="absolute bottom-0 ltr:right-0 rtl:left-0">
@@ -361,8 +360,8 @@
                                                 <!-- IMAGEN DEL USUARIO O DEL BOT -->
                                                 <template v-if="chat.sender === 'user'">
                                                     <img
-                                                        :src="`${loginUser.image_url || '/assets/images/user-profile.jpeg'}`"
-                                                        class="rounded-full h-10 w-10 object-cover"
+                                                        :src="`${loginUser.image_url || '/assets/images/user-profile.svg'}`"
+                                                        class="rounded-full h-10 w-10 object-cover dark:invert dark:brightness-200"
                                                     />
                                                 </template>
                                                 <template v-if="chat.sender !== 'user'">
@@ -552,7 +551,7 @@
     const loginUser = ref({
         user_id: 0,
         name: 'Jordan Garcia',
-        image_url: '/assets/images/jordi.jpeg',
+        image_url: '/assets/images/user-profile.svg',
         designation: 'Software Developer',
     });
 
