@@ -1,23 +1,28 @@
 import { defineStore } from 'pinia';
 import authFunctions from '@/mixins/authFunction';
 import { ChatState, Chats, Bots } from '@/types/chat';
-import { ref } from 'vue';
 
 const { solicitudServidor } = authFunctions();
-const apiChat = ref(import.meta.env.VITE_API_CHAT);
+const apiChat = import.meta.env.VITE_API_CHAT;
 
 export const useChatStore = defineStore('chat', {
     state: (): ChatState => ({
         chat: [] as Chats[],
         bots: [] as Bots[],
         searchText: '',
-        url: apiChat.value,
+        url: apiChat,
         isReplying: false,
     }),
     getters: {
         getChats: (state): Chats[] => state.chat,
         getBots: (state): Bots[] => state.bots,
         getIsReplying: (state): boolean => state.isReplying,
+        chatApiUrl: () => {
+            const key = sessionStorage.getItem('x-api-message-key');
+            if (!key) throw new Error('No se encontró la API de chat');
+            return key;
+        },
+        // ...
     },
     actions: {
         async readBots(): Promise<any> {
@@ -25,6 +30,7 @@ export const useChatStore = defineStore('chat', {
                 const response = await solicitudServidor({
                     method: 'GET',
                     url: `${this.url}/bots`,
+                    headers: {'x-api-message-key': this.chatApiUrl}
                 });
                 this.bots = response;
                 return {
@@ -48,6 +54,7 @@ export const useChatStore = defineStore('chat', {
                 const response = await solicitudServidor({
                     method: 'GET',
                     url: `${this.url}/chat/${id}/messages`,
+                    headers: {'x-api-message-key': this.chatApiUrl}
                 });
                 this.chat = response;
                 this.searchText = '';
@@ -74,6 +81,7 @@ export const useChatStore = defineStore('chat', {
                     method: 'POST',
                     url: `${this.url}/chat/${id}/send`,
                     data: { message: message },
+                    headers: {'x-api-message-key': this.chatApiUrl}
                 });
                 this.isReplying = false;
 
