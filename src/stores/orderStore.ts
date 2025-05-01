@@ -55,13 +55,12 @@ export const useOrdersStore = defineStore('orders', {
         },
         async view(id: string): Promise<any> {
             const url = `ordenes/${id}/vista-previa`;
-            console.log(url);
             try {
-                const response = await solicitudServidor({
+                await solicitudServidor({
                     method: 'GET',
                     url: url,
                 });
-                console.log(response);
+
                 window.open(url, '_blank');
                 // LA API RESPONSE HABITUAL NO ESTA AQUI PORQUE PROVOCA QUE
                 // NO SE ABRA UNA NUEVA VENTANA CON LA ORDEN EN ALGUNAS OCASIONES
@@ -77,13 +76,12 @@ export const useOrdersStore = defineStore('orders', {
         },
         async download(id: string): Promise<any> {
             const url = `ordenes/${id}/pdf`;
-            console.log(url);
+
             try {
-                const response = await solicitudServidor({
+                await solicitudServidor({
                     method: 'GET',
                     url: url,
                 });
-                console.log(response);
 
                 window.open(url, '_blank');
                 return {
