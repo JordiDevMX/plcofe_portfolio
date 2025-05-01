@@ -81,7 +81,7 @@
                         @change="handlePageChange({ current_page: ordersStore.getCurrentPage })"
                         title="Fecha Final"
                     />
-                    <div class="calendar-icon">📅</div>
+                    <span class="calendar-icon">📅</span>
                 </div>
             </div>
         </div>
@@ -106,7 +106,7 @@
                     :search="(ordersStore.getFilters as ordersFilters).nombre_cliente"
                 >
                     <template #fecha="data">
-                        <div>{{ formatDate('Chat', data.value.fecha) }}</div>
+                        <div>{{ formatDate('ReporteHora', data.value.fecha) }}</div>
                     </template>
                     <template #id_tipo_moneda="data">
                         <div>{{ data.value.id_tipo_moneda === 1 ? 'Pesos' : 'Dolares' }}</div>
@@ -301,11 +301,12 @@
     }
     .custom-date-icon .calendar-icon {
         position: absolute;
-        right: 1rem;
+        right: 0.8rem;
         top: 50%;
         transform: translateY(-50%);
         pointer-events: none;
         font-size: 1.2rem;
         color: #888;
+        // padding: 2rem;
     }
 </style>

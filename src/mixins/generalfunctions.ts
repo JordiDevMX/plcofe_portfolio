@@ -57,6 +57,7 @@ export function formatDate(
         | 'Reporte'
         | 'ReporteCompras'
         | 'ReporteDia'
+        | 'ReporteHora'
         | 'DiaNombreAbrev'
         | 'DiaNombreCompleto'
         | 'Recibo'
@@ -126,6 +127,9 @@ export function formatDate(
             break;
         case 'ReporteDia':
             Fecha = MesNombreAbrev[Number(d.getMonth())] + ' ' + Dia + ', ' + d.getFullYear();
+            break;
+        case 'ReporteHora':
+            Fecha = MesNombreAbrev[Number(d.getMonth())] + ' ' + Dia + ', ' + d.getFullYear() + ', ' + Hora + ':' + Minuto + ' ' + Meridiano;
             break;
         case 'DiaNombreAbrev':
             Fecha = DiaNombreAbrev[Number(d.getDay())];
