@@ -255,7 +255,11 @@
 
                     <!-- DATOS DEL CLIENTE -->
                     <div class="row-span-1">
-                        <div class="border border-[#0d0f39] p-2 text-[#0d0f39] text-center rounded-xl uppercase my-4">Datos Cliente</div>
+                        <div
+                            class="dark:text-white-light border border-[#0d0f39] dark:border-white-dark p-2 text-[#0d0f39] text-center rounded-xl uppercase my-4"
+                        >
+                            Datos Cliente
+                        </div>
                         <div class="relative border border-white-dark/20 rounded-md flex items-center w-full shadow-sm">
                             <!-- BUSCAR AL CLIENTE -->
                             <input
