@@ -1,10 +1,8 @@
 import { defineStore } from 'pinia';
 import authFunctions from '@/mixins/authFunction';
 import { ordersData, OrderState, ordersFilters, Order } from '@/types/orders';
-import { ref } from 'vue';
 
 const { solicitudServidor } = authFunctions();
-const URLOrders = ref(import.meta.env.VITE_ORDERS);
 
 export const useOrdersStore = defineStore('orders', {
     state: (): OrderState => ({
@@ -56,14 +54,15 @@ export const useOrdersStore = defineStore('orders', {
             }
         },
         async view(id: string): Promise<any> {
-            const url = `${URLOrders.value}/${id}/vista-previa`;
+            const url = `ordenes/${id}/vista-previa`;
             try {
                 await solicitudServidor({
                     method: 'GET',
                     url: url,
                 });
+
                 window.open(url, '_blank');
-                // LA API RESPONSE HABITUAL NO ESTA AQUI PORQUE PROVOCA QUE 
+                // LA API RESPONSE HABITUAL NO ESTA AQUI PORQUE PROVOCA QUE
                 // NO SE ABRA UNA NUEVA VENTANA CON LA ORDEN EN ALGUNAS OCASIONES
             } catch (error: any) {
                 console.error(`Un error ha ocurrido: ${error}`);
@@ -76,12 +75,14 @@ export const useOrdersStore = defineStore('orders', {
             }
         },
         async download(id: string): Promise<any> {
-            const url = `${URLOrders.value}/${id}/pdf`;
+            const url = `ordenes/${id}/pdf`;
+
             try {
                 await solicitudServidor({
                     method: 'GET',
                     url: url,
                 });
+
                 window.open(url, '_blank');
                 return {
                     ok: true,
