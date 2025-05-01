@@ -255,7 +255,11 @@
 
                     <!-- DATOS DEL CLIENTE -->
                     <div class="row-span-1">
-                        <div class="border border-[#0d0f39] p-2 text-[#0d0f39] text-center rounded-xl uppercase my-4">Datos Cliente</div>
+                        <div
+                            class="dark:text-white-light border border-[#0d0f39] dark:border-white-dark p-2 text-[#0d0f39] text-center rounded-xl uppercase my-4"
+                        >
+                            Datos Cliente
+                        </div>
                         <div class="relative border border-white-dark/20 rounded-md flex items-center w-full shadow-sm">
                             <!-- BUSCAR AL CLIENTE -->
                             <input
@@ -1027,12 +1031,14 @@
     import IconTrash from '@/components/icon/icon-trash.vue';
     import IconSearch from '@/components/icon/icon-search.vue';
     import IconX from '@/components/icon/icon-x.vue';
+    import userProfileImg from '@/assets/images/generic-product.svg';
 
+    // OTROS
     import { useMeta } from '@/composables/use-meta';
     import { formatMoney, customSwal, validEmail } from '@/mixins/generalfunctions';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
-    import { computed, onMounted, popScopeId, reactive, Ref, ref } from 'vue';
+    import { computed, onMounted, reactive, Ref, ref } from 'vue';
     import ModalWindow from '@/components/ModalWindow.vue';
     import { useRoute } from 'vue-router';
     import { useRouter } from 'vue-router';
@@ -1041,8 +1047,7 @@
     import { useConceptStore } from '@/stores/conceptStore';
     import { useCartStore } from '@/stores/cartStore';
     import { useOrdersStore } from '@/stores/orderStore';
-    import NuevoProducto from './NuevoProducto.vue';
-import { Order } from '@/types/cart';
+    import { Order } from '@/types/cart';
 
     const conceptStore = useConceptStore();
     const cartStore = useCartStore();
@@ -1119,8 +1124,7 @@ import { Order } from '@/types/cart';
             });
 
         aCartProducts.value.push({
-            // FIXME: SE NECESITA UNA IMAGEN POR DEFECTO REAL
-            imagen_url: '/assets/images/user-profile.jpeg',
+            imagen_url: userProfileImg,
             precio: 0,
             numero_parte: '',
             seriales: '',
@@ -1212,10 +1216,10 @@ import { Order } from '@/types/cart';
     const formErrors = ref({
         nombre: false,
         apellido_paterno: false,
-    apellido_materno: false,
-    productos: [],
-    email_cliente: false,
-    // OTROS CAMPOS...
+        apellido_materno: false,
+        productos: [],
+        email_cliente: false,
+        // OTROS CAMPOS...
     });
 
     const validarProductosCarrito = (productos: Ref) => {
@@ -1426,7 +1430,6 @@ import { Order } from '@/types/cart';
 
     // FUNCION PRINCIPAL PARA MANEJAR EL ENVIO DEL FORMULARIO
     const handleSubmit = async (modal: string, editarOrden?: string) => {
-        
         // VALIDANDO FORMULARIO Y CARRITO
         const esValido = validarModal(modal);
         let result = { message: '', status: undefined, id_orden: editarOrden || '', id_orden_encabezado: '' };
@@ -1434,12 +1437,11 @@ import { Order } from '@/types/cart';
 
         openLoadingModal();
         try {
-            const response = editarOrden ? await cartStore.createOrEditOrder(oOrden, editarOrden) 
-            : await cartStore.createOrEditOrder(oOrden);
+            const response = editarOrden ? await cartStore.createOrEditOrder(oOrden, editarOrden) : await cartStore.createOrEditOrder(oOrden);
             result.message = response?.data?.message || `Orden ${editarOrden ? 'editada' : 'creada'} con éxito!`;
             result.status = response?.status || 200;
             result.id_orden = response?.data?.id || editarOrden;
-            result.id_orden_encabezado = response?.data?.orden?.id_orden_encabezado as string || 'id_orden_encabezado no encontrada';
+            result.id_orden_encabezado = (response?.data?.orden?.id_orden_encabezado as string) || 'id_orden_encabezado no encontrada';
         } catch (error: any) {
             result.message = error?.message || 'Error al guardar la orden';
             result.status = error?.response?.status;
@@ -1587,8 +1589,6 @@ import { Order } from '@/types/cart';
         oOrden.comentarios = response.data?.comentarios || '';
 
         // DATOS ESPECIFICOS DE LA MODAL REMISIONES
-        // FIXME: ID PAQUETERIA DEBE SER OPCIONAL PORQUE SOLO EL TIPO DE ORDEN ES 1 (REMISION)
-        // LO ESTA USANDO
         oOrden.id_paqueteria = response.data?.id_paqueteria || null;
         oOrden.numero_guia = response.data?.numero_guia || '';
 
