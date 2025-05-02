@@ -30,7 +30,7 @@ export const useChatStore = defineStore('chat', {
                 const response = await solicitudServidor({
                     method: 'GET',
                     url: `${this.url}/bots`,
-                    headers: {'x-api-message-key': this.chatApiUrl}
+                    oHeaders: { key: 'x-api-key', value: this.chatApiUrl }, // {'x-api-message-key': this.chatApiUrl}
                 });
                 this.bots = response;
                 return {
@@ -54,7 +54,7 @@ export const useChatStore = defineStore('chat', {
                 const response = await solicitudServidor({
                     method: 'GET',
                     url: `${this.url}/chat/${id}/messages`,
-                    headers: {'x-api-message-key': this.chatApiUrl}
+                    oHeaders: { key: 'x-api-key', value: this.chatApiUrl },
                 });
                 this.chat = response;
                 this.searchText = '';
@@ -81,7 +81,7 @@ export const useChatStore = defineStore('chat', {
                     method: 'POST',
                     url: `${this.url}/chat/${id}/send`,
                     data: { message: message },
-                    headers: {'x-api-message-key': this.chatApiUrl}
+                    oHeaders: { key: 'x-api-key', value: this.chatApiUrl },
                 });
                 this.isReplying = false;
 
