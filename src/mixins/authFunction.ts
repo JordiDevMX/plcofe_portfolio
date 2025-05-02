@@ -21,10 +21,13 @@ axios.defaults.withCredentials = true;
 export default function authFunctions() {
     const baseURL = ref(import.meta.env.VITE_API_ENDPOINT);
 
-    const solicitudServidor = async ({ method, url = '', data, params, oHeaders }: AxiosRequestConfig & { oHeaders?: RequestHeaders }) => {
+    const solicitudServidor = async ({ method, url = '', data, params, oHeaders, responseType }: AxiosRequestConfig & { oHeaders?: RequestHeaders }) => {
         const modalStore = useModalStore();
         const authStore = useAuthStore();
-        const headers: Record<string, string> = { 'Content-Type': 'application/json;charset=UTF-8' };
+        const headers: Record<string, string> = {};
+        if (!(data instanceof FormData)) {
+            headers['Content-Type'] = 'application/json;charset=UTF-8';
+        }
 
         if (oHeaders) {
             headers[oHeaders.key] = oHeaders.value;
@@ -38,6 +41,7 @@ export default function authFunctions() {
                 params,
                 baseURL: !url.startsWith('http') ? baseURL.value : undefined,
                 headers: Object.keys(headers).length > 0 ? headers : undefined,
+                responseType: !responseType ? 'json' : responseType, // default
                 timeout: 30000,
                 withCredentials: true,
                 withXSRFToken: true,

@@ -621,6 +621,7 @@
                         'id_subcategoria',
                         'id_condicion',
                         'id_serie',
+                        'sku',
                     ];
                     campos.forEach((campo) => {
                         const valor = oProduct[campo];
@@ -636,9 +637,9 @@
                         if (img.file) formData.append('imagenes[]', img.file);
                     });
                     // Agrega la imagen principal solo una vez (como en Insomnia)
-                    const principal = oProduct.imagenes.find(img => img.pivot?.es_principal === 1 && img.file);
+                    const principal = oProduct.imagenes.find((img) => img.pivot?.es_principal === 1 && img.file);
                     if (principal && principal.file) formData.append('imagen_principal', principal.file);
-                    
+
                     await productStore.newProduct(formData);
                 }
                 showActionTakenModal({
