@@ -32,7 +32,7 @@ export const useProductsStore = defineStore('products', {
                     url: this.url,
                     params: { ...filters },
                 });
-                this.dataProducts.products = response.data;
+                this.dataProducts.products = response;
 
                 return {
                     ok: true,
