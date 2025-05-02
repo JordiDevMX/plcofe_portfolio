@@ -13,7 +13,10 @@
                 <div class="flex justify-between items-center">
                     <div class="flex items-center">
                         <div class="flex-shrink-0 relative">
-                            <img :src="`${loginUser.image_url || '/assets/images/user-profile.svg'}`" class="rounded-full h-12 w-12 object-cover dark:invert dark:brightness-200" />
+                            <img
+                                :src="`${loginUser.image_url || '/assets/images/user-profile.svg'}`"
+                                class="rounded-full h-12 w-12 object-cover dark:invert dark:brightness-200"
+                            />
                             <!-- INDICADOR DE USUARIO ACTIVO EN PANEL-->
                             <!-- <template v-if="person.active">
                                 <div class="absolute bottom-0 ltr:right-0 rtl:left-0">
@@ -508,37 +511,18 @@
     import ModalWindow from '@/components/ModalWindow.vue';
 
     // ICONOS
-    import IconHorizontalDots from '@/components/icon/icon-horizontal-dots.vue';
-    import IconSettings from '@/components/icon/icon-settings.vue';
-    import IconHelpCircle from '@/components/icon/icon-help-circle.vue';
-    import IconLogin from '@/components/icon/icon-login.vue';
     import IconSearch from '@/components/icon/icon-search.vue';
-    import IconMessagesDot from '@/components/icon/icon-messages-dot.vue';
-    import IconPhone from '@/components/icon/icon-phone.vue';
-    import IconUserPlus from '@/components/icon/icon-user-plus.vue';
-    import IconBell from '@/components/icon/icon-bell.vue';
     import IconMenu from '@/components/icon/icon-menu.vue';
-    import IconPhoneCall from '@/components/icon/icon-phone-call.vue';
-    import IconVideo from '@/components/icon/icon-video.vue';
-    import IconCopy from '@/components/icon/icon-copy.vue';
-    import IconTrashLines from '@/components/icon/icon-trash-lines.vue';
-    import IconShare from '@/components/icon/icon-share.vue';
-    import IconMoodSmile from '@/components/icon/icon-mood-smile.vue';
     import IconSend from '@/components/icon/icon-send.vue';
     import IconMicrophoneOff from '@/components/icon/icon-microphone-off.vue';
     import IconDownload from '@/components/icon/icon-download.vue';
     import IconCamera from '@/components/icon/icon-camera.vue';
     import IconMessage from '@/components/icon/icon-message.vue';
-    import IconGallery from '@/components/icon/icon-gallery.vue';
-    import IconFile from '@/components/icon/icon-file.vue';
-    import IconGlobe from '@/components/icon/icon-globe.vue';
-    import IconTrendingUp from '@/components/icon/icon-trending-up.vue';
-    import IconBolt from '@/components/icon/icon-bolt.vue';
-    import IconCaretDown from '@/components/icon/icon-caret-down.vue';
 
     // STORES
     import { useAppStore } from '@/stores/index';
     import { useChatStore } from '@/stores/chatStore';
+    import { useAuthStore } from '@/stores/authStore';
     import { Bots, Chats } from '@/types/chat';
     import router from '@/router';
 
@@ -546,13 +530,14 @@
 
     const store = useAppStore();
     const chatStore = useChatStore();
+    const authStore = useAuthStore();
     const isShowUserChat = ref(false);
     const isShowChatMenu = ref(false);
     const loginUser = ref({
-        user_id: 0,
-        name: 'Jordan Garcia',
+        user_id: authStore.user.id || 0,
+        name: authStore.user.name || 'Jordan Garcia',
         image_url: '/assets/images/user-profile.svg',
-        designation: 'Software Developer',
+        designation: 'Secretario',
     });
 
     // INDICADOR DE CARGA DE CHAT

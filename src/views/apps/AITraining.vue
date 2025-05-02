@@ -45,7 +45,7 @@
                                 />
                                 <div class="text-center">
                                     <!-- IMAGEN DE SUBIDA POR DEFECTO -->
-                                    <img src="/public/assets/images/file-preview.svg" alt="" />
+                                    <img src="/assets/images/file-preview.svg" alt="" />
                                     <!-- TEXTO INDICATIVO -->
                                     <div class="mt-4 flex text-sm text-gray-600 dark:text-gray-400 justify-center">
                                         <label class="relative cursor-pointer rounded-md font-medium text-primary hover:text-primary-dark">
