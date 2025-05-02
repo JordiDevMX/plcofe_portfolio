@@ -31,7 +31,11 @@
                         <li class="nav-item">
                             <ul>
                                 <li class="nav-item">
-                                    <router-link to="/productos" class="group" @click="toggleMobileMenu">
+                                    <router-link
+                                        to="/productos"
+                                        :class="{ active: activeDropdown === 'productos' }"
+                                        @click="() => handleMenuClick('productos')"
+                                    >
                                         <div class="flex items-center">
                                             <icon-menu-invoice class="group-hover:!text-primary shrink-0" />
 
@@ -47,7 +51,7 @@
                                         type="button"
                                         class="nav-link group w-full"
                                         :class="{ active: activeDropdown === 'ordenes' }"
-                                        @click="toggleDropdown('ordenes')"
+                                        @click="() => handleMenuClick(activeDropdown === 'ordenes' ? null : 'ordenes')"
                                     >
                                         <div class="flex items-center">
                                             <IconMenuForms class="group-hover:!text-primary shrink-0" />
@@ -61,10 +65,10 @@
                                     <vue-collapsible :isOpen="activeDropdown === 'ordenes'">
                                         <ul class="sub-menu text-gray-500">
                                             <li>
-                                                <router-link to="/Ordenes" @click="toggleMobileMenu">{{ $t('orders/budget') }}</router-link>
+                                                <router-link to="/Ordenes" @click="() => handleMenuClick('ordenes')">{{ $t('orders/budget') }}</router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/OrdenesEspeciales" @click="toggleMobileMenu">
+                                                <router-link to="/OrdenesEspeciales" @click="() => handleMenuClick('ordenes')">
                                                     {{ $t('special_orders') }}
                                                 </router-link>
                                             </li>
@@ -78,7 +82,7 @@
                                         type="button"
                                         class="nav-link group w-full"
                                         :class="{ active: activeDropdown === 'catalogos' }"
-                                        @click="toggleDropdown('catalogos')"
+                                        @click="() => handleMenuClick(activeDropdown === 'catalogos' ? null : 'catalogos')"
                                     >
                                         <div class="flex items-center">
                                             <IconMenuDocumentation class="group-hover:!text-primary shrink-0" />
@@ -92,45 +96,45 @@
                                     <vue-collapsible :isOpen="activeDropdown === 'catalogos'">
                                         <ul class="sub-menu text-gray-500">
                                             <li>
-                                                <router-link to="/Catalog/Categorias" @click="toggleMobileMenu">Categorías</router-link>
+                                                <router-link to="/Catalog/Categorias" @click="() => handleMenuClick('catalogos')">Categorías</router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/Catalog/Conditions" @click="toggleMobileMenu">
+                                                <router-link to="/Catalog/Conditions" @click="() => handleMenuClick('catalogos')">
                                                     {{ $t('conditions') }}
                                                 </router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/Catalog/Manufacturer" @click="toggleMobileMenu">
+                                                <router-link to="/Catalog/Manufacturer" @click="() => handleMenuClick('catalogos')">
                                                     {{ $t('manufacturers') }}
                                                 </router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/Catalog/Series" @click="toggleMobileMenu">
+                                                <router-link to="/Catalog/Series" @click="() => handleMenuClick('catalogos')">
                                                     {{ $t('series') }}
                                                 </router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/Catalog/Cdfis" @click="toggleMobileMenu">
+                                                <router-link to="/Catalog/Cdfis" @click="() => handleMenuClick('catalogos')">
                                                     {{ $t('cdfis') }}
                                                 </router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/Catalog/Order-Status" @click="toggleMobileMenu">
+                                                <router-link to="/Catalog/Order-Status" @click="() => handleMenuClick('catalogos')">
                                                     {{ $t('order_status') }}
                                                 </router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/Catalog/Subcategories" @click="toggleMobileMenu">
-                                                    {{ $t('subcategory') }}
+                                                <router-link to="/Catalog/Subcategories" @click="() => handleMenuClick('catalogos')">
+                                                    {{ $t('subcategories') }}
                                                 </router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/Catalog/Order-Types" @click="toggleMobileMenu">
+                                                <router-link to="/Catalog/Order-Types" @click="() => handleMenuClick('catalogos')">
                                                     {{ $t('order_types') }}
                                                 </router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/Catalog/Clients" @click="toggleMobileMenu">
+                                                <router-link to="/Catalog/Clients" @click="() => handleMenuClick('catalogos')">
                                                     {{ $t('clients') }}
                                                 </router-link>
                                             </li>
@@ -143,7 +147,7 @@
                                         type="button"
                                         class="nav-link group w-full"
                                         :class="{ active: activeDropdown === 'apps' }"
-                                        @click="toggleDropdown('apps')"
+                                        @click="() => handleMenuClick(activeDropdown === 'apps' ? null : 'apps')"
                                     >
                                         <div class="flex items-center">
                                             <IconMenuApps class="group-hover:!text-primary shrink-0" />
@@ -157,7 +161,7 @@
                                     <vue-collapsible :isOpen="activeDropdown === 'apps'">
                                         <ul class="sub-menu text-gray-500">
                                             <li>
-                                                <router-link to="/apps/chats" class="group" @click="toggleMobileMenu">
+                                                <router-link to="/apps/chats" class="group" @click="() => handleMenuClick('apps')">
                                                     <div class="flex items-center">
                                                         <IconChat
                                                             :class="{ '!text-primary': $route.path === '/apps/chats', 'group-hover:!text-primary': true }"
@@ -169,7 +173,7 @@
                                                 </router-link>
                                             </li>
                                             <li>
-                                                <router-link to="/Apps/AITraining" @click="toggleMobileMenu">{{ $t('ai_training') }}</router-link>
+                                                <router-link to="/Apps/AITraining" @click="() => handleMenuClick('apps')">{{ $t('ai_training') }}</router-link>
                                             </li>
                                         </ul>
                                     </vue-collapsible>
@@ -186,7 +190,6 @@
 <script lang="ts" setup>
     import { ref, onMounted } from 'vue';
     import { useRouter } from 'vue-router';
-
     import { useAppStore } from '@/stores/index';
     import VueCollapsible from 'vue-height-collapsible/vue3';
 
@@ -222,17 +225,14 @@
         activeDropdown.value = dropdownId;
     });
 
-    const toggleMobileMenu = () => {
+    const handleMenuClick = (dropdownId: string | null = null) => {
+        // Cambia el menú activo
+        if (!dropdownId) return;
+        activeDropdown.value = dropdownId;
+
+        // Cierra el sidebar en móvil si es necesario
         if (window.innerWidth < 1024) {
             store.toggleSidebar();
-        }
-    };
-
-    const toggleDropdown = (dropdownId: string) => {
-        if (activeDropdown.value === dropdownId) {
-            activeDropdown.value = null; // SI YA ESTA ABIERTO, CIERRALO
-        } else {
-            activeDropdown.value = dropdownId; // SI ESTA CERRADO, O ES OTRO, ABRELO
         }
     };
 </script>
