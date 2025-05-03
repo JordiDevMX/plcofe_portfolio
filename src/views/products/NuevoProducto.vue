@@ -297,10 +297,15 @@
     const subcategory = computed(() => conceptStore.getSubcategories);
     const condition = computed(() => conceptStore.getConditions);
 
+    // VARIABLES GENERALES PARA MANEJO DE RESPUESTAS DE API
+    let msg: string;
+    let icon: any;
+
     onMounted(async () => {
         openLoadingModal();
         // VALIDACION PARA SABER SI VOY A EDITAR
         if (route.name === 'EditarProducto') {
+            // SI SE RECIBE UN ID DE PRODUCTO, SE CARGAN LOS DATOS DEL PRODUCTO A EDITAR
             if (!sIdProducto) return console.error('No se recibio el ID del producto a editar');
             handleUpdateProduct(sIdProducto as string);
         }
@@ -392,11 +397,15 @@
                 }
 
                 customSwal({
-                    title: response.message,
+                    title: response?.data?.message || 'Imágenes subidas con éxito',
                     icon: `${response ? 'success' : 'error'}`,
                 });
-            } catch (error) {
+            } catch (error: any) {
                 console.error('Error en el proceso de carga:', error);
+                customSwal({
+                    title: error?.error || 'Error al cargar las imágenes',
+                    icon: 'error',
+                });
             } finally {
                 // VACIANDO EL CONTENIDO DE uploadImages PARA EVITAR QUE LAS IMAGENES SUBIDAS
                 // ANTES SE GUARDEN CONTINUAMENTE AHI
@@ -437,39 +446,40 @@
             thenFunction: async (result) => {
                 if (result.isConfirmed) {
                     openLoadingImgsModal();
-                    let response: any;
+                    imagenPorEliminar = oProduct.imagenes[index];
 
-                    if (index < oProduct.imagenes.length) {
-                        imagenPorEliminar = oProduct.imagenes[index];
-                        if (imagenPorEliminar.pivot.es_principal === 1) {
-                            closeLoadingImgsModal();
-                            return customSwal({
-                                title: 'No puedes eliminar la imagen principal',
-                                message: 'Convierte otra imagen en principal e intentalo de nuevo',
-                                icon: 'error',
-                            });
-                        }
-
-                        // Si la imagen aún no existe en la base de datos (id_producto == 0 o null), solo eliminar del array
-                        if (!imagenPorEliminar.id_producto) {
+                    switch (true) {
+                        // Si la imagen es principal, no se puede eliminar
+                        case index < oProduct.imagenes.length && imagenPorEliminar.pivot.es_principal === 1:
+                            if (imagenPorEliminar.pivot.es_principal === 1) {
+                                msg = 'No puedes eliminar la imagen principal. Convierte otra imagen en principal e intentalo de nuevo';
+                                icon = 'error';
+                            }
+                            break;
+                        // Si la imagen no tiene id_producto, significa que no ha sido guardada en la base de datos,
+                        case !imagenPorEliminar.id_producto:
                             oProduct.imagenes.splice(index, 1);
-                            closeLoadingImgsModal();
-                            return customSwal({
-                                title: 'Imagen eliminada',
-                                icon: 'success',
-                            });
-                        }
-
-                        // Si la imagen ya existe en la base de datos, hacer API call
-                        response = await productStore.deleteImg(imagenPorEliminar.id_producto, imagenPorEliminar.id_imagen);
-                        if (response) oProduct.imagenes.splice(index, 1);
+                            msg = 'Imagen Eliminada';
+                            icon = 'success';
+                            break;
+                        default:
+                            try {
+                                // Si la imagen ya existe en la base de datos, hacer API call
+                                const response = await productStore.deleteImg(imagenPorEliminar.id_producto, imagenPorEliminar.id_imagen);
+                                if (response.ok) oProduct.imagenes.splice(index, 1);
+                                msg = response?.data?.message || 'Imagen eliminada con éxito';
+                                icon = 'success';
+                            } catch (error: any) {
+                                msg = error?.error || 'Error al eliminar la imagen';
+                                icon = 'error';
+                            }
+                            break;
                     }
 
                     closeLoadingImgsModal();
-
                     customSwal({
-                        title: response?.data?.message || 'Imagen eliminada',
-                        icon: 'success',
+                        title: msg,
+                        icon: icon,
                     });
                 }
             },
@@ -496,10 +506,8 @@
                 showDenyButton: true,
                 thenFunction: async (result) => {
                     if (result.isConfirmed) {
-                        let msg: string;
-                        let icon: any;
-
                         openLoadingImgsModal();
+
                         switch (true) {
                             // Si la imagen ya es principal, no hacer nada
                             case imgToSet.pivot.es_principal === 1:
@@ -529,7 +537,9 @@
                                     msg = error?.message || 'Error al establecer la imagen como principal';
                                     icon = 'error';
                                 }
+                                break;
                         }
+
                         closeLoadingImgsModal();
                         customSwal({
                             title: msg,
@@ -680,7 +690,7 @@
                 router.push('/productos');
             } catch (error: any) {
                 customSwal({
-                    title: error?.data?.message || 'Ocurrió un error al guardar el producto',
+                    title: error?.error || 'Ocurrió un error al guardar el producto',
                     icon: 'error',
                 });
             } finally {
@@ -692,29 +702,36 @@
     // ----> EDITANDO PRODUCTOS <----
 
     const handleUpdateProduct = async (id: string) => {
-        const data = await productStore.readDetailedProduct(id);
-
-        oProduct.nombre = data?.nombre || '';
-        oProduct.numero_parte = data?.numero_parte || '';
-        oProduct.id_categoria = data?.id_categoria || null;
-        oProduct.id_subcategoria = data?.id_subcategoria || null;
-        oProduct.id_fabricante = data?.id_fabricante || null;
-        oProduct.id_condicion = data?.id_condicion || null;
-        oProduct.id_serie = data?.id_serie || null;
-        oProduct.sku = data?.sku || '';
-        oProduct.descripcion = data?.descripcion || '';
-        oProduct.revision = data?.revision || '';
-        oProduct.ubicacion = data?.ubicacion || '';
-        oProduct.comentarios = data?.comentarios || '';
-        oProduct.inventario = data?.inventario || null;
-        oProduct.costo = data?.costo || null;
-        oProduct.precio = data?.precio || null;
-        oProduct.precio_venta = data?.precio_venta || null;
-        oProduct.seriales = data?.seriales || '';
-        oProduct.ebay_listing_id = data?.ebay_listing_id || '';
-        oProduct.fecha_alta = data?.fecha_alta || '';
-        oProduct.imagenes = data?.imagenes || [];
-        oProduct.imagen_principal = data?.imagen_principal || '';
+        try {
+            const response = await productStore.readDetailedProduct(id);
+            oProduct.nombre = response?.data?.nombre || '';
+            oProduct.numero_parte = response?.data?.numero_parte || '';
+            oProduct.id_categoria = response?.data?.id_categoria || null;
+            oProduct.id_subcategoria = response?.data?.id_subcategoria || null;
+            oProduct.id_fabricante = response?.data?.id_fabricante || null;
+            oProduct.id_condicion = response?.data?.id_condicion || null;
+            oProduct.id_serie = response?.data?.id_serie || null;
+            oProduct.sku = response?.data?.sku || '';
+            oProduct.descripcion = response?.data?.descripcion || '';
+            oProduct.revision = response?.data?.revision || '';
+            oProduct.ubicacion = response?.data?.ubicacion || '';
+            oProduct.comentarios = response?.data?.comentarios || '';
+            oProduct.inventario = response?.data?.inventario || null;
+            oProduct.costo = response?.data?.costo || null;
+            oProduct.precio = response?.data?.precio || null;
+            oProduct.precio_venta = response?.data?.precio_venta || null;
+            oProduct.seriales = response?.data?.seriales || '';
+            oProduct.ebay_listing_id = response?.data?.ebay_listing_id || '';
+            oProduct.fecha_alta = response?.data?.fecha_alta || '';
+            oProduct.imagenes = response?.data?.imagenes || [];
+            oProduct.imagen_principal = response?.data?.imagen_principal || '';
+        } catch (error: any) {
+            console.error('Error al obtener los datos del producto:', error);
+            customSwal({
+                title: error?.error || 'Error al obtener los datos del producto',
+                icon: 'error',
+            });
+        }
     };
 </script>
 
