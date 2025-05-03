@@ -20,10 +20,10 @@ export interface Order {
     // DATOS DEL CARRITO
     cantidad: number;
     detalles: Array<detalles>;
-    
+
     // DATOS DEL CLIENTE
     id_cliente: number;
-    enviar_confirmacion_email: boolean;
+    enviar_correo: boolean;
     nombre: string;
     apellido_paterno: string;
     apellido_materno: string;
@@ -50,19 +50,18 @@ export interface Order {
     id_estado_orden: number;
     fecha_entrega: string;
     fecha: string;
-    
+
     // DATOS ESPECIFICOS DE LA ORDEN REMISION
     id_paqueteria: number | null;
     numero_guia: string;
-    
+
     // DATOS ESPECIFICOS DE LA ORDEN COTIZACION
     terminos_pago: string;
     terminos_entrega: string;
-    
+
     // DATOS ESPECIFICOS DE LA ORDEN ESPECIAL
     id_tipo_orden: number;
     orden_especial: boolean;
-    
 }
 
 export interface detalles {

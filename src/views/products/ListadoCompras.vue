@@ -277,7 +277,7 @@
                             <div class="flex my-2">
                                 <div class="flex items-center text-center mr-4">
                                     <input
-                                        v-model="oOrden.enviar_confirmacion_email"
+                                        v-model="oOrden.enviar_correo"
                                         type="radio"
                                         name="send-email-confirmation"
                                         id="send-email-yes"
@@ -288,7 +288,7 @@
                                 </div>
                                 <div class="flex items-center text-center">
                                     <input
-                                        v-model="oOrden.enviar_confirmacion_email"
+                                        v-model="oOrden.enviar_correo"
                                         type="radio"
                                         id="send-email-no"
                                         name="send-email-confirmation"
@@ -1521,7 +1521,7 @@
         aCartProducts.value = [];
         cartStore.cartProducts = [];
         // DATOS ADICIONALES DEL CLIENTE (DATOS DE LA FORM)
-        oOrden.enviar_confirmacion_email = false;
+        oOrden.enviar_correo = false;
         oOrden.nombre = '';
         oOrden.apellido_paterno = '';
         oOrden.apellido_materno = '';
@@ -1557,7 +1557,7 @@
         oOrden.detalles = response.data?.detalles || [];
 
         // DATOS DEL CLIENTE
-        oOrden.enviar_confirmacion_email = response.data?.cliente.enviar_confirmacion_email || false;
+        oOrden.enviar_correo = response.data?.cliente.enviar_correo ? true : false;
         oOrden.nombre = response.data?.cliente.nombre || '';
         oOrden.apellido_paterno = response.data?.cliente.apellido_paterno || '';
         oOrden.apellido_materno = response.data?.cliente.apellido_materno || '';
