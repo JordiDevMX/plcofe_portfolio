@@ -4,7 +4,7 @@
             <router-link to="/productos" class="color-blue_plcco hover:underline">Productos</router-link>
         </li>
         <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2">
-            <span>Nuevo Producto</span>
+            <span>{{ route.name === 'EditarProducto' ? 'Editar Producto' : 'Nuevo Producto' }}</span>
         </li>
     </ul>
 
