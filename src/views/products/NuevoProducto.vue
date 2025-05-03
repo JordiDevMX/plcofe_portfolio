@@ -1,7 +1,7 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <router-link to="/productos" class="color-blue_plcco hover:underline">Productos</router-link>
+            <router-link to="/productos" class="text-primary hover:underline">Productos</router-link>
         </li>
         <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2">
             <span>{{ route.name === 'EditarProducto' ? 'Editar Producto' : 'Nuevo Producto' }}</span>
