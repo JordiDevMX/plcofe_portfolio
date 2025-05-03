@@ -511,7 +511,7 @@
                                         id="USD"
                                         type="radio"
                                         class="form-radio border-2 dark:border-gray-700 focus:bg-primary-light dark:focus:bg-primary"
-                                        :value="1"
+                                        :value="2"
                                         required
                                     />
                                     <label for="USD" class="mt-1 cursor-pointer text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Dólar</label>
@@ -522,7 +522,7 @@
                                         id="MXN"
                                         type="radio"
                                         class="form-radio border-2 dark:border-gray-700 focus:bg-primary-light dark:focus:bg-primary"
-                                        :value="2"
+                                        :value="1"
                                         required
                                     />
                                     <label for="MXN" class="mt-1 cursor-pointer text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Pesos</label>
@@ -718,7 +718,7 @@
                                             id="USD"
                                             type="radio"
                                             class="form-radio border-2 dark:border-gray-700 focus:bg-primary-light dark:focus:bg-primary"
-                                            :value="1"
+                                            :value="2"
                                             required
                                         />
                                         <label for="USD" class="mt-1 cursor-pointer text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Dólar</label>
@@ -729,7 +729,7 @@
                                             id="MXN"
                                             type="radio"
                                             class="form-radio border-2 dark:border-gray-700 focus:bg-primary-light dark:focus:bg-primary"
-                                            :value="2"
+                                            :value="1"
                                             required
                                         />
                                         <label for="MXN" class="mt-1 cursor-pointer text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Pesos</label>
@@ -902,7 +902,7 @@
                                             id="USD"
                                             type="radio"
                                             class="form-radio border-2 dark:border-gray-700 focus:bg-primary-light dark:focus:bg-primary"
-                                            :value="1"
+                                            :value="2"
                                             required
                                         />
                                         <label for="USD" class="mt-1 cursor-pointer text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Dólar</label>
@@ -913,7 +913,7 @@
                                             id="MXN"
                                             type="radio"
                                             class="form-radio border-2 dark:border-gray-700 focus:bg-primary-light dark:focus:bg-primary"
-                                            :value="2"
+                                            :value="1"
                                             required
                                         />
                                         <label for="MXN" class="mt-1 cursor-pointer text-dark dark:text-white-dark ml-2 text-sm sm:text-base">Pesos</label>

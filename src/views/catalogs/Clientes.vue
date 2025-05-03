@@ -26,7 +26,7 @@
                                 type="text"
                                 placeholder="Buscar por nombre"
                                 class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
-                                v-model="(clientsStore.getFilters as clientsFilters).nombre"
+                                v-model="(clientsStore.getFilters as clientsFilters).nombre_completo"
                                 @keyup.enter="handlePageChange({ current_page: clientsStore.getCurrentPage })"
                             />
                             <button
@@ -45,7 +45,7 @@
                                 type="text"
                                 placeholder="Buscar por email"
                                 class="form-input border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
-                                v-model="(clientsStore.getFilters as clientsFilters).email"
+                                v-model="(clientsStore.getFilters as clientsFilters).correo_electronico"
                                 @keyup.enter="handlePageChange({ current_page: clientsStore.getCurrentPage })"
                             />
                             <button
@@ -86,22 +86,34 @@
                         <!-- Row 1: Nombre y Apellidos -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                             <div>
-                                <label class="block text-sm sm:text-base mb-1">Nombre <span class="text-red-500">(requerido)</span></label>
+                                <label class="block text-sm sm:text-base mb-1">
+                                    Nombre
+                                    <span class="text-red-500">(requerido)</span>
+                                </label>
                                 <input v-model="oStateModal.nombre" type="text" class="form-input ..." required autocomplete="given-name" />
                             </div>
                             <div>
-                                <label class="block text-sm sm:text-base mb-1">Apellido Paterno <span class="text-red-500">(requerido)</span></label>
+                                <label class="block text-sm sm:text-base mb-1">
+                                    Apellido Paterno
+                                    <span class="text-red-500">(requerido)</span>
+                                </label>
                                 <input v-model="oStateModal.apellido_paterno" type="text" class="form-input ..." required autocomplete="family-name" />
                             </div>
                             <div>
-                                <label class="block text-sm sm:text-base mb-1">Apellido Materno <span class="text-red-500">(requerido)</span></label>
+                                <label class="block text-sm sm:text-base mb-1">
+                                    Apellido Materno
+                                    <span class="text-red-500">(requerido)</span>
+                                </label>
                                 <input v-model="oStateModal.apellido_materno" type="text" class="form-input ..." required autocomplete="additional-name" />
                             </div>
                         </div>
                         <!-- Row 2: Correo y Teléfono -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                             <div>
-                                <label class="block text-sm sm:text-base mb-1">Correo electrónico <span class="text-red-500">(requerido)</span></label>
+                                <label class="block text-sm sm:text-base mb-1">
+                                    Correo electrónico
+                                    <span class="text-red-500">(requerido)</span>
+                                </label>
                                 <input v-model="oStateModal.correo_electronico" type="email" class="form-input ..." required autocomplete="email" />
                             </div>
                             <div>
@@ -243,7 +255,7 @@
                     :rowClass="getRowClass"
                     skin=""
                     class="bg-white dark:bg-black text-dark dark:text-white-dark"
-                    :search="(clientsStore.getFilters as clientsFilters).nombre"
+                    :search="(clientsStore.getFilters as clientsFilters).nombre_completo"
                 >
                     <template #acciones="data">
                         <div class="flex justify-end gap-4 w-full">
@@ -284,7 +296,7 @@
     import ModalWindow from '@/components/ModalWindow.vue';
     import router from '@/router';
     import type { clients } from '@/types/clients';
-    
+
     // VARIABLES
     const clientsStore = useClientStore();
 
@@ -295,14 +307,12 @@
     const cols =
         ref([
             { field: 'nombre', title: 'Nombre' },
-            { field: 'apellidos', title: 'Apellidos',
-              formatter: (row: any) => `${row.apellido_paterno || ''} ${row.apellido_materno || ''}`.trim() },
+            { field: 'apellidos', title: 'Apellidos', formatter: (row: any) => `${row.apellido_paterno || ''} ${row.apellido_materno || ''}`.trim() },
             { field: 'empresa', title: 'Empresa' },
             { field: 'correo_electronico', title: 'Correo Electrónico' },
             { field: 'telefono', title: 'Teléfono' },
             { field: 'acciones', title: 'Acciones', headerClass: 'text-right justify-end w-full pr-4' },
         ]) || [];
-
 
     // ASIGNA LAS SIGUIENTES CLASES A TODAS LAS ROWS QUE RECIBA DINAMICAMENTE
     const getRowClass = (row: any) => 'hover:bg-white-light/40 dark:hover:bg-dark/40 transition';
@@ -338,16 +348,20 @@
      * @param data Un objeto con la propiedad `current_page`, que indica la página actual seleccionada.
      * @returns void
      */
-    const handlePageChange = async (data: { current_page: number }): Promise<void> => {
-        try {
-            // Actualizar el número de página en los filtros del store
-            clientsStore.filters.page = data.current_page;
-
-            // Obtener los datos del servidor usando los filtros actualizados
-            await clientsStore.read();
-        } catch (error) {
-            console.error(`Un error ha ocurrido al cambiar de página: ${error}`);
+    let debounceTimer: number | null = null;
+    const handlePageChange = (data: { current_page: number }): void => {
+        if (debounceTimer) {
+            clearTimeout(debounceTimer);
         }
+
+        debounceTimer = setTimeout(async () => {
+            try {
+                clientsStore.filters.page = data.current_page;
+                await clientsStore.read();
+            } catch (error) {
+                console.error(`Un error ha ocurrido al cambiar de página: ${error}`);
+            }
+        }, 500);
     };
 
     // ----> MODALES <----
@@ -395,7 +409,7 @@
         oStateModal.id_cliente = 0;
         oStateModal.nombre = '';
         oStateModal.apellido_paterno = '';
-        oStateModal.apellido_materno =  '';
+        oStateModal.apellido_materno = '';
         oStateModal.correo_electronico = '';
         oStateModal.empresa = '';
         oStateModal.direccion1 = '';
@@ -475,11 +489,8 @@
         }
 
         closeModal();
-        const response =
-            oStateModal.modo === 'editar'
-                ? await clientsStore.edit(oStateModal, oStateModal.id_cliente)
-                : await clientsStore.addNew(oStateModal);
-                
+        const response = oStateModal.modo === 'editar' ? await clientsStore.edit(oStateModal, oStateModal.id_cliente) : await clientsStore.addNew(oStateModal);
+
         showActionTakenModal({ title: response.message || `Cliente ${oStateModal.modo === 'editar' ? 'editado' : 'agregado'} correctamente` });
         clientsStore.read();
         cleanModal();

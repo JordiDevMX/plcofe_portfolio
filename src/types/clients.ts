@@ -1,11 +1,11 @@
-export interface clientsState{
+export interface clientsState {
     clients: clientsData;
     filters: clientsFilters;
     isLoading: boolean;
     url: string;
 }
 
-export interface clientsData{
+export interface clientsData {
     current_page: number;
     from: number;
     to: number;
@@ -15,10 +15,10 @@ export interface clientsData{
     data: clients[];
 }
 
-export interface clientsFilters{
-    nombre: string;
+export interface clientsFilters {
+    nombre_completo: string;
     empresa: string;
-    email: string;
+    correo_electronico: string;
     page: number;
     per_page: number;
 }

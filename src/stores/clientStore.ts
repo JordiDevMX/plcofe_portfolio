@@ -7,7 +7,7 @@ export const useClientStore = defineStore('clients', {
     state: (): clientsState => ({
         clients: {} as clientsData,
         filters: {
-            nombre: '',
+            nombre_completo: '',
             page: 1,
         } as clientsFilters,
         isLoading: true,
