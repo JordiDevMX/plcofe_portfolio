@@ -26,9 +26,10 @@ export interface Order {
 }
 
 export interface OrderState {
-    orders: ordersData; 
+    orders: ordersData;
     filters: ordersFilters;
     isLoading: boolean;
+    url: string;
 }
 export interface ordersData {
     current_page: number;

@@ -17,6 +17,7 @@ export const useOrdersStore = defineStore('orders', {
             fecha_fin: '2025-01-01',
         } as ordersFilters,
         isLoading: true,
+        url: import.meta.env.VITE_API_ENDPOINT,
     }),
     getters: {
         getAll: (state): Order[] => state.orders.data,
@@ -55,51 +56,12 @@ export const useOrdersStore = defineStore('orders', {
             }
         },
         async view(id: string): Promise<any> {
-            const url = `ordenes/${id}/vista-previa`;
-            try {
-                await solicitudServidor({
-                    method: 'GET',
-                    url: url,
-                });
-
-                window.open(url, '_blank');
-                // LA API RESPONSE HABITUAL NO ESTA AQUI PORQUE PROVOCA QUE
-                // NO SE ABRA UNA NUEVA VENTANA CON LA ORDEN EN ALGUNAS OCASIONES
-            } catch (error: any) {
-                console.error(`Un error ha ocurrido: ${error}`);
-                throw {
-                    ok: false,
-                    status: error?.response?.status,
-                    data: error?.response?.data,
-                    error: error?.response?.data?.message || 'Error al abrir el PDF',
-                };
-            }
+            if (!id) return;
+            window.open(`${this.url}/ordenes/${id}/vista-previa`, '_blank');
         },
         async download(id: string): Promise<any> {
-            const url = `ordenes/${id}/pdf`;
-
-            try {
-                await solicitudServidor({
-                    method: 'GET',
-                    url: url,
-                });
-
-                window.open(url, '_blank');
-                return {
-                    ok: true,
-                    status: 200,
-                    data: null,
-                    error: null,
-                };
-            } catch (error: any) {
-                console.error(`Un error ha ocurrido: ${error}`);
-                throw {
-                    ok: false,
-                    status: error?.response?.status,
-                    data: error?.response?.data,
-                    error: error?.response?.data?.message || 'Error al descargar el PDF',
-                };
-            }
+            if (!id) return;
+            window.open(`${this.url}/ordenes/${id}/pdf`, '_blank');
         },
     },
 });
