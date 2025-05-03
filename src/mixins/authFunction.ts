@@ -6,6 +6,7 @@ import { customSwal } from '@/mixins/generalfunctions';
 import { RequestHeaders, ErrorResponse } from '@/types/common';
 
 axios.defaults.withCredentials = true;
+axios.defaults.timeout = 60000;
 /**
  * Returns an object with a single function, `solicitudServidor`, which makes an asynchronous HTTP request using axios.
  * The function takes an object with the following properties: `method`, `url`, `data`, `params`, and `oHeaders`.

@@ -282,7 +282,7 @@
                                         name="send-email-confirmation"
                                         id="send-email-yes"
                                         class="mr-2 h-4 w-4"
-                                        value="true"
+                                        :value="true"
                                     />
                                     <p for="send-email-yes">Sí</p>
                                 </div>
@@ -293,7 +293,7 @@
                                         id="send-email-no"
                                         name="send-email-confirmation"
                                         class="mr-2 h-4 w-4"
-                                        value="false"
+                                        :value="false"
                                     />
                                     <p for="send-email-no">No</p>
                                 </div>
@@ -331,12 +331,12 @@
                                 required
                             />
                             <input
-                                v-model="oOrden.email_cliente"
+                                v-model="oOrden.correo_electronico"
                                 type="email"
                                 id="email"
                                 name="email"
                                 autocomplete="email"
-                                :class="{ 'border-red-500 border-2': formErrors.email_cliente, 'form-input border-2 mb-2': true }"
+                                :class="{ 'border-red-500 border-2': formErrors.correo_electronico, 'form-input border-2 mb-2': true }"
                                 placeholder="Correo Electrónico..."
                                 required
                             />
@@ -1218,7 +1218,7 @@
         apellido_paterno: false,
         apellido_materno: false,
         productos: [],
-        email_cliente: false,
+        correo_electronico: false,
         // OTROS CAMPOS...
     });
 
@@ -1413,9 +1413,9 @@
                 sValidationErrorMsg = 'Ingresa el nombre del cliente';
                 formErrors.value.nombre = true;
                 break;
-            case !validEmail(oOrden.email_cliente):
+            case !validEmail(oOrden.correo_electronico):
                 sValidationErrorMsg = 'El correo electrónico ingresado no es válido';
-                formErrors.value.email_cliente = true;
+                formErrors.value.correo_electronico = true;
                 break;
         }
         if (sValidationErrorMsg) {
@@ -1521,11 +1521,11 @@
         aCartProducts.value = [];
         cartStore.cartProducts = [];
         // DATOS ADICIONALES DEL CLIENTE (DATOS DE LA FORM)
-        oOrden.enviar_correo = 0;
+        oOrden.enviar_correo = false;
         oOrden.nombre = '';
         oOrden.apellido_paterno = '';
         oOrden.apellido_materno = '';
-        oOrden.email_cliente = '';
+        oOrden.correo_electronico = '';
         oOrden.direccion1 = '';
         oOrden.direccion2 = '';
         oOrden.telefono = '';
@@ -1557,11 +1557,11 @@
         oOrden.detalles = response.data?.detalles || [];
 
         // DATOS DEL CLIENTE
-        oOrden.enviar_correo = response.data?.cliente.enviar_correo ? 1 : 0;
+        oOrden.enviar_correo = response.data?.cliente.enviar_correo ? true : false;
         oOrden.nombre = response.data?.cliente.nombre || '';
         oOrden.apellido_paterno = response.data?.cliente.apellido_paterno || '';
         oOrden.apellido_materno = response.data?.cliente.apellido_materno || '';
-        oOrden.email_cliente = response.data?.cliente.correo_electronico || '';
+        oOrden.correo_electronico = response.data?.cliente.correo_electronico || '';
         oOrden.direccion1 = response.data?.cliente.direccion1 || '';
         oOrden.direccion2 = response.data?.cliente.direccion2 || '';
         oOrden.telefono = response.data?.cliente.telefono || '';
