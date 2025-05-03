@@ -17,6 +17,11 @@ export const useAITrainingStore = defineStore('aitraining', {
         getBotsFiles: (state): BotsFiles[] => state.botsFiles,
         getBotsKnowledgeFilters: (state): BotsKnowledgeFilters => state.botsKnowledgeFilters,
         getFiles: (state): BotsFiles[] => state.botsFiles.filter((file) => file.bot_id === state.botsKnowledgeFilters.bot_id),
+        getChatApiUrl: () => {
+            const key = sessionStorage.getItem('x-api-message-key');
+            if (!key) throw new Error('No se encontró la API de chat');
+            return key;
+        },
     },
 
     actions: {
@@ -26,6 +31,7 @@ export const useAITrainingStore = defineStore('aitraining', {
                     method: 'GET',
                     url: `${this.url}/${botId}/files`,
                     params: { ...this.botsKnowledgeFilters },
+                    oHeaders: { key: 'x-api-key', value: this.getChatApiUrl },
                 });
                 this.botsFiles = response;
                 return {
@@ -52,6 +58,7 @@ export const useAITrainingStore = defineStore('aitraining', {
                     method: 'POST',
                     url: `${this.url}/${botId}/upload`,
                     data: formFile,
+                    oHeaders: { key: 'x-api-key', value: this.getChatApiUrl },
                 });
                 this.botsFiles = response;
                 return {
@@ -66,7 +73,7 @@ export const useAITrainingStore = defineStore('aitraining', {
                     ok: false,
                     status: error?.response?.status,
                     data: error?.response?.data,
-                    error: error?.response?.data?.message || 'Error al subir el archivo'
+                    error: error?.response?.data?.message || 'Error al subir el archivo',
                 };
             }
         },
@@ -75,6 +82,7 @@ export const useAITrainingStore = defineStore('aitraining', {
                 const response = await solicitudServidor({
                     method: 'DELETE',
                     url: `${this.url}/${botId}/files/${fileId}`,
+                    oHeaders: { key: 'x-api-key', value: this.getChatApiUrl },
                 });
                 this.botsFiles = response;
                 return {
