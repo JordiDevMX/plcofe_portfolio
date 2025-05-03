@@ -1521,7 +1521,7 @@
         aCartProducts.value = [];
         cartStore.cartProducts = [];
         // DATOS ADICIONALES DEL CLIENTE (DATOS DE LA FORM)
-        oOrden.enviar_correo = false;
+        oOrden.enviar_correo = 0;
         oOrden.nombre = '';
         oOrden.apellido_paterno = '';
         oOrden.apellido_materno = '';
@@ -1557,7 +1557,7 @@
         oOrden.detalles = response.data?.detalles || [];
 
         // DATOS DEL CLIENTE
-        oOrden.enviar_correo = response.data?.cliente.enviar_correo ? true : false;
+        oOrden.enviar_correo = response.data?.cliente.enviar_correo ? 1 : 0;
         oOrden.nombre = response.data?.cliente.nombre || '';
         oOrden.apellido_paterno = response.data?.cliente.apellido_paterno || '';
         oOrden.apellido_materno = response.data?.cliente.apellido_materno || '';

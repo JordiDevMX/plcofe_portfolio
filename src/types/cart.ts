@@ -23,7 +23,7 @@ export interface Order {
 
     // DATOS DEL CLIENTE
     id_cliente: number;
-    enviar_correo: boolean;
+    enviar_correo: number;
     nombre: string;
     apellido_paterno: string;
     apellido_materno: string;
