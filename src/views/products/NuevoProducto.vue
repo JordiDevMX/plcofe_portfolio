@@ -4,7 +4,7 @@
             <router-link to="/productos" class="color-blue_plcco hover:underline">Productos</router-link>
         </li>
         <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2">
-            <span>Nuevo Producto</span>
+            <span>{{ route.name === 'EditarProducto' ? 'Editar Producto' : 'Nuevo Producto' }}</span>
         </li>
     </ul>
 
@@ -496,14 +496,44 @@
                 showDenyButton: true,
                 thenFunction: async (result) => {
                     if (result.isConfirmed) {
-                        openLoadingImgsModal();
-                        const response = await productStore.setMainImg(imgToSet.id_producto, imgToSet.id_imagen);
+                        let msg: string;
+                        let icon: any;
 
-                        if (response) await handleUpdateProduct(sIdProducto);
+                        openLoadingImgsModal();
+                        switch (true) {
+                            // Si la imagen ya es principal, no hacer nada
+                            case imgToSet.pivot.es_principal === 1:
+                                msg = 'Esta imagen ya es la principal';
+                                icon = 'info';
+                                break;
+                            // Si la imagen no tiene id_producto, significa que no ha sido guardada en la base de datos,
+                            // asi que solo se cambia la clase
+                            case !imgToSet.id_producto:
+                                imgToSet.pivot.es_principal = 1;
+                                oProduct.imagenes.forEach((img) => {
+                                    if (img.id_imagen !== imgToSet.id_imagen) img.pivot.es_principal = 0;
+                                });
+
+                                msg = 'Imagen establecida como principal';
+                                icon = 'success';
+                                break;
+                            // Cambiar el estado de la imagen seleccionada a principal
+                            default:
+                                try {
+                                    const response = await productStore.setMainImg(imgToSet.id_producto, imgToSet.id_imagen);
+                                    if (response.ok) await handleUpdateProduct(sIdProducto);
+                                    msg = response?.data?.message || 'Imagen establecida como principal';
+                                    icon = 'success';
+                                    break;
+                                } catch (error: any) {
+                                    msg = error?.message || 'Error al establecer la imagen como principal';
+                                    icon = 'error';
+                                }
+                        }
                         closeLoadingImgsModal();
-                        showActionTakenModal({
-                            title: response.message,
-                            icon: `${response ? 'success' : 'error'}`,
+                        customSwal({
+                            title: msg,
+                            icon: icon,
                         });
                     }
                 },
