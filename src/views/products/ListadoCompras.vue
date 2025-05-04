@@ -1095,6 +1095,7 @@
             // SOLO SE EJECUTA SI SE ENCUENTRA UN ID DE ORDEN
             if (sIdOrden) await handleUpdateOrder(sIdOrden);
             clientsStore.isLoading = false;
+            vaciarModalWindow();
         } catch (error: any) {
             customSwal({
                 title: error?.error || 'Error inesperado',
@@ -1143,6 +1144,7 @@
             });
 
         aCartProducts.value.push({
+            id_producto: 1,
             imagen_url: userProfileImg,
             precio: 0,
             numero_parte: '',
@@ -1549,10 +1551,7 @@
     // VACIANDO MODAL PARA VOLVER A USAR TODOS LOS INPUTS
     function vaciarModalWindow() {
         // DATOS DE LA MODAL WINDOW
-        oOrden.id_empresa = 0;
-        oOrden.id_idioma = 0;
         oOrden.valor_tipo_cambio = 0;
-        oOrden.id_paqueteria = null;
         oOrden.numero_guia = '';
         oOrden.id_tipo_moneda = 0;
         // sTipoMoneda.value = '';
@@ -1562,9 +1561,22 @@
         oOrden.descuento = 0;
         oOrden.terminos_pago = '';
         oOrden.terminos_entrega = '';
-        oOrden.id_cuenta_bancaria = 0;
         oOrden.comentarios = '';
         oOrden.orden_especial = false;
+
+        // asignar valores por defecto si aún no tienen valor
+        if (aEmpresas.value.length > 0 && !oOrden.id_empresa) {
+            oOrden.id_empresa = aEmpresas.value[0].id_empresa;
+        }
+        if (aIdiomas.value.length > 0 && !oOrden.id_idioma) {
+            oOrden.id_idioma = aIdiomas.value[0].id_idioma;
+        }
+        if (aPaqueterias.value.length > 0 && !oOrden.id_paqueteria) {
+            oOrden.id_paqueteria = aPaqueterias.value[0].id_paqueteria;
+        }
+        if (aCuentasBancarias.value.length > 0 && !oOrden.id_cuenta_bancaria) {
+            oOrden.id_cuenta_bancaria = aCuentasBancarias.value[0].id_cuenta_bancaria;
+        }
     }
 
     function vaciarOrden() {
