@@ -47,6 +47,8 @@ export const useConceptStore = defineStore('concept', {
     actions: {
         async readAllConcepts(): Promise<any> {
             const modalStore = useModalStore();
+            //TODO: cambiar por redis en BACKEND
+            if (this.dataConcepts.languages.length > 0) return { ok: true, status: 200, data: null, error: null };
             try {
                 const response = await solicitudServidor({
                     method: 'get',
