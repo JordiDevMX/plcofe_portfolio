@@ -68,7 +68,6 @@
                         @change="handlePageChange({ current_page: ordersStore.getCurrentPage })"
                         title="Fecha Inicio"
                     />
-                    <div class="calendar-icon">📅</div>
                 </div>
             </div>
             <!-- BUSQUEDA POR FECHA FINAL -->
@@ -81,7 +80,6 @@
                         @change="handlePageChange({ current_page: ordersStore.getCurrentPage })"
                         title="Fecha Final"
                     />
-                    <span class="calendar-icon">📅</span>
                 </div>
             </div>
         </div>
