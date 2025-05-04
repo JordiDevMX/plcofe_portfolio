@@ -10,7 +10,7 @@
 
     <div class="dark:bg-black p-4 my-5 rounded-md shadow-md">
         <!-- Primera línea: botones y título -->
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6 text-white">
+        <div class="grid grid-cols-1 sm:grid-cols-6 gap-4 mb-6 text-white">
             <!-- BUSCAR CON # DE ORDEN -->
             <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
                 <input
@@ -68,6 +68,9 @@
                         @change="handlePageChange({ current_page: ordersStore.getCurrentPage })"
                         title="Fecha Inicio"
                     />
+                    <div class="calendar-icon">
+                        <icon-calendar class="text-gray-500" />
+                    </div>
                 </div>
             </div>
             <!-- BUSQUEDA POR FECHA FINAL -->
@@ -80,6 +83,9 @@
                         @change="handlePageChange({ current_page: ordersStore.getCurrentPage })"
                         title="Fecha Final"
                     />
+                    <div class="calendar-icon">
+                        <icon-calendar class="text-gray-500" />
+                    </div>
                 </div>
             </div>
         </div>
@@ -158,6 +164,7 @@
     import IconSearch from '@/components/icon/icon-search.vue';
     import IconEye from '@/components/icon/icon-eye.vue';
     import IconDownload from '@/components/icon/icon-download.vue';
+    import iconCalendar from '@/components/icon/icon-calendar.vue';
 
     // STORES
     import { useOrdersStore } from '@/stores/orderStore';
