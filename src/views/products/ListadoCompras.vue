@@ -1393,10 +1393,6 @@
                     sValidationErrorMsg = 'Asegurate de escoger una paquetería valida';
                     bIsModalError = true;
                 }
-                if (!oOrden.numero_guia) {
-                    sValidationErrorMsg = 'El número de guía es requerido';
-                    bIsModalError = true;
-                }
                 break;
 
             // VALIDACIONES ESPECIFICAS EN COTIZACIONES

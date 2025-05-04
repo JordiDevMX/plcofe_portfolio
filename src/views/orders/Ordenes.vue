@@ -220,7 +220,7 @@
         ref([
             { field: 'fecha', title: 'Fecha' },
             { field: 'numero_orden', title: 'N° Orden' },
-            { field: 'id_tipo_orden', title: 'Tipo' },
+            { field: 'tipo_orden', title: 'Tipo' },
             { field: 'cliente', title: 'Cliente' },
             { field: 'id_tipo_moneda', title: 'Moneda' },
             { field: 'total', title: 'Total', headerClass: 'justify-end' },
