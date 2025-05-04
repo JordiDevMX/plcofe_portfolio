@@ -266,6 +266,9 @@
                                 type="text"
                                 placeholder="Buscar Cliente...."
                                 class="form-input border-0 rounded-l-md focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-primary placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
+                                v-model="(clientsStore.getFilters as clientsFilters).nombre_completo"
+                                :disabled="clientsStore.isLoading"
+                                @keyup.enter="handleClientSearch({ current_page: 1 })"
                             />
 
                             <button class="text-blue_plcco dark:text-white p-2 flex items-center justify-center focus:bg-green_plcco">
@@ -308,6 +311,7 @@
                                 autocomplete="given-name"
                                 :class="{ 'border-red-500 border-2': formErrors.nombre, 'form-input border-2 mb-2': true }"
                                 placeholder="Nombre..."
+                                :disabled="clientsStore.isLoading"
                                 required
                             />
                             <input
@@ -318,6 +322,7 @@
                                 autocomplete="family-name"
                                 :class="{ 'border-red-500 border-2': formErrors.apellido_paterno, 'form-input border-2 mb-2': true }"
                                 placeholder="Apellido Paterno..."
+                                :disabled="clientsStore.isLoading"
                                 required
                             />
                             <input
@@ -328,6 +333,7 @@
                                 autocomplete="additional-name"
                                 :class="{ 'border-red-500 border-2': formErrors.apellido_materno, 'form-input border-2 mb-2': true }"
                                 placeholder="Apellido Materno..."
+                                :disabled="clientsStore.isLoading"
                                 required
                             />
                             <input
@@ -338,6 +344,7 @@
                                 autocomplete="email"
                                 :class="{ 'border-red-500 border-2': formErrors.correo_electronico, 'form-input border-2 mb-2': true }"
                                 placeholder="Correo Electrónico..."
+                                :disabled="clientsStore.isLoading"
                                 required
                             />
                             <input
@@ -348,6 +355,7 @@
                                 autocomplete="address-line1"
                                 class="form-input border-2 mb-2"
                                 placeholder="Dirección 1..."
+                                :disabled="clientsStore.isLoading"
                                 required
                             />
                             <input
@@ -358,6 +366,7 @@
                                 autocomplete="address-line2"
                                 class="form-input border-2 mb-2"
                                 placeholder="Dirección 2..."
+                                :disabled="clientsStore.isLoading"
                             />
                             <input
                                 v-model="oOrden.telefono"
@@ -367,6 +376,7 @@
                                 autocomplete="tel"
                                 class="form-input border-2 mb-2"
                                 placeholder="Teléfono..."
+                                :disabled="clientsStore.isLoading"
                                 required
                             />
                             <input
@@ -377,6 +387,7 @@
                                 autocomplete="postal-code"
                                 class="form-input border-2 mb-2"
                                 placeholder="Código Postal..."
+                                :disabled="clientsStore.isLoading"
                                 required
                             />
                             <input
@@ -386,6 +397,7 @@
                                 name="address-reference"
                                 class="form-input border-2 mb-2"
                                 placeholder="Referencia..."
+                                :disabled="clientsStore.isLoading"
                                 required
                             />
                             <input
@@ -395,6 +407,7 @@
                                 name="cross-streets"
                                 class="form-input border-2 mb-2"
                                 placeholder="Entre Calles..."
+                                :disabled="clientsStore.isLoading"
                                 required
                             />
                             <input
@@ -405,6 +418,7 @@
                                 autocomplete="address-level2"
                                 class="form-input border-2 mb-2"
                                 placeholder="Ciudad..."
+                                :disabled="clientsStore.isLoading"
                                 required
                             />
                             <input
@@ -415,6 +429,7 @@
                                 autocomplete="address-level1"
                                 class="form-input border-2 mb-2"
                                 placeholder="Estado..."
+                                :disabled="clientsStore.isLoading"
                                 required
                             />
                         </form>
@@ -1042,16 +1057,19 @@
     import ModalWindow from '@/components/ModalWindow.vue';
     import { useRoute } from 'vue-router';
     import { useRouter } from 'vue-router';
+    import { clientsFilters, clientsData, clients } from '@/types/clients';
 
     // STORES
     import { useConceptStore } from '@/stores/conceptStore';
     import { useCartStore } from '@/stores/cartStore';
     import { useOrdersStore } from '@/stores/orderStore';
     import { Order } from '@/types/cart';
+    import { useClientStore } from '@/stores/clientStore';
 
     const conceptStore = useConceptStore();
     const cartStore = useCartStore();
     const ordersStore = useOrdersStore();
+    const clientsStore = useClientStore();
     const route = useRoute();
     const router = useRouter();
 
@@ -1076,6 +1094,7 @@
             }
             // SOLO SE EJECUTA SI SE ENCUENTRA UN ID DE ORDEN
             if (sIdOrden) await handleUpdateOrder(sIdOrden);
+            clientsStore.isLoading = false;
         } catch (error: any) {
             customSwal({
                 title: error?.error || 'Error inesperado',
@@ -1204,6 +1223,7 @@
     const oOrden = reactive({
         fecha: new Date().toISOString().split('.')[0],
         fecha_entrega: new Date().toISOString().split('.')[0],
+        enviar_correo: false,
     }) as Order;
 
     // USANDO DATOS DE LA API
@@ -1221,6 +1241,43 @@
         correo_electronico: false,
         // OTROS CAMPOS...
     });
+
+    //BUSQUEDA CLIENTES
+    const handleClientSearch = async (data: { current_page: number }): Promise<void> => {
+        try {
+            clientsStore.filters.page = data.current_page;
+            const oRespuesta = await clientsStore.read();
+            if (oRespuesta.ok) {
+                const oCliente = oRespuesta?.data as clientsData;
+                const aCliente = oCliente.data[0] as clients;
+                if (!aCliente) {
+                    customSwal({
+                        title: 'No se encontró el cliente',
+                        icon: 'warning',
+                    });
+                    return;
+                }
+
+                (clientsStore.getFilters as clientsFilters).nombre_completo = ''; // LIMPIANDO CAMPO DE BUSQUEDA
+                // ASIGNANDO VALORES A LA ORDEN
+                oOrden.id_cliente = aCliente.id_cliente;
+                oOrden.nombre = aCliente.nombre;
+                oOrden.apellido_paterno = aCliente.apellido_paterno || '';
+                oOrden.apellido_materno = aCliente.apellido_materno || '';
+                oOrden.correo_electronico = aCliente.correo_electronico;
+                oOrden.direccion1 = aCliente.direccion1 || '';
+                oOrden.direccion2 = aCliente.direccion2 || '';
+                oOrden.telefono = aCliente.telefono || '';
+                oOrden.codigo_postal = aCliente.codigo_postal || '';
+                oOrden.referencia = aCliente.referencia || '';
+                oOrden.entre_calles = aCliente.entre_calles || '';
+                oOrden.ciudad = aCliente.ciudad || '';
+                oOrden.estado = aCliente.estado || '';
+            }
+        } catch (error) {
+            console.error(`Un error ha ocurrido al cambiar de página: ${error}`);
+        }
+    };
 
     const validarProductosCarrito = (productos: Ref) => {
         for (const producto of productos.value) {
