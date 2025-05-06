@@ -104,7 +104,26 @@
                         <!-- NOMBRE -->
                         <td class="p-3">{{ oProduct.nombre }}</td>
                         <!-- INVENTARIO -->
-                        <td class="p-3">{{ oProduct.inventario }}</td>
+                        <td class="p-3">
+                            <template v-if="editarInventario">
+                                <input
+                                    type="number"
+                                    v-model="oProduct.inventario"
+                                    :key="oProduct.id_producto"
+                                    class="form-input w-20 border-0 rounded-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4"
+                                    @blur="editarInventario = false"
+                                    @keyup.esc="editarInventario = false"
+                                    @keyup.enter="saveEditInventario(oProduct)"
+                                    min="0"
+                                    autofocus
+                                />
+                            </template>
+                            <template v-else>
+                                <span @click="editarInventario = true" class="cursor-pointer hover:underline">
+                                    {{ oProduct.inventario }}
+                                </span>
+                            </template>
+                        </td>
                         <!-- FABRICANTE -->
                         <td class="p-3">{{ oProduct.fabricante.nombre }}</td>
                         <!-- CONDICION -->
@@ -285,20 +304,27 @@
 </template>
 
 <script lang="ts" setup>
+    // Vue
     import { ref, onMounted, reactive, computed } from 'vue';
-    import { useMeta } from '@/composables/use-meta';
+    import router from '@/router';
+
+    // Stores
     import { useProductsStore } from '@/stores/productStore';
     import { useConceptStore } from '@/stores/conceptStore';
+    import { useCartStore } from '@/stores/cartStore';
+
+    // Iconos
     import IconShoppingCart from '@/components/icon/icon-shopping-cart.vue';
     import IconPlus from '@/components/icon/icon-plus.vue';
     import IconEdit from '@/components/icon/icon-edit.vue';
     import IconSearch from '@/components/icon/icon-search.vue';
     import IconBookmark from '@/components/icon/icon-bookmark.vue';
-    import { useCartStore } from '@/stores/cartStore';
-    import { formatMoney } from '@/mixins/generalfunctions';
+
+    // Otros
+    import { useMeta } from '@/composables/use-meta';
+    import { formatMoney, customSwal } from '@/mixins/generalfunctions';
     import ModalWindow from '@/components/ModalWindow.vue';
-    import { customSwal } from '@/mixins/generalfunctions';
-    import router from '@/router';
+    import { Product } from '@/types/products';
 
     // Métodos
     const productStore = useProductsStore();
@@ -344,7 +370,7 @@
         try {
             const fetch = await productStore.readProducts(filters);
             await conceptStore.readAllConcepts(); // get manufacturer
-            
+
             switch (fetch.status) {
                 case 200:
                     break;
@@ -414,6 +440,22 @@
         const nDelta = 1;
         // MUESTRA LA PAGINA ACTUAL
         return Math.abs(page - currentPage.value) <= nDelta;
+    };
+
+    // EDITAR INVENTARI
+    const editarInventario = ref<boolean>(false);
+
+    const saveEditInventario = async (oProduct: Product) => {
+        try {
+            await productStore.editProductInventory(oProduct.id_producto, oProduct.inventario);
+            editarInventario.value = false;
+        } catch (error) {
+            customSwal({
+                title: 'Error',
+                message: 'No se pudo actualizar el inventario. Intente de nuevo más tarde.',
+                icon: 'error',
+            });
+        }
     };
 </script>
 
