@@ -196,7 +196,6 @@ export const useProductsStore = defineStore('products', {
             }
         },
         async editProductInventory(id: number, inventory: number): Promise<any> {
-            console.log(`id: ${id}, inventory: ${inventory}`);
             try {
                 const response = await solicitudServidor({
                     method: 'PUT',

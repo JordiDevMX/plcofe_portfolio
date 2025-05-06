@@ -447,8 +447,7 @@
 
     const saveEditInventario = async (oProduct: Product) => {
         try {
-            const response = await productStore.editProductInventory(oProduct.id_producto, oProduct.inventario);
-            console.log(`Response: ${response}`);
+            await productStore.editProductInventory(oProduct.id_producto, oProduct.inventario);
             editarInventario.value = false;
         } catch (error) {
             customSwal({
