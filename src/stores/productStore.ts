@@ -195,5 +195,29 @@ export const useProductsStore = defineStore('products', {
                 };
             }
         },
+        async editProductInventory(id: number, inventory: number): Promise<any> {
+            console.log(`id: ${id}, inventory: ${inventory}`);
+            try {
+                const response = await solicitudServidor({
+                    method: 'PUT',
+                    url: `${this.url}/${id}`,
+                    data: { inventory },
+                });
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response,
+                    error: null,
+                };
+            } catch (error: any) {
+                console.error(`Ha ocurrido un error: ${error}`);
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al editar el inventario del producto',
+                };
+            }
+        },
     },
 });
