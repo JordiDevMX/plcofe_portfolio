@@ -124,13 +124,14 @@
                                 >
                                     <IconEdit class="text-yellow_plcco" />
                                 </router-link>
-                                <!-- BOOKMARK -->
+                                <!-- ETIQUETA -->
                                 <button
-                                    @click="modal1 = true"
+                                    @click="openEtiquetarModal(oProduct.id_producto, oProduct.numero_parte, oProduct.ubicacion)"
+                                    :disabled="oProduct.inventario === 0"
                                     class="flex items-center justify-center w-8 h-8 rounded-full dark:bg-dark/40 hover:bg-gray-100 dark:hover:bg-slate-600"
-                                    title="Guardar"
+                                    title="Etiquetar"
                                 >
-                                    <IconBookmark class="text-green_plcco" />
+                                    <IconTag class="text-green_plcco" />
                                 </button>
                                 <!-- CARRITO -->
                                 <button
@@ -282,23 +283,44 @@
     </div>
     <!-- INDICADOR DE CARGA -->
     <ModalWindow ref="modalLoading" is-loading-modal="true" />
+    <ModalWindow ref="modalEtiquetar">
+        <div class="flex flex-col gap-4">
+            <p class="text-center">¿Cuántas etiquetas desea imprimir?</p>
+            <div class="flex justify-center items-center gap-4">
+                <input type="number" v-model="etiquetasImprimir" class="border border-gray-300 rounded-md px-4 py-2 w-24" min="1" max="100" />
+                <span class="text-gray-500">Etiquetas</span>
+            </div>
+            <div class="flex justify-center gap-4">
+                <button
+                    @click="handleTagProduct(productoEtiquetarId, etiquetasImprimir, nParteImprimir, ubicacionImprimir)"
+                    class="bg-primary text-white px-4 py-2 rounded-md"
+                >
+                    Etiquetar
+                </button>
+                <button @click="closeEtiquetarModal" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md">Cancelar</button>
+            </div>
+        </div>
+    </ModalWindow>
 </template>
 
 <script lang="ts" setup>
     import { ref, onMounted, reactive, computed } from 'vue';
     import { useMeta } from '@/composables/use-meta';
+    import ModalWindow from '@/components/ModalWindow.vue';
+    import { customSwal, formatMoney } from '@/mixins/generalfunctions';
+    import router from '@/router';
+
+    // STORES
     import { useProductsStore } from '@/stores/productStore';
     import { useConceptStore } from '@/stores/conceptStore';
+    import { useCartStore } from '@/stores/cartStore';
+
+    // ICONS
     import IconShoppingCart from '@/components/icon/icon-shopping-cart.vue';
     import IconPlus from '@/components/icon/icon-plus.vue';
     import IconEdit from '@/components/icon/icon-edit.vue';
     import IconSearch from '@/components/icon/icon-search.vue';
-    import IconBookmark from '@/components/icon/icon-bookmark.vue';
-    import { useCartStore } from '@/stores/cartStore';
-    import { formatMoney } from '@/mixins/generalfunctions';
-    import ModalWindow from '@/components/ModalWindow.vue';
-    import { customSwal } from '@/mixins/generalfunctions';
-    import router from '@/router';
+    import IconTag from '@/components/icon/icon-tag.vue';
 
     // Métodos
     const productStore = useProductsStore();
@@ -309,7 +331,10 @@
     const manufacturer = computed(() => conceptStore.getManufacturers);
 
     // Variables
-    const modal1 = ref(false);
+    const etiquetasImprimir = ref(0);
+    const productoEtiquetarId = ref(0);
+    const nParteImprimir = ref('');
+    const ubicacionImprimir = ref('');
 
     const filters = reactive({
         nombre: '',
@@ -319,6 +344,36 @@
 
     // Meta
     useMeta({ title: 'Productos' });
+
+    // ---- MODALES ----
+    // INDICADORES DE CARGA DE PRODUCTOS
+    const modalLoading = ref<InstanceType<typeof ModalWindow> | null>(null);
+    const openLoadingModal = () => modalLoading.value?.open();
+    const closeLoadingModal = () => modalLoading.value?.close();
+
+    // MODAL DE ETIQUETAR PRODUCTO
+    const modalEtiquetar = ref<InstanceType<typeof ModalWindow> | null>(null);
+    const openEtiquetarModal = (id_producto: number, nParte: string, ubicacion: string) => {
+        modalEtiquetar.value?.open();
+        productoEtiquetarId.value = id_producto;
+        nParteImprimir.value = nParte;
+        ubicacionImprimir.value = ubicacion;
+    };
+    const closeEtiquetarModal = () => modalEtiquetar.value?.close();
+
+    const handleTagProduct = async (productId: number, numEtiquetas: number, nParte: string, ubicacion: string) => {
+        console.log('handleTagProduct', productId, numEtiquetas, nParte, ubicacion);
+        window.open('', '_blank');
+        // Informacion para el QR
+        const qrData = {
+            id_producto: productId,
+            etiquetas: numEtiquetas,
+            numero_parte: nParte,
+            ubicacion: ubicacion,
+        };
+
+        // closeEtiquetarModal();
+    };
 
     /**
      * Handle selection change event from a filter component.
@@ -344,7 +399,7 @@
         try {
             const fetch = await productStore.readProducts(filters);
             await conceptStore.readAllConcepts(); // get manufacturer
-            
+
             switch (fetch.status) {
                 case 200:
                     break;
@@ -368,10 +423,6 @@
             closeLoadingModal();
         }
     });
-    // INDICADORES DE CARGA DE PRODUCTOS
-    const modalLoading = ref<InstanceType<typeof ModalWindow> | null>(null);
-    const openLoadingModal = () => modalLoading.value?.open();
-    const closeLoadingModal = () => modalLoading.value?.close();
 
     function handleAddToCart(product) {
         cartStore.addToCart(product);
