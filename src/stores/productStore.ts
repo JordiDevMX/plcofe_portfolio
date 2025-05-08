@@ -18,7 +18,8 @@ export const useProductsStore = defineStore('products', {
         url: '/api/productos',
     }),
     getters: {
-        getAllProducts: (state): any => state.dataProducts?.products.data,
+        getAll: (state): any => state.dataProducts?.products.data,
+        getTotal: (state): number => state.dataProducts?.products.total,
         getCurrentPage: (state): number => state.dataProducts?.products.current_page,
         getPerPage: (state): number => state.dataProducts?.products.per_page,
         getFilters: (state): object => state.filters,

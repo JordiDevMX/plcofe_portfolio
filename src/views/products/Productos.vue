@@ -80,7 +80,12 @@
                         <th class="p-2 hidden xl:table-cell">Imagen</th>
                         <th class="p-2 hidden xl:table-cell">N° Parte</th>
                         <th class="p-2">Nombre</th>
-                        <th class="p-2">Inventario</th>
+                        <th class="p-2 cursor-pointer select-none" @click="toggleInventarioSort">
+                            Inventario
+                            <span v-if="inventarioSort === 'asc'">▲</span>
+                            <span v-else-if="inventarioSort === 'desc'">▼</span>
+                            <span v-else class="opacity-30">▲▼</span>
+                        </th>
                         <th class="p-2">Fabricante</th>
                         <th class="p-2">Condición</th>
                         <th class="p-2 text-center">Precio</th>
@@ -266,13 +271,13 @@
         </div>
 
         <!-- PAGINACION -->
-        <div class="mt-6 flex justify-center">
+        <div class="mt-6 flex justify-center text-black">
             <div class="flex space-x-4">
                 <button
                     @click="prevPage"
                     :disabled="currentPage === 1"
                     :class="{ 'opacity-50 cursor-not-allowed': currentPage === 1 }"
-                    class="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300"
+                    class="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300 active:bg-blues_plcco-light"
                 >
                     Anterior
                 </button>
@@ -282,7 +287,7 @@
                         v-if="showPageButton(page)"
                         @click="goToPage(page)"
                         :class="{ 'bg-primary text-white': currentPage === page, 'bg-gray-200 hover:bg-gray-300': currentPage !== page }"
-                        class="px-3 py-1 rounded"
+                        class="px-3 py-1 rounded active:bg-blues_plcco-light"
                     >
                         {{ page }}
                     </button>
@@ -292,7 +297,7 @@
                     @click="nextPage"
                     :disabled="currentPage === totalPages"
                     :class="{ 'opacity-50 cursor-not-allowed': currentPage === totalPages }"
-                    class="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300"
+                    class="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300 active:bg-blues_plcco-light"
                 >
                     Siguiente
                 </button>
@@ -406,32 +411,73 @@
     // PAGINACION REACTIVA
     const currentPage = ref(productStore.getCurrentPage || 1);
     const itemsPerPage = ref(productStore.getPerPage || 10);
-    const totalProducts = computed(() => productStore.getAllProducts || []);
+    const AllProducts = computed(() => productStore.getAll || []);
+    const totalProducts = computed(() => productStore.getTotal || 0);
 
     // CALCULANDO PAGINACION
     const totalPages = computed(() => {
-        return totalProducts.value ? Math.ceil(totalProducts.value.length / itemsPerPage.value) : 0;
+        const result = AllProducts.value ? Math.ceil(totalProducts.value / itemsPerPage.value) : 0;
+        return result;
     });
 
     const paginatedProducts = computed(() => {
         // VALIDANDO QUE totalProducts SEA DIFERENTE A UNA ARRAY VACIO PARA EVITAR ERRORES
-        if (!totalProducts.value) return [];
-
-        const startIndex = (currentPage.value - 1) * itemsPerPage.value;
-        const endIndex = startIndex + itemsPerPage.value;
-        return totalProducts.value.slice(startIndex, endIndex);
+        if (!AllProducts.value) return [];
+        let products = AllProducts.value ? [...AllProducts.value] : [];
+        // Ordenar por inventario si corresponde
+        if (inventarioSort.value === 'asc') {
+            products.sort((a, b) => a.inventario - b.inventario);
+        } else if (inventarioSort.value === 'desc') {
+            products.sort((a, b) => b.inventario - a.inventario);
+        }
+        return products;
     });
 
     // MANEJANDO PAGINACION
-    const prevPage = () => {
-        if (currentPage.value > 1) return currentPage.value--;
+    const prevPage = async () => {
+        if (currentPage.value > 1) {
+            currentPage.value--;
+            try {
+                productStore.filters.page = currentPage.value;
+                await productStore.readProducts(productStore.filters);
+            } catch (error: any) {
+                customSwal({
+                    title: error?.error || 'No se pudo cargar la página anterior. Intente de nuevo más tarde',
+                    icon: 'error',
+                });
+            }
+        }
     };
 
-    const nextPage = () => {
-        if (currentPage.value < totalPages.value) return currentPage.value++;
+    const nextPage = async () => {
+        if (currentPage.value < totalPages.value) {
+            try {
+                currentPage.value++;
+                productStore.filters.page = currentPage.value;
+                await productStore.readProducts(productStore.filters);
+            } catch (error: any) {
+                customSwal({
+                    title: error?.error || 'No se pudo cargar la siguiente página. Intente de nuevo más tarde',
+                    icon: 'error',
+                });
+            }
+        }
     };
 
-    const goToPage = (page: number) => (currentPage.value = page);
+    const goToPage = async (page: number) => {
+        if (page >= 1 && page <= totalPages.value) {
+            try {
+                currentPage.value = page;
+                productStore.filters.page = currentPage.value;
+                await productStore.readProducts(productStore.filters);
+            } catch (error: any) {
+                customSwal({
+                    title: error?.error || 'No se pudo cargar la página seleccionada. Intente de nuevo más tarde',
+                    icon: 'error',
+                });
+            }
+        }
+    };
 
     const showPageButton = (page: number) => {
         // MOSTRAR SIEMPRE PRIMERA Y ULTIMA PAGINA ("1" ... 4 5 6 ... "10")
@@ -442,7 +488,7 @@
         return Math.abs(page - currentPage.value) <= nDelta;
     };
 
-    // EDITAR INVENTARI
+    // EDITAR INVENTARIO
     const editarInventario = ref<boolean>(false);
 
     const saveEditInventario = async (oProduct: Product) => {
@@ -457,6 +503,15 @@
             });
         }
     };
+
+    // ORDENAR POR INVENTARIO
+    const inventarioSort = ref<'asc' | 'desc' | null>(null);
+
+    function toggleInventarioSort() {
+        if (inventarioSort.value === 'asc') inventarioSort.value = 'desc';
+        else if (inventarioSort.value === 'desc') inventarioSort.value = null;
+        else inventarioSort.value = 'asc';
+    }
 </script>
 
 <style lang="scss" scoped>
