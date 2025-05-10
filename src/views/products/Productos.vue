@@ -126,7 +126,7 @@
                                 </router-link>
                                 <!-- ETIQUETA -->
                                 <button
-                                    @click="openEtiquetarModal(oProduct.id_producto, oProduct.numero_parte, oProduct.ubicacion)"
+                                    @click="openEtiquetarModal(oProduct)"
                                     :disabled="oProduct.inventario === 0"
                                     class="flex items-center justify-center w-8 h-8 rounded-full dark:bg-dark/40 hover:bg-gray-100 dark:hover:bg-slate-600"
                                     title="Etiquetar"
@@ -283,6 +283,7 @@
     </div>
     <!-- INDICADOR DE CARGA -->
     <ModalWindow ref="modalLoading" is-loading-modal="true" />
+    <!-- MODAL DE ETIQUETAR PRODUCTO -->
     <ModalWindow ref="modalEtiquetar">
         <div class="flex flex-col gap-4">
             <p class="text-center">¿Cuántas etiquetas desea imprimir?</p>
@@ -292,7 +293,7 @@
             </div>
             <div class="flex justify-center gap-4">
                 <button
-                    @click="handleTagProduct(productoEtiquetarId, etiquetasImprimir, nParteImprimir, ubicacionImprimir)"
+                    @click="handleTagProduct(productoEtiquetar, etiquetasImprimir)"
                     class="bg-primary text-white px-4 py-2 rounded-md"
                 >
                     Etiquetar
@@ -309,6 +310,7 @@
     import ModalWindow from '@/components/ModalWindow.vue';
     import { customSwal, formatMoney } from '@/mixins/generalfunctions';
     import router from '@/router';
+    import { Product } from '@/types/products';
 
     // STORES
     import { useProductsStore } from '@/stores/productStore';
@@ -331,10 +333,8 @@
     const manufacturer = computed(() => conceptStore.getManufacturers);
 
     // Variables
-    const etiquetasImprimir = ref(0);
-    const productoEtiquetarId = ref(0);
-    const nParteImprimir = ref('');
-    const ubicacionImprimir = ref('');
+    const etiquetasImprimir = ref<number>(0);
+    const productoEtiquetar = ref<Product>({} as Product);
 
     const filters = reactive({
         nombre: '',
@@ -353,26 +353,45 @@
 
     // MODAL DE ETIQUETAR PRODUCTO
     const modalEtiquetar = ref<InstanceType<typeof ModalWindow> | null>(null);
-    const openEtiquetarModal = (id_producto: number, nParte: string, ubicacion: string) => {
+    const openEtiquetarModal = (producto: Product) => {
         modalEtiquetar.value?.open();
-        productoEtiquetarId.value = id_producto;
-        nParteImprimir.value = nParte;
-        ubicacionImprimir.value = ubicacion;
+        productoEtiquetar.value = producto;
     };
-    const closeEtiquetarModal = () => modalEtiquetar.value?.close();
+    const closeEtiquetarModal = () => {
+        modalEtiquetar.value?.close();
+        etiquetasImprimir.value = 0;
+    };
 
-    const handleTagProduct = async (productId: number, numEtiquetas: number, nParte: string, ubicacion: string) => {
-        console.log('handleTagProduct', productId, numEtiquetas, nParte, ubicacion);
-        window.open('', '_blank');
-        // Informacion para el QR
-        const qrData = {
-            id_producto: productId,
-            etiquetas: numEtiquetas,
-            numero_parte: nParte,
-            ubicacion: ubicacion,
-        };
+    const handleTagProduct = async (producto: Product, numEtiquetas: number) => {
+        if (numEtiquetas > producto.inventario) {
+            closeEtiquetarModal();
+            customSwal({
+                title: 'Error',
+                message: 'No se puede imprimir más etiquetas que el inventario disponible del producto',
+                icon: 'error',
+                thenFunction: (result) => {
+                    if (result.isConfirmed || result.isDismissed) {
+                        openEtiquetarModal(producto);
+                    }
+                },
+            });
+            return;
+        }
 
-        // closeEtiquetarModal();
+        try {
+            openLoadingModal();
+            await productStore.printLabels(producto.id_producto, numEtiquetas);
+        } catch (error) {
+            closeLoadingModal();
+            customSwal({
+                title: 'Error',
+                message: 'Ocurrió un error inesperado al imprimir las etiquetas',
+                icon: 'error',
+            });
+        } finally {
+            closeLoadingModal();
+            closeEtiquetarModal();
+        }
     };
 
     /**
