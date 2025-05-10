@@ -292,12 +292,7 @@
                 <span class="text-gray-500">Etiquetas</span>
             </div>
             <div class="flex justify-center gap-4">
-                <button
-                    @click="handleTagProduct(productoEtiquetar, etiquetasImprimir)"
-                    class="bg-primary text-white px-4 py-2 rounded-md"
-                >
-                    Etiquetar
-                </button>
+                <button @click="handleTagProduct(productoEtiquetar, etiquetasImprimir)" class="bg-primary text-white px-4 py-2 rounded-md">Etiquetar</button>
                 <button @click="closeEtiquetarModal" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md">Cancelar</button>
             </div>
         </div>
@@ -362,35 +357,42 @@
         etiquetasImprimir.value = 0;
     };
 
-    const handleTagProduct = async (producto: Product, numEtiquetas: number) => {
-        if (numEtiquetas > producto.inventario) {
+    const handleTagProduct = (producto: Product, numEtiquetas: number) => {
+        let title: string = 'Error';
+        let msg: string = '';
+        let icon: any = 'error';
+        let errorOccurred: boolean = false;
+
+        switch (true) {
+            case numEtiquetas > producto.inventario:
+                msg = 'No se puede imprimir más etiquetas que el inventario disponible del producto';
+                errorOccurred = true;
+                break;
+            case numEtiquetas <= 0:
+                msg = 'El número de etiquetas debe ser mayor a 0';
+                errorOccurred = true;
+                break;
+            default:
+                closeEtiquetarModal();
+                openLoadingModal();
+                productStore.printLabels(producto.id_producto, numEtiquetas);
+                closeLoadingModal();
+                break;
+        }
+
+        if (errorOccurred) {
             closeEtiquetarModal();
             customSwal({
-                title: 'Error',
-                message: 'No se puede imprimir más etiquetas que el inventario disponible del producto',
-                icon: 'error',
+                title: title,
+                message: msg,
+                icon: icon,
                 thenFunction: (result) => {
                     if (result.isConfirmed || result.isDismissed) {
-                        openEtiquetarModal(producto);
+                        return openEtiquetarModal(producto);
                     }
                 },
             });
             return;
-        }
-
-        try {
-            openLoadingModal();
-            await productStore.printLabels(producto.id_producto, numEtiquetas);
-        } catch (error) {
-            closeLoadingModal();
-            customSwal({
-                title: 'Error',
-                message: 'Ocurrió un error inesperado al imprimir las etiquetas',
-                icon: 'error',
-            });
-        } finally {
-            closeLoadingModal();
-            closeEtiquetarModal();
         }
     };
 
