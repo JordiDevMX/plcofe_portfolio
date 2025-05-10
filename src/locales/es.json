@@ -132,7 +132,7 @@
     "series": "Series",
     "cdfis": "CDFIS",
     "order_status": "Estados de Ordenes",
-    "subcategory": "Subcategoría",
+    "subcategories": "Subcategorías",
     "order_types": "Tipos de Ordenes",
     "reports": "Reportes",
     "orders/budget": "Ordenes/Cotizaciones",

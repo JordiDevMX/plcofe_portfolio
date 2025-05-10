@@ -1321,13 +1321,14 @@
                 nombre: string;
                 cantidad: number;
                 precio: number;
+                numero_parte: string;
                 serialSeleccionado: string;
             }) => {
                 oOrden.detalles.push({
                     id_orden_detalle: producto.id_orden_detalle,
                     id_producto: producto.id_producto || 1,
                     seriales: producto.serialSeleccionado || producto.seriales,
-                    nombre: producto.nombre || '',
+                    nombre: producto.numero_parte || '',
                     cantidad: producto.cantidad,
                     precio: producto.precio,
                 });

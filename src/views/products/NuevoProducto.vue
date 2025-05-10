@@ -271,17 +271,22 @@
 </template>
 
 <script setup lang="ts">
+    // ICONOS
     import IconGallery from '@/components/icon/icon-gallery.vue';
     import IconSave from '@/components/icon/icon-save.vue';
     import IconX from '@/components/icon/icon-x.vue';
     import IconStar from '@/components/icon/icon-star.vue';
-    import IconHeart from '@/components/icon/icon-heart.vue';
 
+    // STORES
     import { useConceptStore } from '@/stores/conceptStore';
-    import { computed, onMounted, reactive, ref } from 'vue';
-    import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
     import { useProductsStore } from '@/stores/productStore';
+
+    // VUE
+    import { computed, onMounted, reactive, ref } from 'vue';
     import { RouteLocation, useRoute, useRouter } from 'vue-router';
+
+    // OTROS
+    import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
     import ModalWindow from '@/components/ModalWindow.vue';
 
     const conceptStore = useConceptStore();
@@ -581,7 +586,6 @@
     const formDataValidation = () => {
         const requiredFields = {
             nombre: 'Nombre',
-            id_serie: 'Serie',
             id_fabricante: 'Fabricante',
             id_categoria: 'Categoría',
             id_subcategoria: 'Subcategoría',
@@ -660,7 +664,6 @@
                         'id_categoria',
                         'id_subcategoria',
                         'id_condicion',
-                        'id_serie',
                         'sku',
                     ];
                     campos.forEach((campo) => {
