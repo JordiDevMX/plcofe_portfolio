@@ -195,6 +195,10 @@ export const useProductsStore = defineStore('products', {
                 };
             }
         },
+        printLabels(id_producto: number, cantidad: number): void {
+            if (!id_producto || !cantidad) return;
+            window.open(`${import.meta.env.VITE_API_ENDPOINT}/api/productos/etiquetas/${id_producto}/${cantidad}`, '_blank');
+        },
         async editProductInventory(id: number, inventory: number): Promise<any> {
             try {
                 const response = await solicitudServidor({
