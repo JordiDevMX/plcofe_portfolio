@@ -148,13 +148,14 @@
                                 >
                                     <IconEdit class="text-yellow_plcco" />
                                 </router-link>
-                                <!-- BOOKMARK -->
+                                <!-- ETIQUETA -->
                                 <button
-                                    @click="modal1 = true"
+                                    @click="openEtiquetarModal(oProduct)"
+                                    :disabled="oProduct.inventario === 0"
                                     class="flex items-center justify-center w-8 h-8 rounded-full dark:bg-dark/40 hover:bg-gray-100 dark:hover:bg-slate-600"
-                                    title="Guardar"
+                                    title="Etiquetar"
                                 >
-                                    <IconBookmark class="text-green_plcco" />
+                                    <IconTag class="text-green_plcco" />
                                 </button>
                                 <!-- CARRITO -->
                                 <button
@@ -337,23 +338,42 @@
     </div>
     <!-- INDICADOR DE CARGA -->
     <ModalWindow ref="modalLoading" is-loading-modal="true" />
+    <!-- MODAL DE ETIQUETAR PRODUCTO -->
+    <ModalWindow ref="modalEtiquetar">
+        <div class="flex flex-col gap-4">
+            <p class="text-center">¿Cuántas etiquetas desea imprimir?</p>
+            <div class="flex justify-center items-center gap-4">
+                <input type="number" v-model="etiquetasImprimir" class="border border-gray-300 rounded-md px-4 py-2 w-24" min="1" max="100" />
+                <span class="text-gray-500">Etiquetas</span>
+            </div>
+            <div class="flex justify-center gap-4">
+                <button @click="handleTagProduct(productoEtiquetar, etiquetasImprimir)" class="bg-primary text-white px-4 py-2 rounded-md">Etiquetar</button>
+                <button @click="closeEtiquetarModal" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md">Cancelar</button>
+            </div>
+        </div>
+    </ModalWindow>
 </template>
 
 <script lang="ts" setup>
     // Vue
     import { ref, onMounted, reactive, computed } from 'vue';
+    import { useMeta } from '@/composables/use-meta';
+    import ModalWindow from '@/components/ModalWindow.vue';
+    import { customSwal, formatMoney } from '@/mixins/generalfunctions';
     import router from '@/router';
+    import { Product } from '@/types/products';
 
-    // Stores
+    // STORES
     import { useProductsStore } from '@/stores/productStore';
     import { useConceptStore } from '@/stores/conceptStore';
     import { useCartStore } from '@/stores/cartStore';
 
-    // Iconos
+    // ICONS
     import IconShoppingCart from '@/components/icon/icon-shopping-cart.vue';
     import IconPlus from '@/components/icon/icon-plus.vue';
     import IconEdit from '@/components/icon/icon-edit.vue';
     import IconSearch from '@/components/icon/icon-search.vue';
+    import IconTag from '@/components/icon/icon-tag.vue';
     import IconBookmark from '@/components/icon/icon-bookmark.vue';
 
     // Otros
@@ -361,6 +381,7 @@
     import { formatMoney, customSwal } from '@/mixins/generalfunctions';
     import ModalWindow from '@/components/ModalWindow.vue';
     import { Product } from '@/types/products';
+
 
     // Métodos
     const productStore = useProductsStore();
@@ -371,7 +392,8 @@
     const manufacturer = computed(() => conceptStore.getManufacturers);
 
     // Variables
-    const modal1 = ref(false);
+    const etiquetasImprimir = ref<number>(0);
+    const productoEtiquetar = ref<Product>({} as Product);
 
     const filters = reactive({
         nombre: '',
@@ -381,6 +403,62 @@
 
     // Meta
     useMeta({ title: 'Productos' });
+
+    // ---- MODALES ----
+    // INDICADORES DE CARGA DE PRODUCTOS
+    const modalLoading = ref<InstanceType<typeof ModalWindow> | null>(null);
+    const openLoadingModal = () => modalLoading.value?.open();
+    const closeLoadingModal = () => modalLoading.value?.close();
+
+    // MODAL DE ETIQUETAR PRODUCTO
+    const modalEtiquetar = ref<InstanceType<typeof ModalWindow> | null>(null);
+    const openEtiquetarModal = (producto: Product) => {
+        modalEtiquetar.value?.open();
+        productoEtiquetar.value = producto;
+    };
+    const closeEtiquetarModal = () => {
+        modalEtiquetar.value?.close();
+        etiquetasImprimir.value = 0;
+    };
+
+    const handleTagProduct = (producto: Product, numEtiquetas: number) => {
+        let title: string = 'Error';
+        let msg: string = '';
+        let icon: any = 'error';
+        let errorOccurred: boolean = false;
+
+        switch (true) {
+            case numEtiquetas > producto.inventario:
+                msg = 'No se puede imprimir más etiquetas que el inventario disponible del producto';
+                errorOccurred = true;
+                break;
+            case numEtiquetas <= 0:
+                msg = 'El número de etiquetas debe ser mayor a 0';
+                errorOccurred = true;
+                break;
+            default:
+                closeEtiquetarModal();
+                openLoadingModal();
+                productStore.printLabels(producto.id_producto, numEtiquetas);
+                closeLoadingModal();
+                break;
+        }
+
+        if (errorOccurred) {
+            closeEtiquetarModal();
+            customSwal({
+                title: title,
+                message: msg,
+                icon: icon,
+                thenFunction: (result) => {
+                    if (result.isConfirmed || result.isDismissed) {
+                        return openEtiquetarModal(producto);
+                    }
+                },
+            });
+            return;
+        }
+    };
 
     /**
      * Handle selection change event from a filter component.
@@ -431,10 +509,6 @@
             closeLoadingModal();
         }
     });
-    // INDICADORES DE CARGA DE PRODUCTOS
-    const modalLoading = ref<InstanceType<typeof ModalWindow> | null>(null);
-    const openLoadingModal = () => modalLoading.value?.open();
-    const closeLoadingModal = () => modalLoading.value?.close();
 
     const handleAddToCart = (product: Product) => cartStore.addToCart(product);
 
