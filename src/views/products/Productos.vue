@@ -80,7 +80,12 @@
                         <th class="p-2 hidden xl:table-cell">Imagen</th>
                         <th class="p-2 hidden xl:table-cell">N° Parte</th>
                         <th class="p-2">Nombre</th>
-                        <th class="p-2">Inventario</th>
+                        <th class="p-2 cursor-pointer select-none" @click="toggleInventorySort">
+                            Inventario
+                            <span v-if="sortDirection === 'asc'">▲</span>
+                            <span v-else-if="sortDirection === 'desc'">▼</span>
+                            <span v-else class="opacity-30">▲▼</span>
+                        </th>
                         <th class="p-2">Fabricante</th>
                         <th class="p-2">Condición</th>
                         <th class="p-2 text-center">Precio</th>
@@ -105,21 +110,21 @@
                         <td class="p-3">{{ oProduct.nombre }}</td>
                         <!-- INVENTARIO -->
                         <td class="p-3">
-                            <template v-if="editarInventario">
+                            <template v-if="editingProductId === oProduct.id_producto">
                                 <input
                                     type="number"
-                                    v-model="oProduct.inventario"
+                                    v-model.number="oProduct.inventario"
                                     :key="oProduct.id_producto"
-                                    class="form-input w-20 border-0 rounded-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4"
-                                    @blur="editarInventario = false"
-                                    @keyup.esc="editarInventario = false"
+                                    class="form-input w-20 border-4 border-primary dark:border-primary rounded-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4"
+                                    @blur="cancelEditInventario()"
+                                    @keyup.esc="cancelEditInventario()"
                                     @keyup.enter="saveEditInventario(oProduct)"
                                     min="0"
                                     autofocus
                                 />
                             </template>
                             <template v-else>
-                                <span @click="editarInventario = true" class="cursor-pointer hover:underline">
+                                <span @click="startEditInventario(oProduct)" class="cursor-pointer hover:underline">
                                     {{ oProduct.inventario }}
                                 </span>
                             </template>
@@ -267,35 +272,66 @@
         </div>
 
         <!-- PAGINACION -->
-        <div class="mt-6 flex justify-center">
-            <div class="flex space-x-4">
+        <div class="mt-6 flex justify-center text-black">
+            <div class="flex space-x-1 items-center">
+                <!-- First Page Button -->
+                <button
+                    @click="goToPage(1)"
+                    :disabled="currentPage === 1"
+                    :class="{ 'opacity-50 cursor-not-allowed': currentPage === 1 }"
+                    class="px-3 py-1 rounded-md md:rounded-full bg-gray-200 hover:bg-gray-300 active:bg-blues_plcco-light"
+                    aria-label="Primera página"
+                >
+                    &lt;&lt;
+                </button>
+
+                <!-- Previous Page Button -->
                 <button
                     @click="prevPage"
                     :disabled="currentPage === 1"
                     :class="{ 'opacity-50 cursor-not-allowed': currentPage === 1 }"
-                    class="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300"
+                    class="px-3 py-1 rounded-md md:rounded-full bg-gray-200 hover:bg-gray-300 active:bg-blues_plcco-light"
+                    aria-label="Página anterior"
                 >
-                    Anterior
+                    &lt;
                 </button>
 
-                <template v-for="page in totalPages" :key="page">
+                <!-- Numbered Page Buttons with Ellipsis Logic -->
+                <template v-for="(page, index) in displayedPages" :key="'page-' + page + '-' + index">
+                    <span v-if="page === '...'" class="px-3 py-1 text-gray-500">...</span>
                     <button
-                        v-if="showPageButton(page)"
-                        @click="goToPage(page)"
-                        :class="{ 'bg-primary text-white': currentPage === page, 'bg-gray-200 hover:bg-gray-300': currentPage !== page }"
-                        class="px-3 py-1 rounded"
+                        v-else
+                        @click="goToPage(Number(page))"
+                        :class="{
+                            'bg-primary text-white': currentPage === Number(page),
+                            'bg-gray-200  hover:bg-gray-300 ': currentPage !== Number(page),
+                        }"
+                        class="px-3 py-1 rounded-md md:rounded-full active:bg-blues_plcco-light min-w-[36px] text-center"
                     >
                         {{ page }}
                     </button>
                 </template>
 
+                <!-- Next Page Button -->
                 <button
                     @click="nextPage"
-                    :disabled="currentPage === totalPages"
-                    :class="{ 'opacity-50 cursor-not-allowed': currentPage === totalPages }"
-                    class="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300"
+                    :disabled="currentPage === totalPages || totalPages === 0"
+                    :class="{ 'opacity-50 cursor-not-allowed': currentPage === totalPages || totalPages === 0 }"
+                    class="px-3 py-1 rounded-md md:rounded-full bg-gray-200 hover:bg-gray-300 active:bg-blues_plcco-light"
+                    aria-label="Página siguiente"
                 >
-                    Siguiente
+                    &gt;
+                </button>
+
+                <!-- Last Page Button -->
+                <button
+                    @click="goToPage(totalPages)"
+                    :disabled="currentPage === totalPages || totalPages === 0"
+                    :class="{ 'opacity-50 cursor-not-allowed': currentPage === totalPages || totalPages === 0 }"
+                    class="px-3 py-1 rounded-md md:rounded-full bg-gray-200 hover:bg-gray-300 active:bg-blues_plcco-light"
+                    aria-label="Última página"
+                >
+                    &gt;&gt;
                 </button>
             </div>
         </div>
@@ -436,6 +472,7 @@
         filters[property] = value;
         // Reset the page number
         filters.page = 1;
+        currentPage.value = 1;
         // Retrieve the data from the server using the filters
         openLoadingModal();
         await productStore.readProducts(filters);
@@ -473,62 +510,175 @@
         }
     });
 
-    function handleAddToCart(product) {
-        cartStore.addToCart(product);
-    }
+    const handleAddToCart = (product: Product) => cartStore.addToCart(product);
 
     // PAGINACION REACTIVA
     const currentPage = ref(productStore.getCurrentPage || 1);
     const itemsPerPage = ref(productStore.getPerPage || 10);
-    const totalProducts = computed(() => productStore.getAllProducts || []);
+    const AllProducts = computed(() => productStore.getAll || []);
+    const totalProducts = computed(() => productStore.getTotal || 0);
 
     // CALCULANDO PAGINACION
     const totalPages = computed(() => {
-        return totalProducts.value ? Math.ceil(totalProducts.value.length / itemsPerPage.value) : 0;
+        return totalProducts.value && itemsPerPage.value > 0 ? Math.ceil(totalProducts.value / itemsPerPage.value) : 0;
     });
 
     const paginatedProducts = computed(() => {
         // VALIDANDO QUE totalProducts SEA DIFERENTE A UNA ARRAY VACIO PARA EVITAR ERRORES
-        if (!totalProducts.value) return [];
-
-        const startIndex = (currentPage.value - 1) * itemsPerPage.value;
-        const endIndex = startIndex + itemsPerPage.value;
-        return totalProducts.value.slice(startIndex, endIndex);
+        if (!AllProducts.value) return [];
+        return AllProducts.value ? [...AllProducts.value] : [];
     });
 
     // MANEJANDO PAGINACION
-    const prevPage = () => {
-        if (currentPage.value > 1) return currentPage.value--;
+    const prevPage = async () => {
+        if (currentPage.value > 1) {
+            try {
+                openLoadingModal();
+                currentPage.value--;
+                productStore.filters.page = currentPage.value;
+                await productStore.readProducts(productStore.filters);
+            } catch (error: any) {
+                customSwal({
+                    title: error?.error || 'No se pudo cargar la página anterior. Intente de nuevo más tarde',
+                    icon: 'error',
+                });
+            } finally {
+                closeLoadingModal();
+            }
+        }
     };
 
-    const nextPage = () => {
-        if (currentPage.value < totalPages.value) return currentPage.value++;
+    const nextPage = async () => {
+        if (currentPage.value < totalPages.value) {
+            try {
+                openLoadingModal();
+                currentPage.value++;
+                productStore.filters.page = currentPage.value;
+                await productStore.readProducts(productStore.filters);
+            } catch (error: any) {
+                customSwal({
+                    title: error?.error || 'No se pudo cargar la siguiente página. Intente de nuevo más tarde',
+                    icon: 'error',
+                });
+            } finally {
+                closeLoadingModal();
+            }
+        }
     };
 
-    const goToPage = (page: number) => (currentPage.value = page);
-
-    const showPageButton = (page: number) => {
-        // MOSTRAR SIEMPRE PRIMERA Y ULTIMA PAGINA ("1" ... 4 5 6 ... "10")
-        if (page === 1 || page === totalPages.value) return true;
-        // MUESTRA LAS PAGINAS CERCANAS A LA ACTUAL (SI ESTAS EN LA PAGINA 2, MUESTRA PAG 1 Y 3 POR EJEMPLO)
-        const nDelta = 1;
-        // MUESTRA LA PAGINA ACTUAL
-        return Math.abs(page - currentPage.value) <= nDelta;
+    const goToPage = async (page: number) => {
+        if (page >= 1 && page <= totalPages.value) {
+            try {
+                openLoadingModal();
+                currentPage.value = page;
+                productStore.filters.page = currentPage.value;
+                await productStore.readProducts(productStore.filters);
+            } catch (error: any) {
+                customSwal({
+                    title: error?.error || 'No se pudo cargar la página seleccionada. Intente de nuevo más tarde',
+                    icon: 'error',
+                });
+            } finally {
+                closeLoadingModal();
+            }
+        }
     };
 
-    // EDITAR INVENTARI
-    const editarInventario = ref<boolean>(false);
+    const displayedPages = computed(() => {
+        const current = currentPage.value;
+        const last = totalPages.value;
+        const delta = 1; // How many pages to show around the current page
+        const left = current - delta;
+        const right = current + delta + 1;
+        const range: number[] = []; // Explicitly typed as number[]
+        const rangeWithDots: (number | string)[] = [];
+        let l: number | undefined;
+
+        if (last <= 1) {
+            // If only 0 or 1 page, no need for complex logic
+            if (last === 1) range.push(1);
+            return range;
+        }
+
+        for (let i = 1; i <= last; i++) {
+            if (i === 1 || i === last || (i >= left && i < right)) {
+                range.push(i);
+            }
+        }
+
+        for (const i of range) {
+            if (l !== undefined) {
+                if (i - l === 2) {
+                    rangeWithDots.push(l + 1);
+                } else if (i - l !== 1) {
+                    rangeWithDots.push('...');
+                }
+            }
+            rangeWithDots.push(i);
+            l = i;
+        }
+        return rangeWithDots;
+    });
+
+    // EDITAR INVENTARIO
+    const editingProductId = ref<number | null>(null);
+    const originalInventarioValueOnEdit = ref<number | null>(null);
+    const inputRefs = ref<Record<number, HTMLInputElement | null>>({});
+
+    const startEditInventario = (oProduct: Product) => {
+        originalInventarioValueOnEdit.value = oProduct.inventario;
+        editingProductId.value = oProduct.id_producto;
+
+        const input = inputRefs.value[oProduct.id_producto];
+        if (input) input.focus();
+    };
+
+    const cancelEditInventario = () => {
+        editingProductId.value = null;
+        originalInventarioValueOnEdit.value = null;
+    };
 
     const saveEditInventario = async (oProduct: Product) => {
         try {
+            openLoadingModal();
             await productStore.editProductInventory(oProduct.id_producto, oProduct.inventario);
-            editarInventario.value = false;
-        } catch (error) {
+            editingProductId.value = null;
+            originalInventarioValueOnEdit.value = null;
+        } catch (error: any) {
             customSwal({
-                title: 'Error',
-                message: 'No se pudo actualizar el inventario. Intente de nuevo más tarde.',
+                title: error?.error || 'No se pudo actualizar el inventario. Intente de nuevo más tarde.',
                 icon: 'error',
             });
+        } finally {
+            closeLoadingModal();
+        }
+    };
+
+    // ORDENAR POR INVENTARIO
+    const sortDirection = ref<'asc' | 'desc' | null>(null);
+
+    const toggleInventorySort = async () => {
+        if (sortDirection.value === 'asc') sortDirection.value = 'desc';
+        else if (sortDirection.value === 'desc') sortDirection.value = null;
+        else sortDirection.value = 'asc';
+
+        try {
+            openLoadingModal();
+
+            const params = {
+                page: currentPage.value,
+                perPage: itemsPerPage.value,
+                ordenar_por: 'inventario',
+                direccion: sortDirection.value,
+            };
+            await productStore.readProducts(params);
+        } catch (error: any) {
+            customSwal({
+                title: error?.error || 'No se pudo ordenar los productos. Intente de nuevo más tarde.',
+                icon: 'error',
+            });
+        } finally {
+            closeLoadingModal();
         }
     };
 </script>

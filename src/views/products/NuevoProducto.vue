@@ -322,7 +322,6 @@
 
     // VARIABLES PARA GUARDAR IMAGENES
     const fileInput = ref<HTMLInputElement | null>(null);
-    const newImages = ref<{ url: string; file: File; id_imagen?: number; thumbnail_url?: string }[]>([]);
     const uploadImages = ref<{ url: string; file: File; id_imagen?: number; thumbnail_url?: string; es_principal: number }[]>([]);
 
     // INDICADOR DE CARGA GENERAL
@@ -664,6 +663,7 @@
                         'id_categoria',
                         'id_subcategoria',
                         'id_condicion',
+                        'id_serie',
                         'sku',
                     ];
                     campos.forEach((campo) => {

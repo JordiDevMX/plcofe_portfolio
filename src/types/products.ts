@@ -6,18 +6,19 @@ export interface ProductState {
     url: string;
 }
 export interface productsData {
-    current_page: number;
+    currentPage: number;
     from: number;
     to: number;
-    last_page: number;
-    per_page: number;
+    lastPage: number;
+    perPage: number;
     total: number;
     data: Product[];
 }
 export interface productsFilters {
     nombreProducto: string;
     page: number;
-    per_page: number;
+    perPage: number;
+    ordenar_por: string;
 }
 export interface Product {
     image: string;

@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia';
 import authFunctions from '@/mixins/authFunction';
-import { useModalStore } from './modalStore';
-import { Product, ProductState, productsData, productsFilters } from '@/types/products';
+import { ProductState, productsData, productsFilters } from '@/types/products';
 import { Ref } from 'vue';
 const { solicitudServidor } = authFunctions();
 
@@ -13,14 +12,16 @@ export const useProductsStore = defineStore('products', {
         filters: {
             nombreProducto: '',
             page: 1,
-            per_page: 10,
+            perPage: 10,
+            ordenar_por: '',
         } as productsFilters,
         url: '/api/productos',
     }),
     getters: {
-        getAllProducts: (state): any => state.dataProducts?.products.data,
-        getCurrentPage: (state): number => state.dataProducts?.products.current_page,
-        getPerPage: (state): number => state.dataProducts?.products.per_page,
+        getAll: (state): any => state.dataProducts?.products.data,
+        getTotal: (state): number => state.dataProducts?.products.total,
+        getCurrentPage: (state): number => state.dataProducts?.products.currentPage,
+        getPerPage: (state): number => state.dataProducts?.products.perPage,
         getFilters: (state): object => state.filters,
     },
     actions: {
@@ -33,7 +34,6 @@ export const useProductsStore = defineStore('products', {
                     params: { ...filters },
                 });
                 this.dataProducts.products = response;
-
                 return {
                     ok: true,
                     status: response.status || 200,
@@ -195,6 +195,7 @@ export const useProductsStore = defineStore('products', {
                 };
             }
         },
+        async editProductInventory(idProducto: number, inventario: number): Promise<any> {
         printLabels(id_producto: number, cantidad: number): void {
             if (!id_producto || !cantidad) return;
             window.open(`${import.meta.env.VITE_API_ENDPOINT}/api/productos/etiquetas/${id_producto}/${cantidad}`, '_blank');
@@ -203,8 +204,8 @@ export const useProductsStore = defineStore('products', {
             try {
                 const response = await solicitudServidor({
                     method: 'PUT',
-                    url: `${this.url}/${id}`,
-                    data: { inventory },
+                    url: `${this.url}/${idProducto}`,
+                    data: { inventario },
                 });
                 return {
                     ok: true,
