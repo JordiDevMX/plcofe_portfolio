@@ -357,11 +357,7 @@
 <script lang="ts" setup>
     // Vue
     import { ref, onMounted, reactive, computed } from 'vue';
-    import { useMeta } from '@/composables/use-meta';
-    import ModalWindow from '@/components/ModalWindow.vue';
-    import { customSwal, formatMoney } from '@/mixins/generalfunctions';
     import router from '@/router';
-    import { Product } from '@/types/products';
 
     // STORES
     import { useProductsStore } from '@/stores/productStore';
@@ -374,14 +370,12 @@
     import IconEdit from '@/components/icon/icon-edit.vue';
     import IconSearch from '@/components/icon/icon-search.vue';
     import IconTag from '@/components/icon/icon-tag.vue';
-    import IconBookmark from '@/components/icon/icon-bookmark.vue';
 
     // Otros
     import { useMeta } from '@/composables/use-meta';
     import { formatMoney, customSwal } from '@/mixins/generalfunctions';
     import ModalWindow from '@/components/ModalWindow.vue';
     import { Product } from '@/types/products';
-
 
     // Métodos
     const productStore = useProductsStore();
