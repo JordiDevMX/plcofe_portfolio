@@ -24,157 +24,168 @@ import error500 from '@/views/pages/error500.vue';
 import error503 from '@/views/pages/error503.vue';
 import maintenance from '@/views/pages/maintenance.vue';
 import Clientes from '@/views/catalogs/Clientes.vue';
+import Pay from '../views/payment/Pay.vue';
 
 const routes: RouteRecordRaw[] = [
     // dashboard
-    { 
-        path: '/', 
-        name: 'home', 
-        component: Productos, 
-        meta: { requiresAuth: true } 
+    {
+        path: '/',
+        name: 'home',
+        component: Productos,
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/auth/login',
         name: 'login',
         component: login,
-        meta: { layout: 'auth', requiresAuth: false },
+        meta: { layout: 'auth', requirePayment: false },
     },
     {
         path: '/NuevoProducto',
         name: 'NuevoProducto',
-
         component: NuevoProducto,
-        meta: { requiresAuth: true },
+        meta: { layout: 'auth', requirePayment: true },
     },
     {
         path: '/EditarProducto/:id',
         name: 'EditarProducto',
-
         component: NuevoProducto,
-        meta: { requiresAuth: true },
+        meta: { layout: 'auth', requirePayment: true },
     },
     {
         path: '/ListadoCompras',
         name: 'ListadoCompras',
 
         component: ListadoCompras,
-        meta: { requiresAuth: true },
+        meta: { layout: 'auth', requirePayment: true },
     },
     {
         path: '/Ordenes',
         name: 'Ordenes',
 
         component: Ordenes,
-        meta: { requiresAuth: true },
+        meta: { layout: 'auth', requirePayment: true },
     },
     {
         path: '/EditarOrden/:id',
         name: 'EditarOrden',
 
         component: ListadoCompras,
-        meta: { requiresAuth: true },
+        meta: { layout: 'auth', requirePayment: true },
     },
     {
         path: '/OrdenesEspeciales',
         name: 'OrdenesEspeciales',
 
         component: OrdenesEspeciales,
-        meta: { requiresAuth: true },
+        meta: { layout: 'auth', requirePayment: true },
     },
     {
         path: '/Catalog/Categorias',
         name: 'Categorias',
 
         component: Categorias,
-        meta: { requiresAuth: true },
+        meta: { layout: 'auth', requirePayment: true },
     },
     {
         path: '/Catalog/Conditions',
         name: 'Conditions',
 
         component: Condiciones,
-        meta: { requiresAuth: true },
+        meta: { layout: 'auth', requirePayment: true },
     },
     {
         path: '/Catalog/Manufacturer',
         name: 'Manufacturer',
 
         component: Fabricantes,
-        meta: { requiresAuth: true },
+        meta: { layout: 'auth', requirePayment: true },
     },
     {
         path: '/Catalog/Series',
         name: 'Series',
 
         component: Series,
-        meta: { requiresAuth: true },
+        meta: { layout: 'auth', requirePayment: true },
     },
     {
         path: '/Catalog/Cdfis',
         name: 'Cdfis',
         component: Cdfis,
-        meta: { requiresAuth: true },
+        meta: { layout: 'auth', requirePayment: true },
     },
     {
         path: '/Catalog/Order-Status',
         name: 'order-status',
         component: EstadosOrden,
-        meta: { requiresAuth: true },
+        meta: { layout: 'auth', requirePayment: true },
     },
     {
         path: '/Catalog/Subcategories',
         name: 'Subcategories',
         component: Subcategorias,
-        meta: { requiresAuth: true },
+        meta: { layout: 'auth', requirePayment: true },
     },
     {
         path: '/Catalog/Order-Types',
         name: 'order-types',
         component: TiposOrdenes,
-        meta: { requiresAuth: true },
+        meta: { layout: 'auth', requirePayment: true },
     },
     {
         path: '/Catalog/Clients',
         name: 'Clients',
         component: Clientes,
-        meta: { requiresAuth: true },
+        meta: { layout: 'auth', requirePayment: true },
     },
     {
         path: '/Apps/Chats',
         name: 'Chats',
         component: chat,
-        meta: { requiresAuth: true },
+        meta: { layout: 'auth', requirePayment: true },
     },
     {
         path: '/Apps/AITraining',
         name: 'AITraining',
         component: AITraining,
-        meta: { requiresAuth: true },
+        meta: { layout: 'auth', requirePayment: true },
+    },
+    {
+        path: '/pay',
+        name: 'pay',
+        component: Pay,
+        meta: { layout: 'auth', requirePayment: false },
+    },
+    {
+        path: '/success',
+        name: 'success',
+        component: () => import('@/views/payment/Success.vue'),
+        meta: { layout: 'auth', requirePayment: false },
     },
     // ERROR PAGES
     {
         path: '/:pathMatch(.*)',
         name: 'error404',
         component: error404,
-        meta: { requiresAuth: false, layout: 'auth' },
+        meta: { requirePayment: false, layout: 'auth' },
     },
     {
         path: '/500',
         name: 'error500',
         component: error500,
-        meta: { requiresAuth: false, layout: 'auth' },
+        meta: { requirePayment: false, layout: 'auth' },
     },
     {
         path: '/503',
         name: 'error503',
         component: error503,
-        meta: { requiresAuth: false, layout: 'auth' },
+        meta: { requirePayment: false, layout: 'auth' },
     },
     {
         path: '/maintenance',
         name: 'maintenance',
         component: maintenance,
-        meta: { requiresAuth: false, layout: 'auth' },
+        meta: { requirePayment: false, layout: 'auth' },
     },
 ];
 
@@ -191,24 +202,56 @@ const router = createRouter({
     },
 });
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from) => {
     const store = useAppStore();
     const authStore = useAuthStore();
-    // Check if user is authenticated
-    if (!authStore.isLoggedIn && to?.meta?.layout !== 'auth') {
-        return next({ name: 'login' });
-    }
-    if (authStore.isLoggedIn && to?.meta?.layout === 'auth' && to?.name !== 'ruleta') {
-        return next({ name: 'home' });
+
+    if (!authStore.isValidated) {
+        await authStore.getUser();
     }
 
-    if (to?.meta?.layout == 'auth') {
+    const isAuthPage = to?.meta?.layout === 'auth';
+    const isPaymentPage = to?.meta?.requirePayment;
+    const hasSession = authStore.isLoggedIn;
+    const hasPaid = authStore.user?.has_paid;
+
+    // No tiene sesión
+    if (!hasSession) {
+        if (!isAuthPage || isPaymentPage) {
+            return { name: 'login' };
+        }
+    }
+
+    // Tiene sesión
+    if (hasSession) {
+        if (to.name === 'login') {
+            if (hasPaid) {
+                return { name: 'home' };
+            } else {
+                return { name: 'pay' };
+            }
+        }
+
+        // SOLO si quiere ir a success o pay, pero ya pagó, mandarlo a home
+        if ((to.name === 'pay' || to.name === 'success') && hasPaid) {
+            return { name: 'home' };
+        }
+
+        if (to.name === 'home' && !hasPaid) {
+            return { name: 'pay' };
+        }
+    }
+
+    // Cambiar layout
+    if (to?.meta?.layout === 'auth') {
         store.setMainLayout('auth');
     } else {
         store.setMainLayout('app');
     }
-    next();
+
+    return true;
 });
+
 router.afterEach((to, from, next) => {
     appSetting.changeAnimation();
 });
