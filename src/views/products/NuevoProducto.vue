@@ -30,11 +30,11 @@
                 <div class="grid grid-cols-4 gap-3">
                     <div class="mb-5">
                         <label>N° Parte</label>
-                        <input type="text" class="form-input border-2" maxlength="50" v-model="oProduct.numero_parte" />
+                        <input type="text" class="form-input border-2" v-model="oProduct.numero_parte" />
                     </div>
                     <div class="mb-5">
                         <label>Nombre</label>
-                        <input type="text" class="form-input border-2" maxlength="50" v-model="oProduct.nombre" />
+                        <input type="text" class="form-input border-2" v-model="oProduct.nombre" />
                     </div>
                     <div class="mb-5">
                         <label>Selecciona una Serie:</label>
@@ -112,7 +112,7 @@
                 <div class="grid grid-cols-4 gap-3">
                     <div class="mb-5">
                         <label>Cantidad</label>
-                        <input type="number" class="form-input border-2" maxlength="50" min="1" v-model="oProduct.inventario" />
+                        <input type="number" class="form-input border-2" min="1" v-model="oProduct.inventario" />
                     </div>
                     <div class="mb-5">
                         <label>Costo</label>
@@ -125,7 +125,6 @@
                             <input
                                 type="number"
                                 class="form-input ltr:rounded-l-none rtl:rounded-r-none flex-1 border-2"
-                                maxlength="50"
                                 min="0"
                                 v-model="oProduct.costo"
                                 step="0.01"
@@ -143,7 +142,6 @@
                             <input
                                 type="number"
                                 class="form-input ltr:rounded-l-none rtl:rounded-r-none flex-1 border-2"
-                                maxlength="50"
                                 min="0"
                                 v-model="oProduct.precio"
                                 step="0.01"
@@ -152,7 +150,7 @@
                     </div>
                     <div class="mb-5">
                         <label>Ubicación</label>
-                        <input type="text" class="form-input border-2" maxlength="50" v-model="oProduct.ubicacion" />
+                        <input type="text" class="form-input border-2" v-model="oProduct.ubicacion" />
                     </div>
                 </div>
             </div>
@@ -161,11 +159,11 @@
             <div class="grid grid-cols-2 gap-3">
                 <div class="mb-5">
                     <label>Seriales</label>
-                    <input type="text" class="form-input border-2" maxlength="50" v-model="oProduct.seriales" />
+                    <input type="text" class="form-input border-2" v-model="oProduct.seriales" />
                 </div>
                 <div class="mb-5">
                     <label>SKU</label>
-                    <input type="text" class="form-input border-2" maxlength="50" v-model="oProduct.sku" />
+                    <input type="text" class="form-input border-2" v-model="oProduct.sku" />
                 </div>
             </div>
 
