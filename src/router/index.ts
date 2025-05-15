@@ -44,111 +44,111 @@ const routes: RouteRecordRaw[] = [
         path: '/NuevoProducto',
         name: 'NuevoProducto',
         component: NuevoProducto,
-        meta: { layout: 'auth', requirePayment: true },
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/EditarProducto/:id',
         name: 'EditarProducto',
         component: NuevoProducto,
-        meta: { layout: 'auth', requirePayment: true },
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/ListadoCompras',
         name: 'ListadoCompras',
 
         component: ListadoCompras,
-        meta: { layout: 'auth', requirePayment: true },
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/Ordenes',
         name: 'Ordenes',
 
         component: Ordenes,
-        meta: { layout: 'auth', requirePayment: true },
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/EditarOrden/:id',
         name: 'EditarOrden',
 
         component: ListadoCompras,
-        meta: { layout: 'auth', requirePayment: true },
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/OrdenesEspeciales',
         name: 'OrdenesEspeciales',
 
         component: OrdenesEspeciales,
-        meta: { layout: 'auth', requirePayment: true },
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/Catalog/Categorias',
         name: 'Categorias',
 
         component: Categorias,
-        meta: { layout: 'auth', requirePayment: true },
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/Catalog/Conditions',
         name: 'Conditions',
 
         component: Condiciones,
-        meta: { layout: 'auth', requirePayment: true },
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/Catalog/Manufacturer',
         name: 'Manufacturer',
 
         component: Fabricantes,
-        meta: { layout: 'auth', requirePayment: true },
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/Catalog/Series',
         name: 'Series',
 
         component: Series,
-        meta: { layout: 'auth', requirePayment: true },
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/Catalog/Cdfis',
         name: 'Cdfis',
         component: Cdfis,
-        meta: { layout: 'auth', requirePayment: true },
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/Catalog/Order-Status',
         name: 'order-status',
         component: EstadosOrden,
-        meta: { layout: 'auth', requirePayment: true },
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/Catalog/Subcategories',
         name: 'Subcategories',
         component: Subcategorias,
-        meta: { layout: 'auth', requirePayment: true },
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/Catalog/Order-Types',
         name: 'order-types',
         component: TiposOrdenes,
-        meta: { layout: 'auth', requirePayment: true },
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/Catalog/Clients',
         name: 'Clients',
         component: Clientes,
-        meta: { layout: 'auth', requirePayment: true },
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/Apps/Chats',
         name: 'Chats',
         component: chat,
-        meta: { layout: 'auth', requirePayment: true },
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/Apps/AITraining',
         name: 'AITraining',
         component: AITraining,
-        meta: { layout: 'auth', requirePayment: true },
+        meta: { layout: 'app', requirePayment: true },
     },
     {
         path: '/pay',

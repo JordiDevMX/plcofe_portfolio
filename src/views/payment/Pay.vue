@@ -70,7 +70,7 @@
         modalStore.showLoader({ message: 'Redirigiendo...' });
         const response = await solicitudServidor({
             method: 'post',
-            url: '/api/stripe/subscription-session',
+            url: '/api/stripe/checkout',
         });
         response && modalStore.showHideDialog('hide');
         if (response?.url) {
