@@ -34,6 +34,12 @@ export const useProductsStore = defineStore('products', {
                     params: { ...filters },
                 });
                 this.dataProducts.products = response;
+                this.filters = {
+                    ...this.filters,
+                    ...filters,
+                };
+                console.log(filters);
+                console.log(response);
                 return {
                     ok: true,
                     status: response.status || 200,
