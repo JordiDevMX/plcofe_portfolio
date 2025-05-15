@@ -102,19 +102,19 @@
                     <tr v-for="oProduct in paginatedProducts" :key="oProduct.id_producto" class="hover:bg-white-light/40 dark:hover:bg-dark/40 transition">
                         <!-- IMAGEN -->
                         <td class="p-3 hidden xl:table-cell">
-                            <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
+                            <img :src="oProduct?.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
                         </td>
                         <!-- N° DE PARTE -->
-                        <td class="p-3 hidden xl:table-cell">{{ oProduct.numero_parte }}</td>
+                        <td class="p-3 hidden xl:table-cell">{{ oProduct?.numero_parte }}</td>
                         <!-- NOMBRE -->
-                        <td class="p-3">{{ oProduct.nombre }}</td>
+                        <td class="p-3">{{ oProduct?.nombre }}</td>
                         <!-- INVENTARIO -->
                         <td class="p-3">
                             <template v-if="editingProductId === oProduct.id_producto">
                                 <input
                                     type="number"
                                     v-model.number="oProduct.inventario"
-                                    :key="oProduct.id_producto"
+                                    :key="oProduct?.id_producto"
                                     class="form-input w-20 border-4 border-primary dark:border-primary rounded-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4"
                                     @blur="cancelEditInventario()"
                                     @keyup.esc="cancelEditInventario()"
@@ -125,18 +125,18 @@
                             </template>
                             <template v-else>
                                 <span @click="startEditInventario(oProduct)" class="cursor-pointer hover:underline">
-                                    {{ oProduct.inventario }}
+                                    {{ oProduct?.inventario }}
                                 </span>
                             </template>
                         </td>
                         <!-- FABRICANTE -->
-                        <td class="p-3">{{ oProduct.fabricante.nombre }}</td>
+                        <td class="p-3">{{ oProduct?.fabricante?.nombre }}</td>
                         <!-- CONDICION -->
-                        <td class="p-3">{{ oProduct.condicion.nombre }}</td>
+                        <td class="p-3">{{ oProduct?.condicion?.nombre }}</td>
                         <!-- PRECIO -->
-                        <td class="text-right p-3 font-medium text-primary">{{ formatMoney(oProduct.precio) }}</td>
+                        <td class="text-right p-3 font-medium text-primary">{{ formatMoney(oProduct?.precio) }}</td>
                         <!-- UBICACION -->
-                        <td class="p-3 hidden xl:table-cell">{{ oProduct.ubicacion }}</td>
+                        <td class="p-3 hidden xl:table-cell">{{ oProduct?.ubicacion }}</td>
                         <!-- ACCIONES -->
                         <td class="p-2 text-center">
                             <div class="flex justify-center gap-2">
@@ -151,7 +151,7 @@
                                 <!-- ETIQUETA -->
                                 <button
                                     @click="openEtiquetarModal(oProduct)"
-                                    :disabled="oProduct.inventario === 0"
+                                    :disabled="oProduct?.inventario === 0"
                                     class="flex items-center justify-center w-8 h-8 rounded-full dark:bg-dark/40 hover:bg-gray-100 dark:hover:bg-slate-600"
                                     title="Etiquetar"
                                 >
@@ -187,10 +187,10 @@
             >
                 <!-- CABECERA DE LA CARD CON IMAGEN -->
                 <div class="flex justify-between items-center p-4 bg-gray-50 dark:bg-slate-700 border-b border-gray-100 dark:border-slate-600">
-                    <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
+                    <img :src="oProduct?.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
                     <div class="ml-4 flex-grow">
-                        <h3 class="font-semibold text-lg text-gray-800 dark:text-white">{{ oProduct.nombre }}</h3>
-                        <p class="text-primary">{{ oProduct.fabricante.nombre }}</p>
+                        <h3 class="font-semibold text-lg text-gray-800 dark:text-white">{{ oProduct?.nombre }}</h3>
+                        <p class="text-primary">{{ oProduct?.fabricante?.nombre }}</p>
                     </div>
                 </div>
 
@@ -202,7 +202,7 @@
                             <span class="font-medium text-sm text-gray-700 dark:text-gray-300">N° Parte</span>
                         </div>
                         <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center">
-                            <span>{{ oProduct.numero_parte }}</span>
+                            <span>{{ oProduct?.numero_parte }}</span>
                         </div>
                     </div>
 
@@ -212,7 +212,7 @@
                             <span class="font-medium text-sm text-gray-700 dark:text-gray-300">Inventario</span>
                         </div>
                         <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center">
-                            <span>{{ oProduct.inventario }}</span>
+                            <span>{{ oProduct?.inventario }}</span>
                         </div>
                     </div>
 
@@ -222,7 +222,7 @@
                             <span class="font-medium text-sm text-gray-700 dark:text-gray-300">Fabricante</span>
                         </div>
                         <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center">
-                            <span>{{ oProduct.fabricante.nombre }}</span>
+                            <span>{{ oProduct?.fabricante?.nombre }}</span>
                         </div>
                     </div>
 
@@ -232,7 +232,7 @@
                             <span class="font-medium text-sm text-gray-700 dark:text-gray-300">Condición</span>
                         </div>
                         <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center">
-                            <span>{{ oProduct.condicion.nombre }}</span>
+                            <span>{{ oProduct?.condicion?.nombre }}</span>
                         </div>
                     </div>
 
@@ -242,7 +242,7 @@
                             <span class="font-medium text-sm text-gray-700 dark:text-gray-300">Precio</span>
                         </div>
                         <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center font-medium text-primary dark:text-white">
-                            <span>{{ formatMoney(oProduct.precio) }}</span>
+                            <span>{{ formatMoney(oProduct?.precio) }}</span>
                         </div>
                     </div>
 
@@ -252,7 +252,7 @@
                             <span class="font-medium text-sm text-gray-700 dark:text-gray-300">Ubicación</span>
                         </div>
                         <div class="bg-gray-50 dark:bg-slate-700 p-3 rounded-md flex items-center">
-                            <span>{{ oProduct.ubicacion }}</span>
+                            <span>{{ oProduct?.ubicacion }}</span>
                         </div>
                     </div>
                 </div>
