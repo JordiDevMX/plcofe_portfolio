@@ -507,8 +507,19 @@
     const handleAddToCart = (product: Product) => cartStore.addToCart(product);
 
     // PAGINACION REACTIVA
-    const currentPage = ref(productStore.getCurrentPage || 1);
-    const itemsPerPage = ref(productStore.getPerPage || 10);
+    const currentPage = computed({
+        get: () => productStore.getCurrentPage || 1,
+        set: (val: number) => {
+            productStore.filters.page = val;
+        },
+    });
+
+    const itemsPerPage = computed({
+        get: () => productStore.getPerPage || 10,
+        set: (val: number) => {
+            productStore.filters.perPage = val;
+        },
+    });
     const AllProducts = computed(() => productStore.getAll || []);
     const totalProducts = computed(() => productStore.getTotal || 0);
 
@@ -565,7 +576,6 @@
             try {
                 openLoadingModal();
                 currentPage.value = page;
-                productStore.filters.page = currentPage.value;
                 await productStore.readProducts(productStore.filters);
             } catch (error: any) {
                 customSwal({
