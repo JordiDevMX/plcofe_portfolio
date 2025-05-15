@@ -540,7 +540,7 @@
             try {
                 openLoadingModal();
                 currentPage.value--;
-                productStore.filters.page = currentPage.value;
+
                 await productStore.readProducts(productStore.filters);
             } catch (error: any) {
                 customSwal({
@@ -558,7 +558,7 @@
             try {
                 openLoadingModal();
                 currentPage.value++;
-                productStore.filters.page = currentPage.value;
+
                 await productStore.readProducts(productStore.filters);
             } catch (error: any) {
                 customSwal({
@@ -675,7 +675,8 @@
                 ordenar_por: 'inventario',
                 direccion: sortDirection.value,
             };
-            await productStore.readProducts(params);
+            productStore.filters = { ...productStore.filters, ...params };
+            await productStore.readProducts(productStore.filters);
         } catch (error: any) {
             customSwal({
                 title: error?.error || 'No se pudo ordenar los productos. Intente de nuevo más tarde.',
