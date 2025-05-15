@@ -38,8 +38,7 @@ export const useProductsStore = defineStore('products', {
                     ...this.filters,
                     ...filters,
                 };
-                console.log(filters);
-                console.log(response);
+
                 return {
                     ok: true,
                     status: response.status || 200,
