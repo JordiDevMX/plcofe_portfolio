@@ -250,7 +250,7 @@
             const response =
                 oStateModal.modo === 'editar'
                     ? await categoriesStore.edit({ idCategoria: oStateModal.idCategoria, nombreCategoria: oStateModal.nombre })
-                    : await categoriesStore.addNew(oStateModal.nombre);
+                    : await categoriesStore.create(oStateModal.nombre);
 
             showActionTakenModal({ title: response.data.message || 'Acción realizada con éxito' });
             categoriesStore.read();
