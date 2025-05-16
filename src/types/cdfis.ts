@@ -28,3 +28,11 @@ export interface cdfis {
     clave: string;
     descripcion: string;
 }
+
+export interface ApiResponse<T> {
+    ok: boolean;
+    status: number;
+    data: T;
+    error?: string | null;
+    message: string;
+}

@@ -10,11 +10,14 @@ import {
     CuentaBancaria,
     Empresa,
     Idioma,
+    Cdfis,
     Paqueteria,
+    OrderStatus,
+    Clientes,
 } from '@/types/concept';
 import authFunctions from '@/mixins/authFunction';
 import { useModalStore } from './modalStore';
-
+import { ApiResponse } from '@/types/concept';
 const { solicitudServidor } = authFunctions();
 
 export const useConceptStore = defineStore('concept', {
@@ -29,6 +32,9 @@ export const useConceptStore = defineStore('concept', {
             bank_accounts: [] as CuentaBancaria[],
             companies: [] as Empresa[],
             languages: [] as Idioma[],
+            cdfis: [] as Cdfis[],
+            orderStatus: [] as OrderStatus[],
+            clients: [] as Clientes[],
             couriers: [] as Paqueteria[],
         },
     }),
@@ -43,12 +49,15 @@ export const useConceptStore = defineStore('concept', {
         getCompanies: (state): Empresa[] => state.dataConcepts.companies,
         getLanguages: (state): Idioma[] => state.dataConcepts.languages,
         getCouriers: (state): Paqueteria[] => state.dataConcepts.couriers,
+        getCdfis: (state): Cdfis[] => state.dataConcepts.cdfis,
+        getClients: (state): Clientes[] => state.dataConcepts.clients,
     },
     actions: {
-        async readAllConcepts(): Promise<any> {
+        async readAllConcepts(): Promise<ApiResponse<any>> {
             const modalStore = useModalStore();
             //TODO: cambiar por redis en BACKEND
-            if (this.dataConcepts.languages.length > 0) return { ok: true, status: 200, data: null, error: null };
+            if (this.dataConcepts.languages.length > 0)
+                return { ok: true, status: 200, data: null, error: null, message: 'Conceptos ya cargados anteriormente' };
             try {
                 const response = await solicitudServidor({
                     method: 'get',
@@ -65,12 +74,15 @@ export const useConceptStore = defineStore('concept', {
                 this.dataConcepts.companies = response.empresas || [];
                 this.dataConcepts.languages = response.idiomas || [];
                 this.dataConcepts.couriers = response.paqueterias || [];
+                this.dataConcepts.cdfis = response.cdfis || [];
+                this.dataConcepts.orderStatus = response.estados_orden || [];
+                this.dataConcepts.clients = response.clientes || [];
 
                 return {
                     ok: true,
                     status: response.status || 200,
                     data: response,
-                    error: null,
+                    message: response.message || 'Conceptos obtenidos correctamente',
                 };
             } catch (error: any) {
                 console.error('Error al obtener fabricantes:', error?.response?.data || 'Error desconocido');

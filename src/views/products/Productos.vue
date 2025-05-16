@@ -1,10 +1,4 @@
 <template>
-    <ul class="flex space-x-2 rtl:space-x-reverse">
-        <li>
-            <a href="javascript:;" class="text-primary hover:underline">Productos</a>
-        </li>
-    </ul>
-
     <div class="dark:bg-black p-4 my-5 rounded-md shadow-md transition-colors duration-200">
         <!-- Primera línea: botones y título -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-1 mb-6 text-white dark:text-white">

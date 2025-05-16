@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import authFunctions from '@/mixins/authFunction';
 import { clientsState, clientsData, clientsFilters, clients, ApiResponse } from '@/types/clients';
 const { solicitudServidor } = authFunctions();
+import { useConceptStore } from './conceptStore';
 
 export const useClientStore = defineStore('clients', {
     state: (): clientsState => ({
@@ -20,6 +21,10 @@ export const useClientStore = defineStore('clients', {
         getPerPage: (state): number => state.clients?.per_page,
         getFilters: (state): object => state.filters,
         getIsLoading: (state): boolean => state.isLoading,
+        getConceptStore: (): any => {
+            const conceptStore = useConceptStore();
+            return conceptStore.dataConcepts.clients;
+        },
     },
     actions: {
         /**
@@ -54,13 +59,15 @@ export const useClientStore = defineStore('clients', {
                     url: id_cliente ? `${this.url}/${id_cliente}` : this.url,
                     params: !id_cliente ? { ...this.filters } : undefined,
                 });
+
+                this.clients = response;
                 this.isLoading = false;
-                if (!id_cliente) this.clients = response;
+
                 return {
                     ok: true,
                     status: response.status || 200,
                     data: response,
-                    message: 'Clientes cargados correctamente',
+                    message: response.message || 'Clientes cargados correctamente',
                 };
             } catch (error: any) {
                 this.isLoading = false;
@@ -76,8 +83,12 @@ export const useClientStore = defineStore('clients', {
         /**
          * Edita (actualiza) un cliente existente en el sistema.
          *
-         * @param cliente - Objeto con los datos actualizados del cliente
-         * @param id_cliente - ID del cliente a modificar
+         * @param cliente - Objeto con los datos a actualizar del cliente:
+         * - id_cliente: ID del cliente a modificar
+         * - nombre_completo: Nombre completo del cliente
+         * - telefono: Teléfono del cliente
+         * - correo: Correo electrónico del cliente
+         * - direccion: Dirección del cliente
          *
          * @returns Un objeto con la siguiente estructura:
          *   - ok: true si la operación fue exitosa, false si hubo error
@@ -89,25 +100,35 @@ export const useClientStore = defineStore('clients', {
          *
          * @example
          * // Editar un cliente existente
-         * const resultado = await clientsStore.edit(clienteEditado, 123);
+         * const resultado = await clientsStore.edit(clienteEditado);
          *
          * @remarks
-         * La función envía un PUT request a la URL de la API para actualizar el cliente con el ID dado.
+         * La función envía un PUT request a la URL de la API para actualizar el cliente con el objeto dado.
          */
-        async edit(cliente: clients, id_cliente: number): Promise<ApiResponse<clients>> {
+        async edit(cliente: clients): Promise<ApiResponse<clients>> {
             try {
                 this.isLoading = true;
                 const response = await solicitudServidor({
                     method: 'PUT',
-                    url: `${this.url}/${id_cliente}`,
+                    url: `${this.url}/${cliente.id_cliente}`,
                     data: cliente,
                 });
+
+                // Envia la cliente editada al array de clientes de conceptStore para que la lista de
+                // clientes disponibles se actualice en toda la pagina
+                const idx = this.getConceptStore.findIndex((item: any) => item.id_cliente === cliente.id_cliente);
+                if (idx !== -1) Object.assign(this.getConceptStore[idx], cliente);
+                const idx2 = this.clients.data.findIndex((item: any) => item.id_cliente === cliente.id_cliente);
+                if (idx2 !== -1) Object.assign(this.clients.data[idx2], cliente);
+
+                this.clients.total = this.clients.data.length;
                 this.isLoading = false;
+
                 return {
                     ok: true,
                     status: response.status || 200,
                     data: response,
-                    message: 'Cliente editado correctamente',
+                    message: response.message || 'Cliente editado correctamente',
                 };
             } catch (error: any) {
                 this.isLoading = false;
@@ -140,7 +161,7 @@ export const useClientStore = defineStore('clients', {
          * @remarks
          * La función envía un POST request a la URL de la API para crear un nuevo cliente.
          */
-        async addNew(cliente: clients): Promise<ApiResponse<clients>> {
+        async create(cliente: clients): Promise<ApiResponse<clients>> {
             try {
                 this.isLoading = true;
                 const response = await solicitudServidor({
@@ -148,12 +169,17 @@ export const useClientStore = defineStore('clients', {
                     url: this.url,
                     data: cliente,
                 });
+
+                this.getConceptStore.push(response);
+                this.clients.data.push(response);
+                this.clients.total = this.clients.data.length;
                 this.isLoading = false;
+
                 return {
                     ok: true,
                     status: response.status || 200,
                     data: response,
-                    message: 'Cliente creado correctamente',
+                    message: response.message || 'Cliente creado correctamente',
                 };
             } catch (error: any) {
                 this.isLoading = false;
@@ -193,12 +219,23 @@ export const useClientStore = defineStore('clients', {
                     method: 'DELETE',
                     url: `${this.url}/${id}`,
                 });
+
+                this.getConceptStore.splice(
+                    this.getConceptStore.findIndex((item: any) => item.id_cliente === id),
+                    1,
+                );
+                this.clients.data.splice(
+                    this.clients.data.findIndex((item: any) => item.id_cliente === id),
+                    1,
+                );
+                this.clients.total = this.clients.data.length;
                 this.isLoading = false;
+
                 return {
                     ok: true,
                     status: response.status || 200,
                     data: response,
-                    message: 'Cliente eliminado correctamente',
+                    message: response.message || 'Cliente eliminado correctamente',
                 };
             } catch (error: any) {
                 this.isLoading = false;

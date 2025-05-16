@@ -1,7 +1,10 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <a href="javascript:;" class="hover:underline">Catálogo / Subcategorías</a>
+            <router-link to="/Catalogos" class="text-primary hover:underline">Catálogo</router-link>
+        </li>
+        <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2">
+            <span>Subcategorías</span>
         </li>
     </ul>
 
@@ -35,21 +38,21 @@
             <ModalWindow ref="modalSubcategorias">
                 <div class="flex flex-col gap-4 text-black dark:text-white-dark">
                     <h2 class="text-lg font-bold mb-4 text-center">
-                        {{ oStateModal.modo === 'agregar' ? 'Agregar Nueva Subcategoria' : 'Editar Subcategoria' }}
+                        {{ modo === 'agregar' ? 'Agregar Nueva Subcategoria' : 'Editar Subcategoria' }}
                     </h2>
                     <div class="relative border border-white-dark/20 rounded-md flex items-center h-11 mr-6">
                         <input
                             type="text"
                             placeholder="Nombre Subcategoria"
-                            v-model="oStateModal.nombreSubcategoria"
+                            v-model="oStateSubcategory.nombre"
                             @keyup.enter="handleModalWindow()"
                             class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
                         />
                     </div>
-                    <!-- SELECCIONAR SUBCATEGORIA -->
+                    <!-- SELECCIONAR CATEGORIA -->
                     <select
                         class="form-select text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
-                        v-model="oStateModal.idCategoria"
+                        v-model="oStateSubcategory.id_categoria"
                     >
                         <option value="">Selecciona una Categoria</option>
                         <option v-for="categoria in categoriesStore.getAll" :value="categoria.id_categoria">{{ categoria.nombre }}</option>
@@ -66,7 +69,7 @@
                             class="btn border-none bg-primary shadow-none text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
                             @click="handleModalWindow()"
                         >
-                            {{ oStateModal.modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}
+                            {{ modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}
                         </button>
                     </div>
                 </div>
@@ -130,6 +133,7 @@
     import { useCategoriesStore } from '@/stores/categoryStore';
     import ModalWindow from '@/components/ModalWindow.vue';
     import router from '@/router';
+    import { Subcategoria } from '@/types/concept';
 
     // VARIABLES
     const subcategoriesStore = useSubcategoriesStore();
@@ -150,8 +154,9 @@
 
     onMounted(async () => {
         try {
-            const fetch = await subcategoriesStore.read();
-            switch (fetch.status) {
+            await categoriesStore.read();
+            const fetchSubcategories = await subcategoriesStore.read();
+            switch (fetchSubcategories.status) {
                 case 200:
                     break;
                 case 500:
@@ -159,9 +164,6 @@
                     break;
                 case 503:
                     router.push({ name: 'error503' });
-                    break;
-                case 'maintenance':
-                    router.push({ name: 'maintenance' });
                     break;
             }
         } catch (error: any) {
@@ -197,44 +199,40 @@
     // ----> MODALES <----
 
     // 1.- VARIABLE DE OBJECTO REACTIVA PARA MANEJAR EL MODAL
-    const oStateModal = reactive({
-        idSubcategoria: 0,
-        nombreSubcategoria: '',
-        idCategoria: 0,
-        modo: '',
-    });
+    const oStateSubcategory = reactive({} as Subcategoria);
+    const modo = ref<string>('');
 
     const modalSubcategorias = ref<InstanceType<typeof ModalWindow> | null>(null);
     const openModal = () => modalSubcategorias.value?.open();
     const closeModal = () => modalSubcategorias.value?.close();
 
     const cleanModal = () => {
-        oStateModal.idSubcategoria = 0;
-        oStateModal.idCategoria = 0;
-        oStateModal.nombreSubcategoria = '';
+        oStateSubcategory.id_subcategoria = 0;
+        oStateSubcategory.id_categoria = 0;
+        oStateSubcategory.nombre = '';
     };
 
     // PROPIEDAD QUE INDIQUE QUE ESTA ABIERTA O CERRADA LA MODAL
     const handleModalData = async (accion: string, data?: any) => {
-        oStateModal.idSubcategoria = data?.value?.id_subcategoria || '';
-        oStateModal.idCategoria = data?.value?.id_categoria || '';
-        oStateModal.nombreSubcategoria = data?.value?.nombre || '';
+        oStateSubcategory.id_subcategoria = data?.value?.id_subcategoria || '';
+        oStateSubcategory.id_categoria = data?.value?.id_categoria || '';
+        oStateSubcategory.nombre = data?.value?.nombre || '';
         openModal();
-        oStateModal.modo = accion;
+        modo.value = accion;
     };
 
     const handleDeleteSubCategory = async (accion: string, data: any) => {
-        oStateModal.modo = accion;
-        oStateModal.idCategoria = data?.value?.id_categoria || 0;
-        oStateModal.idSubcategoria = data?.value?.id_subcategoria || 0;
+        modo.value = accion;
+        oStateSubcategory.id_categoria = data?.value?.id_categoria || 0;
+        oStateSubcategory.id_subcategoria = data?.value?.id_subcategoria || 0;
         customSwal({
             title: `¿Estás seguro de que quieres eliminar esta SubCategoría?`,
             icon: 'question',
             showDenyButton: true,
             confirmButtonText: 'Si, eliminar',
             thenFunction: async (result) => {
-                if (result.isConfirmed && oStateModal?.idCategoria !== null) {
-                    const response = await subcategoriesStore.delete(oStateModal.idSubcategoria);
+                if (result.isConfirmed && oStateSubcategory?.id_categoria !== null) {
+                    const response = await subcategoriesStore.delete(oStateSubcategory.id_subcategoria);
                     showActionTakenModal({ title: response.message });
                     subcategoriesStore.read();
                 }
@@ -243,10 +241,10 @@
     };
 
     const handleModalWindow = async () => {
-        if (!oStateModal.nombreSubcategoria) {
+        if (!oStateSubcategory.nombre || !oStateSubcategory.id_categoria) {
             closeModal();
             return customSwal({
-                title: 'Recuerda ingresar el nombre de la Subcategoria',
+                title: 'Debes ingresar el nombre de la Subcategoria y asignarle una Categoria',
                 icon: 'warning',
                 thenFunction: (result) => {
                     if (result.isConfirmed) return openModal();
@@ -255,13 +253,9 @@
         }
         closeModal();
         const response =
-            oStateModal.modo === 'editar'
-                ? await subcategoriesStore.edit({
-                      idSubcategoria: oStateModal.idSubcategoria,
-                      idCategoria: oStateModal.idCategoria,
-                      nombreSubcategoria: oStateModal.nombreSubcategoria,
-                  })
-                : await subcategoriesStore.addNew(oStateModal.idCategoria, oStateModal.nombreSubcategoria);
+            modo.value === 'editar'
+                ? await subcategoriesStore.edit(oStateSubcategory)
+                : await subcategoriesStore.create(oStateSubcategory.id_categoria, oStateSubcategory.nombre);
         showActionTakenModal({ title: response.message });
         subcategoriesStore.read();
         cleanModal();

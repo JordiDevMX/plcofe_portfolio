@@ -1051,8 +1051,6 @@
     // OTROS
     import { useMeta } from '@/composables/use-meta';
     import { formatMoney, customSwal, validEmail } from '@/mixins/generalfunctions';
-    import '@bhplugin/vue3-datatable/dist/style.css';
-    import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
     import { computed, onMounted, reactive, Ref, ref } from 'vue';
     import ModalWindow from '@/components/ModalWindow.vue';
     import { useRoute } from 'vue-router';
@@ -1087,9 +1085,6 @@
                     break;
                 case 503:
                     router.push({ name: 'error503' });
-                    break;
-                case 'maintenance':
-                    router.push({ name: 'maintenance' });
                     break;
             }
             // SOLO SE EJECUTA SI SE ENCUENTRA UN ID DE ORDEN

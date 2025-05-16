@@ -35,13 +35,13 @@
             <ModalWindow ref="modalTiposOrdenes">
                 <div class="flex flex-col gap-4 text-black dark:text-white-dark">
                     <h2 class="text-lg font-bold mb-4">
-                        {{ oStateModal.modo === 'agregar' ? 'Agregar Nuevo Tipo de Orden' : 'Editar Tipo de Orden' }}
+                        {{ modo === 'agregar' ? 'Agregar Nuevo Tipo de Orden' : 'Editar Tipo de Orden' }}
                     </h2>
                     <div class="relative border border-white-dark/20 rounded-md flex items-center h-11 mr-6">
                         <input
                             type="text"
                             placeholder="Nombre Tipo de Orden"
-                            v-model="oStateModal.nombreTipoOrden"
+                            v-model="oStateOrderType.nombre"
                             @keyup.enter="handleModalWindow()"
                             class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
                         />
@@ -58,7 +58,7 @@
                             class="btn border-none bg-primary shadow-none text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
                             @click="handleModalWindow()"
                         >
-                            {{ oStateModal.modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}
+                            {{ modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}
                         </button>
                     </div>
                 </div>
@@ -114,7 +114,7 @@
     import { useMeta } from '@/composables/use-meta';
     import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
     import { useOrderTypesStore } from '@/stores/orderTypesStore';
-    import { orderTypesFilters } from '@/types/order-types';
+    import { orderTypes, orderTypesFilters } from '@/types/order-types';
     import Vue3Datatable from '@bhplugin/vue3-datatable';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
@@ -151,9 +151,6 @@
                 case 503:
                     router.push({ name: 'error503' });
                     break;
-                case 'maintenance':
-                    router.push({ name: 'maintenance' });
-                    break;
             }
         } catch (error: any) {
             customSwal({
@@ -185,40 +182,37 @@
     // ----> MODALES <----
 
     // 1.- VARIABLE DE OBJECTO REACTIVA PARA MANEJAR EL MODAL
-    const oStateModal = reactive({
-        nombreTipoOrden: '',
-        idTipoOrden: 0,
-        modo: '',
-    });
+    const oStateOrderType = reactive({} as orderTypes);
+    const modo = ref('');
 
     const modalTiposOrdenes = ref<InstanceType<typeof ModalWindow> | null>(null);
     const openModal = () => modalTiposOrdenes.value?.open();
     const closeModal = () => modalTiposOrdenes.value?.close();
 
     const cleanModal = () => {
-        oStateModal.nombreTipoOrden = '';
-        oStateModal.idTipoOrden = 0;
+        oStateOrderType.nombre = '';
+        oStateOrderType.id_tipo_orden = 0;
     };
 
     // PROPIEDAD QUE INDIQUE QUE ESTA ABIERTA O CERRADA LA MODAL
     const handleModalData = async (accion: string, data?: any) => {
-        oStateModal.nombreTipoOrden = data?.value?.nombre || '';
-        oStateModal.idTipoOrden = data?.value?.id_tipo_orden || '';
+        oStateOrderType.nombre = data?.value?.nombre || '';
+        oStateOrderType.id_tipo_orden = data?.value?.id_tipo_orden || '';
+        modo.value = accion;
         openModal();
-        oStateModal.modo = accion;
     };
 
     const handleDeleteCategory = async (accion: string, data: any) => {
-        oStateModal.modo = accion;
-        oStateModal.idTipoOrden = data?.value?.id_tipo_orden || 0;
+        modo.value = accion;
+        oStateOrderType.id_tipo_orden = data?.value?.id_tipo_orden || 0;
         customSwal({
             title: `¿Estás seguro de que quieres eliminar este tipo de orden?`,
             icon: 'question',
             showDenyButton: true,
             confirmButtonText: 'Si, eliminar',
             thenFunction: async (result) => {
-                if (result.isConfirmed && oStateModal?.idTipoOrden !== null) {
-                    const response = await orderTypeStore.delete(oStateModal.idTipoOrden);
+                if (result.isConfirmed && oStateOrderType?.id_tipo_orden !== null) {
+                    const response = await orderTypeStore.delete(oStateOrderType.id_tipo_orden);
                     showActionTakenModal({ title: response.message });
                     orderTypeStore.read();
                 }
@@ -227,7 +221,7 @@
     };
 
     const handleModalWindow = async () => {
-        if (!oStateModal.nombreTipoOrden) {
+        if (!oStateOrderType.nombre) {
             closeModal();
             return customSwal({
                 title: 'Recuerda ingresar el nombre del tipo de orden',
@@ -238,10 +232,7 @@
             });
         }
         closeModal();
-        const response =
-            oStateModal.modo === 'editar'
-                ? await orderTypeStore.edit({ idTipoOrden: oStateModal.idTipoOrden, nombreTipoOrden: oStateModal.nombreTipoOrden })
-                : await orderTypeStore.addNew(oStateModal.nombreTipoOrden);
+        const response = modo.value === 'editar' ? await orderTypeStore.edit(oStateOrderType) : await orderTypeStore.create(oStateOrderType.nombre);
         showActionTakenModal({ title: response.message });
         orderTypeStore.read();
         cleanModal();
