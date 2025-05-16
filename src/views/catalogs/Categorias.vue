@@ -149,9 +149,6 @@
                 case 503:
                     router.push({ name: 'error503' });
                     break;
-                case 'maintenance':
-                    router.push({ name: 'maintenance' });
-                    break;
             }
         } catch (error: any) {
             customSwal({
@@ -219,7 +216,7 @@
                 if (result.isConfirmed && oStateModal?.idCategoria !== null) {
                     try {
                         const response = await categoriesStore.delete(oStateModal.idCategoria);
-                        showActionTakenModal({ title: response.data.message || 'Acción realizada con éxito' });
+                        showActionTakenModal({ title: response.message });
                         categoriesStore.read();
                     } catch (error: any) {
                         customSwal({
@@ -252,7 +249,7 @@
                     ? await categoriesStore.edit({ idCategoria: oStateModal.idCategoria, nombreCategoria: oStateModal.nombre })
                     : await categoriesStore.create(oStateModal.nombre);
 
-            showActionTakenModal({ title: response.data.message || 'Acción realizada con éxito' });
+            showActionTakenModal({ title: response.message });
             categoriesStore.read();
         } catch (error: any) {
             customSwal({

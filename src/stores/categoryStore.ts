@@ -113,7 +113,7 @@ export const useCategoriesStore = defineStore('categories', {
                     ok: true,
                     status: response.status || 200,
                     data: response,
-                    message: 'Categoría agregada correctamente',
+                    message: response.data.message || 'Categoría creada correctamente',
                 };
             } catch (error: any) {
                 this.isLoading = false;
@@ -170,7 +170,7 @@ export const useCategoriesStore = defineStore('categories', {
                     ok: true,
                     status: response.status || 200,
                     data: response,
-                    message: 'Categoría eliminada correctamente',
+                    message: response.data.message || 'Categoría eliminada correctamente',
                 };
             } catch (error: any) {
                 this.isLoading = false;
@@ -225,7 +225,7 @@ export const useCategoriesStore = defineStore('categories', {
                     ok: true,
                     status: response.status || 200,
                     data: response,
-                    message: 'Categoría editada correctamente',
+                    message: response.data.message || 'Categoría editada correctamente',
                 };
             } catch (error: any) {
                 this.isLoading = false;
