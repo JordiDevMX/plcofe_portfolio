@@ -56,7 +56,7 @@ export const useCategoriesStore = defineStore('categories', {
                 };
             }
         },
-        async addNew(nombre: string): Promise<any> {
+        async create(nombre: string): Promise<any> {
             if (!nombre) {
                 throw new Error('El nombre no fue recibido');
             }
