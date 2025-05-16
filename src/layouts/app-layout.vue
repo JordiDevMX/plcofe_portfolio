@@ -79,13 +79,17 @@
     import Sidebar from '@/components/layout/Sidebar.vue';
     import Header from '@/components/layout/Header.vue';
     import Footer from '@/components/layout/Footer.vue';
-    import Setting from '@/components/ThemeCustomizer.vue';
+    import { validateNavigation } from '@/mixins/authGuard';
     import appSetting from '@/app-setting';
 
     import { useAppStore } from '@/stores/index';
+    import { useRoute, useRouter } from 'vue-router';
+
+    const route = useRoute();
+    const router = useRouter();
     const store = useAppStore();
     const showTopButton = ref(false);
-    onMounted(() => {
+    onMounted(async () => {
         window.onscroll = () => {
             if (document.body.scrollTop > 50 || document.documentElement.scrollTop > 50) {
                 showTopButton.value = true;
@@ -98,6 +102,7 @@
         eleanimation.addEventListener('animationend', function () {
             appSetting.changeAnimation('remove');
         });
+        await validateNavigation(router, route);
         store.toggleMainLoader();
     });
 
