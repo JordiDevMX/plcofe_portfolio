@@ -121,9 +121,9 @@
     import { onMounted, reactive, ref } from 'vue';
     import ModalWindow from '@/components/ModalWindow.vue';
     import router from '@/router';
-    
-    const categoriesStore = useCategoriesStore()
-    
+
+    const categoriesStore = useCategoriesStore();
+
     // Meta
     useMeta({ title: 'Catálogo | Categorías' });
 
@@ -155,10 +155,10 @@
             }
         } catch (error: any) {
             customSwal({
-                    title: error?.error || 'Error inesperado',
-                    message: 'Intente de nuevo más tarde',
-                    icon: 'error',
-                });
+                title: error?.error || 'Error inesperado',
+                message: 'Intente de nuevo más tarde',
+                icon: 'error',
+            });
         }
     });
 
@@ -217,9 +217,17 @@
             confirmButtonText: 'Si, eliminar',
             thenFunction: async (result) => {
                 if (result.isConfirmed && oStateModal?.idCategoria !== null) {
-                    const response = await categoriesStore.delete(oStateModal.idCategoria);
-                    showActionTakenModal({ title: response.message });
-                    categoriesStore.read();
+                    try {
+                        const response = await categoriesStore.delete(oStateModal.idCategoria);
+                        showActionTakenModal({ title: response.data.message || 'Acción realizada con éxito' });
+                        categoriesStore.read();
+                    } catch (error: any) {
+                        customSwal({
+                            title: error?.error || 'Error inesperado',
+                            message: 'Intente de nuevo más tarde',
+                            icon: 'error',
+                        });
+                    }
                 }
             },
         });
@@ -232,17 +240,28 @@
                 title: 'Recuerda ingresar el nombre de la categoria',
                 icon: 'warning',
                 thenFunction: (result) => {
-                    if (result.isConfirmed) return openModal();
+                    if (result.isConfirmed || result.isDismissed) return openModal();
                 },
             });
         }
+
         closeModal();
-        const response =
-            oStateModal.modo === 'editar'
-                ? await categoriesStore.edit({ idCategoria: oStateModal.idCategoria, nombreCategoria: oStateModal.nombre })
-                : await categoriesStore.addNew(oStateModal.nombre);
-        showActionTakenModal({ title: response.message });
-        categoriesStore.read();
-        cleanModal();
+        try {
+            const response =
+                oStateModal.modo === 'editar'
+                    ? await categoriesStore.edit({ idCategoria: oStateModal.idCategoria, nombreCategoria: oStateModal.nombre })
+                    : await categoriesStore.addNew(oStateModal.nombre);
+
+            showActionTakenModal({ title: response.data.message || 'Acción realizada con éxito' });
+            categoriesStore.read();
+        } catch (error: any) {
+            customSwal({
+                title: error?.error || 'Error inesperado',
+                message: 'Intente de nuevo más tarde',
+                icon: 'error',
+            });
+        } finally {
+            cleanModal();
+        }
     };
 </script>
