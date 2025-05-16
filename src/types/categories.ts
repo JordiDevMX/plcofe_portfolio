@@ -26,3 +26,11 @@ export interface categories {
     id_categoria: number;
     nombre: string;
 }
+
+export interface ApiResponse<T> {
+    ok: boolean;
+    status: number;
+    data: T;
+    error?: string | null;
+    message: string;
+}

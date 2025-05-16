@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import authFunctions from '@/mixins/authFunction';
-import { categoriesData, categoriesState, categoriesFilters, categories } from '@/types/categories';
+import { categoriesData, categoriesState, categoriesFilters, categories, ApiResponse } from '@/types/categories';
 const { solicitudServidor } = authFunctions();
 import { useConceptStore } from './conceptStore';
 
@@ -27,7 +27,23 @@ export const useCategoriesStore = defineStore('categories', {
         },
     },
     actions: {
-        async read(): Promise<any> {
+        /**
+         * Obtiene la lista de categorías o el detalle de una categoría específica.
+         *
+         * @returns Un objeto con la siguiente estructura:
+         *   - ok: true si la operación fue exitosa, false si hubo error
+         *   - status: Código de estado HTTP de la respuesta
+         *   - data: Contenido de la respuesta de la API (lista de categorías paginada)
+         *   - message: Mensaje de éxito
+         *   - error: Mensaje de error en caso de fallo
+         *
+         * @throws Lanza un error con información detallada si la operación falla
+         *
+         * @example
+         * // Obtener la lista de categorías
+         * const resultado = await categoriesStore.read();
+         */
+        async read(): Promise<ApiResponse<categoriesData | categories>> {
             try {
                 this.isLoading = true;
                 const response = await solicitudServidor({
@@ -43,7 +59,7 @@ export const useCategoriesStore = defineStore('categories', {
                     ok: true,
                     status: response.status || 200,
                     data: response,
-                    error: null,
+                    message: 'Categorías cargadas correctamente',
                 };
             } catch (error: any) {
                 this.isLoading = false;
@@ -56,7 +72,26 @@ export const useCategoriesStore = defineStore('categories', {
                 };
             }
         },
-        async create(nombre: string): Promise<any> {
+
+        /**
+         * Crea una nueva categoría en el sistema.
+         *
+         * @param nombre - Nombre de la categoría a crear
+         *
+         * @returns Un objeto con la siguiente estructura:
+         *   - ok: true si la operación fue exitosa, false si hubo error
+         *   - status: Código de estado HTTP de la respuesta
+         *   - data: Contenido de la respuesta de la API (nueva categoría creada)
+         *   - message: Mensaje de éxito
+         *   - error: Mensaje de error en caso de fallo
+         *
+         * @throws Lanza un error con información detallada si la operación falla
+         *
+         * @example
+         * // Crear una nueva categoría
+         * const resultado = await categoriesStore.create('Nueva categoría');
+         */
+        async create(nombre: string): Promise<ApiResponse<categoriesData | categories>> {
             if (!nombre) {
                 throw new Error('El nombre no fue recibido');
             }
@@ -78,7 +113,7 @@ export const useCategoriesStore = defineStore('categories', {
                     ok: true,
                     status: response.status || 200,
                     data: response,
-                    error: null,
+                    message: 'Categoría agregada correctamente',
                 };
             } catch (error: any) {
                 this.isLoading = false;
@@ -91,7 +126,26 @@ export const useCategoriesStore = defineStore('categories', {
                 };
             }
         },
-        async delete(id: number): Promise<any> {
+
+        /**
+         * Elimina una categoría existente en el sistema.
+         *
+         * @param id - ID de la categoría a eliminar
+         *
+         * @returns Un objeto con la siguiente estructura:
+         *   - ok: true si la operación fue exitosa, false si hubo error
+         *   - status: Código de estado HTTP de la respuesta
+         *   - data: Contenido de la respuesta de la API (categoría eliminada)
+         *   - message: Mensaje de éxito
+         *   - error: Mensaje de error en caso de fallo
+         *
+         * @throws Lanza un error con información detallada si la operación falla
+         *
+         * @example
+         * // Eliminar una categoría
+         * const resultado = await categoriesStore.delete(123);
+         */
+        async delete(id: number): Promise<ApiResponse<categories>> {
             if (!id) {
                 throw new Error('El id no fue recibido');
             }
@@ -116,7 +170,7 @@ export const useCategoriesStore = defineStore('categories', {
                     ok: true,
                     status: response.status || 200,
                     data: response,
-                    error: null,
+                    message: 'Categoría eliminada correctamente',
                 };
             } catch (error: any) {
                 this.isLoading = false;
@@ -129,7 +183,28 @@ export const useCategoriesStore = defineStore('categories', {
                 };
             }
         },
-        async edit(state: { idCategoria: number; nombreCategoria: string }): Promise<any> {
+
+        /**
+         * Edita (actualiza) una categoría existente en el sistema.
+         *
+         * @param state - Objeto con los datos de la categoría a editar:
+         *   - idCategoria: ID de la categoría a modificar
+         *   - nombreCategoria: Nuevo nombre de la categoría
+         *
+         * @returns Un objeto con la siguiente estructura:
+         *   - ok: true si la operación fue exitosa, false si hubo error
+         *   - status: Código de estado HTTP de la respuesta
+         *   - data: Contenido de la respuesta de la API (categoría actualizada)
+         *   - message: Mensaje de éxito
+         *   - error: Mensaje de error en caso de fallo
+         *
+         * @throws Lanza un error con información detallada si la operación falla
+         *
+         * @example
+         * // Editar una categoría existente
+         * const resultado = await categoriesStore.edit({ idCategoria: 123, nombreCategoria: 'Nuevo nombre' });
+         */
+        async edit(state: { idCategoria: number; nombreCategoria: string }): Promise<ApiResponse<categories>> {
             if (!state.idCategoria || !state.nombreCategoria) {
                 throw new Error('idCategoria y nombreCategoria no fueron recibidos');
             }
@@ -150,7 +225,7 @@ export const useCategoriesStore = defineStore('categories', {
                     ok: true,
                     status: response.status || 200,
                     data: response,
-                    error: null,
+                    message: 'Categoría editada correctamente',
                 };
             } catch (error: any) {
                 this.isLoading = false;
