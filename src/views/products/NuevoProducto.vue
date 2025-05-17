@@ -688,7 +688,7 @@
                     icon: 'success',
                 });
                 // REGRESA AL USUARIO A LA PAGINA PRODUCTOS
-                router.push('/productos');
+                router.push('/');
             } catch (error: any) {
                 customSwal({
                     title: error?.error || 'Ocurrió un error al guardar el producto',
