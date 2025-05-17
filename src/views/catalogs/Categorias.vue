@@ -1,7 +1,10 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <a href="javascript:;" class="hover:underline">Catálogo / Categorias</a>
+            <router-link to="/Catalogos" class="text-primary hover:underline">Catálogo</router-link>
+        </li>
+        <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2">
+            <span>Categorías</span>
         </li>
     </ul>
 
@@ -34,14 +37,14 @@
             <ModalWindow ref="modalCategorias">
                 <div class="flex flex-col gap-4 text-black dark:text-white-dark text-center">
                     <h2 class="text-lg font-bold mb-4">
-                        {{ oStateModal.modo === 'agregar' ? 'Agregar Nueva Categoria' : 'Editar Categoria' }}
+                        {{ modo === 'agregar' ? 'Agregar Nueva Categoria' : 'Editar Categoria' }}
                     </h2>
                     <!-- ESCRIBIR NOMBRE DE CATEGORIA -->
                     <div class="relative border border-white-dark/20 rounded-md flex items-center h-11 mr-6">
                         <input
                             type="text"
                             placeholder="Nombre Categoria"
-                            v-model="oStateModal.nombre"
+                            v-model="oStateCategory.nombre"
                             @keyup.enter="handleModalWindow()"
                             class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
                         />
@@ -58,7 +61,7 @@
                             class="btn border-none bg-primary shadow-none text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
                             @click="handleModalWindow()"
                         >
-                            {{ oStateModal.modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}
+                            {{ modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}
                         </button>
                     </div>
                 </div>
@@ -121,6 +124,7 @@
     import { onMounted, reactive, ref } from 'vue';
     import ModalWindow from '@/components/ModalWindow.vue';
     import router from '@/router';
+    import { Categoria } from '@/types/concept';
 
     const categoriesStore = useCategoriesStore();
 
@@ -181,41 +185,38 @@
     // ----> MODALES <----
 
     // 1.- VARIABLE DE OBJECTO REACTIVA PARA MANEJAR EL MODAL
-    const oStateModal = reactive({
-        nombre: '',
-        idCategoria: 0,
-        modo: '',
-    });
+    const oStateCategory = reactive({} as Categoria);
+    const modo = ref<string>('');
 
     const modalCategorias = ref<InstanceType<typeof ModalWindow> | null>(null);
     const openModal = () => modalCategorias.value?.open();
     const closeModal = () => modalCategorias.value?.close();
 
     const cleanModal = () => {
-        oStateModal.nombre = '';
-        oStateModal.idCategoria = 0;
+        oStateCategory.nombre = '';
+        oStateCategory.id_categoria = 0;
     };
 
     // PROPIEDAD QUE INDIQUE QUE ESTA ABIERTA O CERRADA LA MODAL
     const handleModalData = async (accion: string, data?: any) => {
-        oStateModal.nombre = data?.value?.nombre || '';
-        oStateModal.idCategoria = data?.value?.id_categoria || '';
+        oStateCategory.nombre = data?.value?.nombre || '';
+        oStateCategory.id_categoria = data?.value?.id_categoria || '';
         openModal();
-        oStateModal.modo = accion;
+        modo.value = accion;
     };
 
     const handleDeleteCategory = async (accion: string, data: any) => {
-        oStateModal.modo = accion;
-        oStateModal.idCategoria = data?.value?.id_categoria || 0;
+        modo.value = accion;
+        oStateCategory.id_categoria = data?.value?.id_categoria || 0;
         customSwal({
             title: `¿Estás seguro de que quieres eliminar esta categoría?`,
             icon: 'question',
             showDenyButton: true,
             confirmButtonText: 'Si, eliminar',
             thenFunction: async (result) => {
-                if (result.isConfirmed && oStateModal?.idCategoria !== null) {
+                if (result.isConfirmed && oStateCategory?.id_categoria !== null) {
                     try {
-                        const response = await categoriesStore.delete(oStateModal.idCategoria);
+                        const response = await categoriesStore.delete(oStateCategory.id_categoria);
                         showActionTakenModal({ title: response.message });
                         categoriesStore.read();
                     } catch (error: any) {
@@ -231,7 +232,7 @@
     };
 
     const handleModalWindow = async () => {
-        if (!oStateModal.nombre) {
+        if (!oStateCategory.nombre) {
             closeModal();
             return customSwal({
                 title: 'Recuerda ingresar el nombre de la categoria',
@@ -244,10 +245,7 @@
 
         closeModal();
         try {
-            const response =
-                oStateModal.modo === 'editar'
-                    ? await categoriesStore.edit({ idCategoria: oStateModal.idCategoria, nombreCategoria: oStateModal.nombre })
-                    : await categoriesStore.create(oStateModal.nombre);
+            const response = modo.value === 'editar' ? await categoriesStore.edit(oStateCategory) : await categoriesStore.create(oStateCategory.nombre);
 
             showActionTakenModal({ title: response.message });
             categoriesStore.read();

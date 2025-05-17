@@ -1,7 +1,10 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <a href="javascript:;" class="hover:underline">Catálogo / Series</a>
+            <router-link to="/Catalogos" class="text-primary hover:underline">Catálogo</router-link>
+        </li>
+        <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2">
+            <span>Series</span>
         </li>
     </ul>
 
@@ -34,13 +37,13 @@
             <ModalWindow ref="modalSeries">
                 <div class="flex flex-col gap-4 text-black dark:text-white-dark">
                     <h2 class="text-lg font-bold mb-4">
-                        {{ oStateModal.modo === 'agregar' ? 'Agregar Nueva Serie' : 'Editar Serie' }}
+                        {{ modo === 'agregar' ? 'Agregar Nueva Serie' : 'Editar Serie' }}
                     </h2>
                     <div class="relative border border-white-dark/20 rounded-md flex items-center h-11 mr-6">
                         <input
                             type="text"
                             placeholder="Nombre Serie"
-                            v-model="oStateModal.nombreSerie"
+                            v-model="oStateSeries.nombre"
                             @keyup.enter="handleModalWindow()"
                             class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
                         />
@@ -57,7 +60,7 @@
                             class="btn border-none bg-primary shadow-none text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
                             @click="handleModalWindow()"
                         >
-                            {{ oStateModal.modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}
+                            {{ modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}
                         </button>
                     </div>
                 </div>
@@ -113,7 +116,7 @@
     import { useMeta } from '@/composables/use-meta';
     import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
     import { useSeriesStore } from '@/stores/serieStore';
-    import { seriesFilters } from '@/types/series';
+    import { series, seriesFilters } from '@/types/series';
     import Vue3Datatable from '@bhplugin/vue3-datatable';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
@@ -151,9 +154,6 @@
                 case 503:
                     router.push({ name: 'error503' });
                     break;
-                case 'maintenance':
-                    router.push({ name: 'maintenance' });
-                    break;
             }
         } catch (error: any) {
             customSwal({
@@ -188,43 +188,37 @@
     // ----> MODALES <----
 
     // 1.- VARIABLE DE OBJECTO REACTIVA PARA MANEJAR EL MODAL
-    const oStateModal = reactive({
-        // VA A MANEJAR EL VALOR DEL NOMBRE DEl SERIE
-        nombreSerie: '',
-        // EL ID DEL SERIE PARA PODER ACTUALIZAR SI SE NECESITA
-        idSerie: 0,
-        // MODO DEL MODAL: EDITAR O AGREGAR
-        modo: '',
-    });
+    const oStateSeries = reactive({} as series);
+    const modo = ref<string>('');
 
     const modalSeries = ref<InstanceType<typeof ModalWindow> | null>(null);
     const openModal = () => modalSeries.value?.open();
     const closeModal = () => modalSeries.value?.close();
 
     const cleanModal = () => {
-        oStateModal.nombreSerie = '';
-        oStateModal.idSerie = 0;
+        oStateSeries.nombre = '';
+        oStateSeries.id_serie = 0;
     };
 
     // PROPIEDAD QUE INDIQUE QUE ESTA ABIERTA O CERRADA LA MODAL
     const handleModalData = async (accion: string, data?: any) => {
-        oStateModal.nombreSerie = data?.value?.nombre || '';
-        oStateModal.idSerie = data?.value?.id_serie || '';
+        oStateSeries.nombre = data?.value?.nombre || '';
+        oStateSeries.id_serie = data?.value?.id_serie || '';
         openModal();
-        oStateModal.modo = accion;
+        modo.value = accion;
     };
 
     const handleDeleteSerie = async (accion: string, data: any) => {
-        oStateModal.modo = accion;
-        oStateModal.idSerie = data?.value?.id_serie || 0;
+        modo.value = accion;
+        oStateSeries.id_serie = data?.value?.id_serie || 0;
         customSwal({
             title: `¿Estás seguro de que quieres eliminar este Serie?`,
             icon: 'question',
             showDenyButton: true,
             confirmButtonText: 'Si, eliminar',
             thenFunction: async (result) => {
-                if (result.isConfirmed && oStateModal?.idSerie !== null) {
-                    const response = await seriesStore.delete(oStateModal.idSerie);
+                if (result.isConfirmed && oStateSeries?.id_serie !== null) {
+                    const response = await seriesStore.delete(oStateSeries.id_serie);
                     showActionTakenModal({ title: response.message });
                     seriesStore.read();
                 }
@@ -233,7 +227,7 @@
     };
 
     const handleModalWindow = async () => {
-        if (!oStateModal.nombreSerie) {
+        if (!oStateSeries.nombre) {
             closeModal();
             return customSwal({
                 title: 'Recuerda ingresar el nombre de la Serie',
@@ -244,10 +238,7 @@
             });
         }
         closeModal();
-        const response =
-            oStateModal.modo === 'editar'
-                ? await seriesStore.edit({ idSerie: oStateModal.idSerie, nombreSerie: oStateModal.nombreSerie })
-                : await seriesStore.addNew(oStateModal.nombreSerie);
+        const response = modo.value === 'editar' ? await seriesStore.edit(oStateSeries) : await seriesStore.create(oStateSeries.nombre);
         showActionTakenModal({ title: response.message });
         seriesStore.read();
         cleanModal();

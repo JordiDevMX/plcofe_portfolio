@@ -1,7 +1,10 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <a href="javascript:;" class="hover:underline">Catálogo / Estados de Órdenes</a>
+            <router-link to="/Catalogos" class="text-primary hover:underline">Catálogo</router-link>
+        </li>
+        <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2">
+            <span>Estados de Órdenes</span>
         </li>
     </ul>
 
@@ -34,13 +37,13 @@
             <ModalWindow ref="modalEstadosOrdenes">
                 <div class="flex flex-col gap-4 text-black dark:text-white-dark">
                     <h2 class="text-lg font-bold mb-4">
-                        {{ oStateModal.modo === 'agregar' ? 'Agregar Estado de Orden' : 'Editar Estado de Orden' }}
+                        {{ modo === 'agregar' ? 'Agregar Estado de Orden' : 'Editar Estado de Orden' }}
                     </h2>
                     <div class="relative border border-white-dark/20 rounded-md flex items-center h-11 mr-6">
                         <input
                             type="text"
                             placeholder="Descripcion"
-                            v-model="oStateModal.descripcionEstadoOrden"
+                            v-model="oStateOrderStatus.descripcion"
                             @keyup.enter="handleModalWindow()"
                             class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
                         />
@@ -57,7 +60,7 @@
                             class="btn border-none bg-primary shadow-none text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
                             @click="handleModalWindow()"
                         >
-                            {{ oStateModal.modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}
+                            {{ modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}
                         </button>
                     </div>
                 </div>
@@ -113,7 +116,7 @@
     import { useMeta } from '@/composables/use-meta';
     import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
     import { useOrderStatusStore } from '@/stores/orderStatusStore';
-    import { orderStatusFilters } from '@/types/orders-status';
+    import { orderStatus, orderStatusFilters } from '@/types/orders-status';
     import Vue3Datatable from '@bhplugin/vue3-datatable';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
@@ -143,15 +146,12 @@
             switch (fetch.status) {
                 case 200:
                     break;
-            case 500:
-                router.push({ name: 'error500' });
-                break;
-            case 503:
-                router.push({ name: 'error503' });
-                break;
-            case 'maintenance':
-                router.push({ name: 'maintenance' });
-                break;
+                case 500:
+                    router.push({ name: 'error500' });
+                    break;
+                case 503:
+                    router.push({ name: 'error503' });
+                    break;
             }
         } catch (error: any) {
             customSwal({
@@ -186,43 +186,37 @@
     // ----> MODALES <----
 
     // 1.- VARIABLE DE OBJECTO REACTIVA PARA MANEJAR EL MODAL
-    const oStateModal = reactive({
-        // VA A MANEJAR EL VALOR DEL NOMBRE DEl ESTADO DE ORDEN
-        descripcionEstadoOrden: '',
-        // EL ID DEL ESTADO DE ORDEN PARA PODER ACTUALIZAR SI SE NECESITA
-        idEstadoOrden: 0,
-        // MODO DEL MODAL: EDITAR O AGREGAR
-        modo: '',
-    });
+    const oStateOrderStatus = reactive({} as orderStatus);
+    const modo = ref<string>('');
 
     const modalEstadosOrdenes = ref<InstanceType<typeof ModalWindow> | null>(null);
     const openModal = () => modalEstadosOrdenes.value?.open();
     const closeModal = () => modalEstadosOrdenes.value?.close();
 
     const cleanModal = () => {
-        oStateModal.descripcionEstadoOrden = '';
-        oStateModal.idEstadoOrden = 0;
+        oStateOrderStatus.descripcion = '';
+        oStateOrderStatus.id_estado_orden = 0;
     };
 
     // PROPIEDAD QUE INDIQUE QUE ESTA ABIERTA O CERRADA LA MODAL
     const handleModalData = async (accion: string, data?: any) => {
-        oStateModal.descripcionEstadoOrden = data?.value?.descripcion || '';
-        oStateModal.idEstadoOrden = data?.value?.id_estado_orden || '';
+        oStateOrderStatus.descripcion = data?.value?.descripcion || '';
+        oStateOrderStatus.id_estado_orden = data?.value?.id_estado_orden || '';
         openModal();
-        oStateModal.modo = accion;
+        modo.value = accion;
     };
 
     const handleDeleteManufacturer = async (accion: string, data: any) => {
-        oStateModal.modo = accion;
-        oStateModal.idEstadoOrden = data?.value?.id_estado_orden || 0;
+        modo.value = accion;
+        oStateOrderStatus.id_estado_orden = data?.value?.id_estado_orden || 0;
         customSwal({
             title: `¿Estás seguro de que quieres eliminar este estado de orden?`,
             icon: 'question',
             showDenyButton: true,
             confirmButtonText: 'Si, eliminar',
             thenFunction: async (result) => {
-                if (result.isConfirmed && oStateModal?.idEstadoOrden !== null) {
-                    const response = await orderStatusStore.delete(oStateModal.idEstadoOrden);
+                if (result.isConfirmed && oStateOrderStatus?.id_estado_orden !== null) {
+                    const response = await orderStatusStore.delete(oStateOrderStatus.id_estado_orden);
                     showActionTakenModal({ title: response.message });
                     orderStatusStore.read();
                 }
@@ -231,7 +225,7 @@
     };
 
     const handleModalWindow = async () => {
-        if (!oStateModal.descripcionEstadoOrden) {
+        if (!oStateOrderStatus.descripcion) {
             closeModal();
             return customSwal({
                 title: 'Recuerda ingresar la descripcion del estado de la orden',
@@ -243,9 +237,9 @@
         }
         closeModal();
         const response =
-            oStateModal.modo === 'editar'
-                ? await orderStatusStore.edit({ idEstadoOrden: oStateModal.idEstadoOrden, descripcionEstadoOrden: oStateModal.descripcionEstadoOrden })
-                : await orderStatusStore.addNew(oStateModal.descripcionEstadoOrden);
+            modo.value === 'editar'
+                ? await orderStatusStore.edit({ id_estado_orden: oStateOrderStatus.id_estado_orden, descripcion: oStateOrderStatus.descripcion })
+                : await orderStatusStore.create(oStateOrderStatus.descripcion);
         showActionTakenModal({ title: response.message });
         orderStatusStore.read();
         cleanModal();

@@ -257,18 +257,21 @@
                     class="bg-white dark:bg-black text-dark dark:text-white-dark"
                     :search="(clientsStore.getFilters as clientsFilters).nombre_completo"
                 >
+                    <template #apellidos="data">
+                        <div>{{ data.value.apellido_paterno }} {{ data.value.apellido_materno }}</div>
+                    </template>
                     <template #acciones="data">
                         <div class="flex justify-end gap-4 w-full">
-                            <!-- EDITAR CONDICION -->
+                            <!-- EDITAR CLIENTE -->
                             <button
                                 @click="handleModalData('editar', data)"
                                 class="w-fit p-2 rounded-full dark:bg-dark/40 hover:bg-white-light/40 dark:hover:bg-dark/60"
                             >
                                 <IconEdit class="text-green_plcco" />
                             </button>
-                            <!-- ELIMINAR CONDICION -->
+                            <!-- ELIMINAR CLIENTE -->
                             <button
-                                @click="handleDeleteCondicion('eliminar', data)"
+                                @click="handleDeleteClient('eliminar', data)"
                                 class="w-fit p-2 rounded-full dark:bg-dark/40 hover:bg-white-light/40 dark:hover:bg-dark/60"
                             >
                                 <IconTrash class="text-danger" />
@@ -307,7 +310,7 @@
     const cols =
         ref([
             { field: 'nombre', title: 'Nombre' },
-            { field: 'apellidos', title: 'Apellidos', formatter: (row: any) => `${row.apellido_paterno || ''} ${row.apellido_materno || ''}`.trim() },
+            { field: 'apellidos', title: 'Apellidos' },
             { field: 'empresa', title: 'Empresa' },
             { field: 'correo_electronico', title: 'Correo Electrónico' },
             { field: 'telefono', title: 'Teléfono' },
@@ -336,7 +339,7 @@
                 message: 'Intente de nuevo más tarde',
                 icon: 'error',
             });
-        }
+        } 
     });
 
     // PAGINACION
@@ -489,18 +492,18 @@
         }
 
         closeModal();
-        const response = oStateModal.modo === 'editar' ? await clientsStore.edit(oStateModal, oStateModal.id_cliente) : await clientsStore.addNew(oStateModal);
+        const response = oStateModal.modo === 'editar' ? await clientsStore.edit(oStateModal) : await clientsStore.create(oStateModal);
 
         showActionTakenModal({ title: response.message || `Cliente ${oStateModal.modo === 'editar' ? 'editado' : 'agregado'} correctamente` });
         clientsStore.read();
         cleanModal();
     };
 
-    const handleDeleteCondicion = async (accion: string, data: any) => {
+    const handleDeleteClient = async (accion: string, data: any) => {
         oStateModal.modo = accion;
         oStateModal.id_cliente = data?.value?.id_cliente || 0;
         customSwal({
-            title: `¿Estás seguro de que quieres eliminar esta condicion?`,
+            title: `¿Estás seguro de que quieres eliminar este cliente?`,
             icon: 'question',
             showDenyButton: true,
             confirmButtonText: 'Si, eliminar',

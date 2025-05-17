@@ -1,7 +1,10 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <a href="javascript:;" class="hover:underline">Catálogo / Fabricantes</a>
+            <router-link to="/Catalogos" class="text-primary hover:underline">Catálogo</router-link>
+        </li>
+        <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2">
+            <span>Fabricantes</span>
         </li>
     </ul>
 
@@ -34,13 +37,13 @@
             <ModalWindow ref="modalFabricantes">
                 <div class="flex flex-col gap-4 text-black dark:text-white-dark">
                     <h2 class="text-lg font-bold mb-4">
-                        {{ oStateModal.modo === 'agregar' ? 'Agregar Nuevo Fabricante' : 'Editar Fabricante' }}
+                        {{ modo === 'agregar' ? 'Agregar Nuevo Fabricante' : 'Editar Fabricante' }}
                     </h2>
                     <div class="relative border border-white-dark/20 rounded-md flex items-center h-11 mr-6">
                         <input
                             type="text"
                             placeholder="Nombre Fabricante"
-                            v-model="oStateModal.nombreFabricante"
+                            v-model="oStateManufacturer.nombre"
                             @keyup.enter="handleModalWindow()"
                             class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
                         />
@@ -56,7 +59,7 @@
                             class="btn border-none bg-primary shadow-none text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
                             @click="handleModalWindow()"
                         >
-                            {{ oStateModal.modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}
+                            {{ modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}
                         </button>
                     </div>
                 </div>
@@ -112,7 +115,7 @@
     import { useMeta } from '@/composables/use-meta';
     import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
     import { useManufacturersStore } from '@/stores/manufacturerStore';
-    import { manufacturersFilters } from '@/types/manufacturers';
+    import { manufacturers, manufacturersFilters } from '@/types/manufacturers';
     import Vue3Datatable from '@bhplugin/vue3-datatable';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
@@ -143,14 +146,11 @@
                 case 200:
                     break;
                 case 500:
-                router.push({ name: 'error500' });
-                break;
-            case 503:
-                router.push({ name: 'error503' });
-                break;
-            case 'maintenance':
-                router.push({ name: 'maintenance' });
-                break;
+                    router.push({ name: 'error500' });
+                    break;
+                case 503:
+                    router.push({ name: 'error503' });
+                    break;
             }
         } catch (error: any) {
             customSwal({
@@ -160,7 +160,7 @@
             });
         }
     });
-    
+
     // ----> PAGINACION <----
 
     /**
@@ -185,43 +185,37 @@
     // ----> MODALES <----
 
     // 1.- VARIABLE DE OBJECTO REACTIVA PARA MANEJAR EL MODAL
-    const oStateModal = reactive({
-        // VA A MANEJAR EL VALOR DEL NOMBRE DEl FABRICANTE
-        nombreFabricante: '',
-        // EL ID DEL FABRICANTE PARA PODER ACTUALIZAR SI SE NECESITA
-        idFabricante: 0,
-        // MODO DEL MODAL: EDITAR O AGREGAR
-        modo: '',
-    });
+    const oStateManufacturer = reactive({} as manufacturers);
+    const modo = ref<string>('');
 
     const modalFabricantes = ref<InstanceType<typeof ModalWindow> | null>(null);
     const openModal = () => modalFabricantes.value?.open();
     const closeModal = () => modalFabricantes.value?.close();
 
     const cleanModal = () => {
-        oStateModal.nombreFabricante = '';
-        oStateModal.idFabricante = 0;
+        oStateManufacturer.nombre = '';
+        oStateManufacturer.id_fabricante = 0;
     };
 
     // PROPIEDAD QUE INDIQUE QUE ESTA ABIERTA O CERRADA LA MODAL
     const handleModalData = async (accion: string, data?: any) => {
-        oStateModal.nombreFabricante = data?.value?.nombre || '';
-        oStateModal.idFabricante = data?.value?.id_fabricante || '';
+        oStateManufacturer.nombre = data?.value?.nombre || '';
+        oStateManufacturer.id_fabricante = data?.value?.id_fabricante || '';
         openModal();
-        oStateModal.modo = accion;
+        modo.value = accion;
     };
 
     const handleDeleteManufacturer = async (accion: string, data: any) => {
-        oStateModal.modo = accion;
-        oStateModal.idFabricante = data?.value?.id_fabricante || 0;
+        modo.value = accion;
+        oStateManufacturer.id_fabricante = data?.value?.id_fabricante || 0;
         customSwal({
             title: `¿Estás seguro de que quieres eliminar este fabricante?`,
             icon: 'question',
             showDenyButton: true,
             confirmButtonText: 'Si, eliminar',
             thenFunction: async (result) => {
-                if (result.isConfirmed && oStateModal?.idFabricante !== null) {
-                    const response = await manufacturersStore.delete(oStateModal.idFabricante);
+                if (result.isConfirmed && oStateManufacturer?.id_fabricante !== null) {
+                    const response = await manufacturersStore.delete(oStateManufacturer.id_fabricante);
                     showActionTakenModal({ title: response.message });
                     manufacturersStore.read();
                 }
@@ -230,7 +224,7 @@
     };
 
     const handleModalWindow = async () => {
-        if (!oStateModal.nombreFabricante) {
+        if (!oStateManufacturer.nombre) {
             closeModal();
             return customSwal({
                 title: 'Recuerda ingresar el nombre del fabricante',
@@ -242,9 +236,7 @@
         }
         closeModal();
         const response =
-            oStateModal.modo === 'editar'
-                ? await manufacturersStore.edit({ idManufacturer: oStateModal.idFabricante, nombreFabricante: oStateModal.nombreFabricante })
-                : await manufacturersStore.addNew(oStateModal.nombreFabricante);
+            modo.value === 'editar' ? await manufacturersStore.edit(oStateManufacturer) : await manufacturersStore.create(oStateManufacturer.nombre);
         showActionTakenModal({ title: response.message });
         manufacturersStore.read();
         cleanModal();

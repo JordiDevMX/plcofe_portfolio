@@ -10,6 +10,9 @@ export interface ConceptState {
         companies: Empresa[];
         languages: Idioma[];
         couriers: Paqueteria[];
+        cdfis: Cdfis[];
+        orderStatus: OrderStatus[];
+        clients: Clientes[];
     };
 }
 export interface Serie {
@@ -94,4 +97,52 @@ export interface Paqueteria {
 
 export interface Paqueterias {
     paqueterias: Paqueteria[];
+}
+
+export interface Cdfis {
+    id_cdfi: number;
+    clave: string;
+    descripcion: string;
+}
+
+export interface OrderStatus {
+    id_estado_orden: number;
+    descripcion: string;
+}
+
+export interface Clientes {
+    id_cliente: number;
+    nombre: string;
+    apellido_paterno: string;
+    apellido_materno: string;
+    correo_electronico: string;
+    empresa?: string;
+    direccion1?: string;
+    direccion2?: string;
+    telefono?: string;
+    codigo_postal?: string;
+    ciudad?: string;
+    estado?: string;
+    pais?: string;
+    razon_social?: string;
+    rfc?: string;
+    cdfi?: string;
+    entre_calles?: string;
+    referencia?: string;
+    calle_facturacion?: string;
+    num_dir_facturacion?: string;
+    colonia_facturacion?: string;
+    municipio_facturacion?: string;
+    estado_facturacion?: string;
+    pais_facturacion?: string;
+    correo_electronico_facturacion?: string;
+    codigo_postal_facturacion?: string;
+}
+
+export interface ApiResponse<T> {
+    ok: boolean;
+    status: number;
+    data: T;
+    error?: string | null;
+    message: string;
 }

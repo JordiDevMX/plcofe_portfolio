@@ -26,3 +26,11 @@ export interface orderStatus {
     id_estado_orden: number;
     descripcion: string;
 }
+
+export interface ApiResponse<T> {
+    ok: boolean;
+    status: number;
+    data: T;
+    error?: string | null;
+    message: string;
+}

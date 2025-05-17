@@ -1,7 +1,10 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <a href="javascript:;" class="hover:underline">Catálogo / CDFIS</a>
+            <router-link to="/Catalogos" class="text-primary hover:underline">Catálogo</router-link>
+        </li>
+        <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2">
+            <span>CDFIS</span>
         </li>
     </ul>
 
@@ -51,20 +54,20 @@
             <ModalWindow ref="modalCDFIS">
                 <div class="flex flex-col gap-4 text-black dark:text-white-dark">
                     <h2 class="text-lg font-bold mb-4 text-center">
-                        {{ oStateModal.modo === 'agregar' ? 'Agregar Nueva CDFIS' : 'Editar CDFIS' }}
+                        {{ modo === 'agregar' ? 'Agregar Nueva CDFIS' : 'Editar CDFIS' }}
                     </h2>
                     <div class="relative border border-white-dark/20 rounded-md flex items-center h-11 mr-6">
                         <input
                             type="text"
                             placeholder="Clave CDFIS"
-                            v-model="oStateModal.claveCDFIS"
+                            v-model="oStateCdfi.clave"
                             @keyup.enter="handleModalWindow()"
                             class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
                         />
                         <input
                             type="text"
                             placeholder="Descripción CDFIS"
-                            v-model="oStateModal.descripcionCDFIS"
+                            v-model="oStateCdfi.descripcion"
                             @keyup.enter="handleModalWindow()"
                             class="form-input text-black dark:text-white-dark border-2 dark:border-gray-700 dark:bg-[#1e1e1e] w-full text-sm"
                         />
@@ -81,7 +84,7 @@
                             class="btn border-none bg-primary shadow-none text-white hover:bg-blues_plcco active:bg-blue_plcco-light px-4 py-2 rounded-md flex items-center justify-center text-sm transition-colors"
                             @click="handleModalWindow()"
                         >
-                            {{ oStateModal.modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}
+                            {{ modo === 'agregar' ? 'Agregar' : 'Guardar Cambios' }}
                         </button>
                     </div>
                 </div>
@@ -137,7 +140,7 @@
     import { useMeta } from '@/composables/use-meta';
     import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
     import { useCdfisStore } from '@/stores/cdfisStore';
-    import { cdfisFilters } from '@/types/cdfis';
+    import { cdfis, cdfisFilters } from '@/types/cdfis';
     import Vue3Datatable from '@bhplugin/vue3-datatable';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
@@ -175,9 +178,6 @@
                 case 503:
                     router.push({ name: 'error503' });
                     break;
-                case 'maintenance':
-                    router.push({ name: 'maintenance' });
-                    break;
             }
         } catch (error: any) {
             customSwal({
@@ -212,47 +212,39 @@
     // ----> MODALES <----
 
     // 1.- VARIABLE DE OBJECTO REACTIVA PARA MANEJAR EL MODAL
-    const oStateModal = reactive({
-        // VA A MANEJAR EL VALOR DEL NOMBRE DE LA CDFIS Y DESCRIPCION CDFIS
-        claveCDFIS: '',
-        descripcionCDFIS: '',
-        // EL ID DE LA CDFIS PARA PODER ACTUALIZAR SI SE NECESITA
-        idCDFIS: 0,
-        // MODO DEL MODAL: EDITAR O AGREGAR
-        modo: '',
-        // GUARDAR LA MODAL PARA MANIPULACION
-    });
+    const oStateCdfi = reactive({} as cdfis);
+    const modo = ref<string>('');
 
     const modalCDFIS = ref<InstanceType<typeof ModalWindow> | null>(null);
     const openModal = () => modalCDFIS.value?.open();
     const closeModal = () => modalCDFIS.value?.close();
 
     const cleanModal = () => {
-        oStateModal.claveCDFIS = '';
-        oStateModal.descripcionCDFIS = '';
-        oStateModal.idCDFIS = 0;
+        oStateCdfi.clave = '';
+        oStateCdfi.descripcion = '';
+        oStateCdfi.id_cdfi = 0;
     };
 
     // PROPIEDAD QUE INDIQUE QUE ESTA ABIERTA O CERRADA LA MODAL
     const handleModalData = async (accion: string, data?: any) => {
-        oStateModal.claveCDFIS = data?.value?.clave || '';
-        oStateModal.descripcionCDFIS = data?.value?.descripcion || '';
-        oStateModal.idCDFIS = data?.value?.id_cdfi || '';
+        oStateCdfi.clave = data?.value?.clave || '';
+        oStateCdfi.descripcion = data?.value?.descripcion || '';
+        oStateCdfi.id_cdfi = data?.value?.id_cdfi || '';
         openModal();
-        oStateModal.modo = accion;
+        modo.value = accion;
     };
 
     const handleDeleteCategory = async (accion: string, data: any) => {
-        oStateModal.modo = accion;
-        oStateModal.idCDFIS = data?.value?.id_cdfi || 0;
+        modo.value = accion;
+        oStateCdfi.id_cdfi = data?.value?.id_cdfi || 0;
         customSwal({
             title: `¿Estás seguro de que quieres eliminar este CDFI?`,
             icon: 'question',
             showDenyButton: true,
             confirmButtonText: 'Si, eliminar',
             thenFunction: async (result) => {
-                if (result.isConfirmed && oStateModal?.idCDFIS !== null) {
-                    const response = await cdfisStore.delete(oStateModal.idCDFIS);
+                if (result.isConfirmed && oStateCdfi?.id_cdfi !== null) {
+                    const response = await cdfisStore.delete(oStateCdfi.id_cdfi);
                     showActionTakenModal({ title: response.message });
                     cdfisStore.read();
                 }
@@ -261,7 +253,7 @@
     };
 
     const handleModalWindow = async () => {
-        if (!oStateModal.claveCDFIS) {
+        if (!oStateCdfi.clave) {
             closeModal();
             return customSwal({
                 title: 'Recuerda ingresar el nombre del CDFIS',
@@ -272,10 +264,7 @@
             });
         }
         closeModal();
-        const response =
-            oStateModal.modo === 'editar'
-                ? await cdfisStore.edit({ idCdfis: oStateModal.idCDFIS, clave: oStateModal.claveCDFIS, descripcion: oStateModal.descripcionCDFIS })
-                : await cdfisStore.addNew(oStateModal.claveCDFIS, oStateModal.descripcionCDFIS);
+        const response = modo.value === 'editar' ? await cdfisStore.edit(oStateCdfi) : await cdfisStore.create(oStateCdfi);
         showActionTakenModal({ title: response.message });
         cdfisStore.read();
         cleanModal();
