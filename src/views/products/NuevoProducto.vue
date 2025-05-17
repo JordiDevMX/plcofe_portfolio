@@ -1,7 +1,7 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <router-link to="/productos" class="text-primary hover:underline">Productos</router-link>
+            <router-link to="/" class="text-primary hover:underline">Productos</router-link>
         </li>
         <li class="before:content-['/'] ltr:before:mr-2 rtl:before:ml-2">
             <span>{{ route.name === 'EditarProducto' ? 'Editar Producto' : 'Nuevo Producto' }}</span>
@@ -210,7 +210,7 @@
                 </button>
                 <input ref="fileInput" type="file" class="hidden" multiple accept="image/*" @change="handleFileUpload" />
                 <div class="flex justify-end items-center w-full">
-                    <router-link to="/productos" class="flex items-center">
+                    <router-link to="/" class="flex items-center">
                         <button
                             class="btn mr-4 border-none bg-white-light shadow-inherit text-black hover:bg-gray-400 active:bg-white-dark px-4 py-2 rounded-md flex items-center justify-center text-sm"
                         >
@@ -688,7 +688,7 @@
                     icon: 'success',
                 });
                 // REGRESA AL USUARIO A LA PAGINA PRODUCTOS
-                router.push('/productos');
+                router.push('/');
             } catch (error: any) {
                 customSwal({
                     title: error?.error || 'Ocurrió un error al guardar el producto',

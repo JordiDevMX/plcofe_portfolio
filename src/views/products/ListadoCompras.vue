@@ -1,7 +1,7 @@
 <template>
     <ul class="flex space-x-2 rtl:space-x-reverse">
         <li>
-            <router-link :to="`${sIdOrden ? '/Ordenes' : '/Productos'}`" class="text-primary hover:underline">
+            <router-link :to="`${sIdOrden ? '/Ordenes' : '/'}`" class="text-primary hover:underline">
                 {{ sIdOrden ? 'Ordenes y Cotizaciones' : 'Productos' }}
             </router-link>
         </li>
