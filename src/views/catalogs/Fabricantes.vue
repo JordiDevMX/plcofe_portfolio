@@ -83,6 +83,7 @@
                     :search="(manufacturersStore.getFilters as manufacturersFilters).nombre"
                     skin=""
                     class="bg-white dark:bg-black text-dark dark:text-white-dark"
+                    noDataContent="Sin resultados"
                 >
                     <template #acciones="data">
                         <div class="flex justify-end gap-4 w-full">

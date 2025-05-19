@@ -82,6 +82,7 @@
                     skin=""
                     class="bg-white dark:bg-black text-dark dark:text-white-dark"
                     :search="(orderTypeStore.getFilters as orderTypesFilters).nombre"
+                    noDataContent="Sin resultados"
                 >
                     <template #acciones="data">
                         <div class="flex justify-end gap-4 w-full">

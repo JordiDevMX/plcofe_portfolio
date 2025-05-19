@@ -36,6 +36,7 @@
                     :rowClass="getRowClass"
                     skin=""
                     class="bg-white dark:bg-black text-dark dark:text-white-dark"
+                    noDataContent="Sin resultados"
                 >
                     <!-- Boton Capturar Pago -->
                     <template #pagos="data">
