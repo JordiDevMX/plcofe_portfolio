@@ -135,7 +135,7 @@
                                             {{ file.file_type || 'Error al cargar el tipo del archivo' }}
                                         </span>
                                     </td>
-                                    <td>{{ formatDate('Chat', file.uploaded_at || file.lastModified) }}</td>
+                                    <td>{{ formatDate('Chat', file.uploaded_at || 'Error al cargar la fecha') }}</td>
                                     <td class="text-center">
                                         <button
                                             @click="deleteFile(index, file.id)"
@@ -183,7 +183,7 @@
     const isImage = ref(false);
     const isPdf = ref(false);
     const isTxt = ref(false);
-    const botFiles = ref<any[]>([]);
+    const botFiles = ref<BotsFiles[]>([]);
     const selectedBot = ref<any>(null);
     const router = useRouter();
 
@@ -251,6 +251,7 @@
                             icon: 'success',
                         });
                     } catch (error) {
+                        closeLoadingModal();
                         customSwal({
                             title: 'Un error ha ocurrido al eliminar el archivo',
                             message: `${error}`,
@@ -317,19 +318,23 @@
         openLoadingModal();
         try {
             // MANEJANDO LOGICA DE SUBIDA DE ARCHIVO
-            await AITrainingStore.uploadFile(selectedBot.value, fileToUpload.value);
-            await AITrainingStore.readBotsFiles(selectedBot.value);
+            const response = await AITrainingStore.uploadFile(selectedBot.value, fileToUpload.value);
+
             botFiles.value.push({
-                id: selectedBot.value,
+                id: response.data.fileId,
                 file_name: fileToUpload.value.name,
                 file_type: fileToUpload.value.type,
                 uploaded_at: new Date().toISOString(),
+                bot_id: selectedBot.value,
+                file_path: '',
+                content: '',
+                embedding: [],
             });
             clearFile();
-        } catch (error) {
+        } catch (error: any) {
             customSwal({
                 title: 'Un error ha ocurrido al subir el archivo',
-                message: `${error}`,
+                message: `${error?.error || 'Intenta de nuevo más tarde'}`,
                 icon: 'error',
             });
         } finally {
@@ -338,6 +343,7 @@
                 title: 'Archivo Subido Correctamente!',
                 icon: 'success',
             });
+            await AITrainingStore.readBotsFiles(selectedBot.value);
         }
     };
     const clearFile = () => {
