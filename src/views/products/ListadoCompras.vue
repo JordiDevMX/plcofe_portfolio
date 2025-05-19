@@ -25,7 +25,7 @@
                                 >
                                     <tr>
                                         <th class="p-2 hidden lg:table-cell">Imagen</th>
-                                        <th class="p-2">N° Parte</th>
+                                        <th class="p-2">Descripción</th>
                                         <th class="p-2 hidden lg:table-cell">Seriales</th>
                                         <th class="p-2">Precio</th>
                                         <th class="p-2">Cantidad</th>
@@ -56,12 +56,12 @@
                                         <td class="p-3 hidden lg:table-cell">
                                             <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
                                         </td>
-                                        <!-- # DE PARTE -->
+                                        <!-- NOMBRE PRODUCTO -->
                                         <td class="p-3">
                                             <input
                                                 class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                                 type="text"
-                                                v-model="oProduct.numero_parte"
+                                                v-model="oProduct.nombre"
                                             />
                                         </td>
                                         <!-- SERIALES -->
@@ -146,13 +146,13 @@
 
                                 <!-- FORMULARIO DE DATOS DEL PRODUCTO -->
                                 <div class="space-y-3">
-                                    <!-- N° PARTE -->
+                                    <!-- NOMBRE PRODUCTO -->
                                     <div>
-                                        <label class="block text-sm font-medium text-black dark:text-white-dark mb-1">N° Parte</label>
+                                        <label class="block text-sm font-medium text-black dark:text-white-dark mb-1">Descripción</label>
                                         <input
                                             class="w-full border border-white-light dark:border-dark rounded-md p-2 bg-white dark:bg-black focus:ring focus:ring-primary-light dark:focus:ring-primary-dark-light"
                                             type="text"
-                                            v-model="oProduct.numero_parte"
+                                            v-model="oProduct.nombre"
                                         />
                                     </div>
                                     <!-- SERIALES -->
@@ -1130,7 +1130,7 @@
     // AGREGAR NUEVO PRODUCTO AL CARRITO
     function addCartProduct() {
         const bValidation = aCartProducts.value.some(
-            (oProduct: { cantidad: number; precio: string; numero_parte: string }) => !oProduct.precio || !oProduct.numero_parte || !oProduct.cantidad,
+            (oProduct: { cantidad: number; precio: string; nombre: string }) => !oProduct.precio || !oProduct.nombre || !oProduct.cantidad,
         );
         if (bValidation)
             return customSwal({
@@ -1142,7 +1142,7 @@
             id_producto: 1,
             imagen_url: userProfileImg,
             precio: 0,
-            numero_parte: '',
+            nombre: '',
             seriales: '',
             cantidad: 1,
         });
@@ -1279,7 +1279,7 @@
     const validarProductosCarrito = (productos: Ref) => {
         for (const producto of productos.value) {
             // VALIDANDO VALORES DE LOS PRODUCTOS DEL CARRITO
-            if (!producto || !producto.numero_parte || !producto.precio || !producto.cantidad) return false;
+            if (!producto || !producto.nombre || !producto.precio || !producto.cantidad) return false;
 
             // VALIDANDO QUE PRECIO Y CANTIDAD SEAN VALORES POSITIVOS
             if (parseFloat(producto.precio) <= 0 || parseInt(producto.cantidad) <= 0) return false;
@@ -1323,7 +1323,7 @@
                     id_orden_detalle: producto.id_orden_detalle,
                     id_producto: producto.id_producto || 1,
                     seriales: producto.serialSeleccionado || producto.seriales,
-                    nombre: producto.numero_parte || '',
+                    nombre: producto.nombre || '',
                     cantidad: producto.cantidad,
                     precio: producto.precio,
                 });
@@ -1458,7 +1458,7 @@
                 sValidationErrorMsg = 'Debe agregar al menos un producto al carrito';
                 break;
             case !validarProductosCarrito(aCartProducts):
-                sValidationErrorMsg = 'Todos los productos deben tener número de parte, precio y cantidad válidos';
+                sValidationErrorMsg = 'Todos los productos deben tener descripción, precio y cantidad válidos';
                 break;
             case !oOrden.nombre:
                 sValidationErrorMsg = 'Ingresa el nombre del cliente';
