@@ -84,6 +84,7 @@
                     skin=""
                     class="bg-white dark:bg-black text-dark dark:text-white-dark"
                     :search="(seriesStore.getFilters as seriesFilters).nombre"
+                    noDataContent="Sin resultados"
                 >
                     <template #acciones="data">
                         <div class="flex justify-end gap-4 w-full">

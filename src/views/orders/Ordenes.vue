@@ -108,6 +108,7 @@
                     skin=""
                     class="bg-white dark:bg-black text-dark dark:text-white-dark"
                     :search="(ordersStore.getFilters as ordersFilters).nombre_cliente"
+                    noDataContent="Sin resultados"
                 >
                     <template #fecha="data">
                         <div>{{ formatDate('ReporteHora', data.value.fecha) }}</div>

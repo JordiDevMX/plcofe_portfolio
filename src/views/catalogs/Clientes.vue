@@ -256,6 +256,7 @@
                     skin=""
                     class="bg-white dark:bg-black text-dark dark:text-white-dark"
                     :search="(clientsStore.getFilters as clientsFilters).nombre_completo"
+                    noDataContent="Sin resultados"
                 >
                     <template #apellidos="data">
                         <div>{{ data.value.apellido_paterno }} {{ data.value.apellido_materno }}</div>
