@@ -190,6 +190,7 @@
     onMounted(async () => {
         try {
             const fetch = await chatStore.readBots();
+
             switch (fetch.status) {
                 case 200:
                     break;
@@ -214,18 +215,19 @@
 
     const handleSelectBot = async (botId: number) => {
         selectedBot.value = botId;
-        const response = (await AITrainingStore.readBotsFiles(botId)) as BotsFiles[];
-        botFiles.value = response;
+        const response = await AITrainingStore.readBotsFiles(botId);
+        botFiles.value = response.data;
     };
 
     const getFileTypeClass = (type: string) => {
-        switch (type) {
-            case 'pdf':
-                return 'badge-outline-danger';
-            case 'txt':
-                return 'badge-outline-info';
-            default:
-                return 'badge-outline-success';
+        if (type.startsWith('image/')) {
+            return 'badge-outline-info';
+        } else if (type.startsWith('application/pdf')) {
+            return 'badge-outline-danger';
+        } else if (type.startsWith('text/plain')) {
+            return 'badge-outline-secondary';
+        } else {
+            return 'badge-outline-success';
         }
     };
 
