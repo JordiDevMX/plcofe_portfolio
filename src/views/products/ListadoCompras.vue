@@ -54,7 +54,7 @@
                                     >
                                         <!-- IMAGEN -->
                                         <td class="p-3 hidden lg:table-cell">
-                                            <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
+                                            <img :src="oProduct.imagen_url || genericProductImg" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
                                         </td>
                                         <!-- NOMBRE PRODUCTO -->
                                         <td class="p-3">
@@ -131,7 +131,7 @@
                             >
                                 <!-- CABECERA DE LA CARD CON IMAGEN Y BOTON DE ELIMINAR -->
                                 <div class="flex justify-between items-center mb-3">
-                                    <img :src="oProduct.imagen_url" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
+                                    <img :src="oProduct.imagen_url || genericProductImg" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
                                     <div class="ml-4 flex-grow">
                                         <h3 class="font-semibold text-lg text-gray-800 dark:text-white">{{ oProduct?.nombre || 'Nuevo Producto' }}</h3>
                                         <p class="text-primary">{{ oProduct.id_fabricante?.nombre || 'Sin Fabricante' }}</p>
@@ -1046,7 +1046,7 @@
     import IconTrash from '@/components/icon/icon-trash.vue';
     import IconSearch from '@/components/icon/icon-search.vue';
     import IconX from '@/components/icon/icon-x.vue';
-    import userProfileImg from '@/assets/images/generic-product.svg';
+    import genericProductImg from '@/assets/images/generic-product.svg';
 
     // OTROS
     import { useMeta } from '@/composables/use-meta';
@@ -1140,7 +1140,7 @@
 
         aCartProducts.value.push({
             id_producto: 1,
-            imagen_url: userProfileImg,
+            imagen_url: genericProductImg,
             precio: 0,
             nombre: '',
             seriales: '',
