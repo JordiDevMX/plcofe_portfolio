@@ -13,8 +13,8 @@ export const useOrdersStore = defineStore('orders', {
             numero_orden: '',
             nombre_cliente: '',
             id_tipo_orden: '',
-            fecha_inicio: '',
-            fecha_fin: '',
+            fecha_inicio: '2000-12-31',
+            fecha_fin: '2025-12-31',
         } as ordersFilters,
         isLoading: true,
         url: import.meta.env.VITE_API_ENDPOINT,
@@ -62,6 +62,35 @@ export const useOrdersStore = defineStore('orders', {
         async download(id: string): Promise<any> {
             if (!id) return;
             window.open(`${this.url}/ordenes/${id}/pdf`, '_blank');
+        },
+        async readSpecials(id?: string): Promise<any> {
+            try {
+                this.isLoading = true;
+                const response = await solicitudServidor({
+                    method: 'GET',
+                    url: id ? `/api/ordenes/${id}` : '/api/ordenes',
+                    params: id ? { orden_especial: 1 } : { ...this.filters, orden_especial: 1 },
+                });
+                this.orders = response;
+                this.isLoading = false;
+                console.log(`response ordenes especiales: `, response);
+
+                return {
+                    ok: true,
+                    status: response.status || 200,
+                    data: response,
+                    error: null,
+                };
+            } catch (error: any) {
+                this.isLoading = false;
+                console.error(`Un error ha ocurrido: ${error}`);
+                throw {
+                    ok: false,
+                    status: error?.response?.status,
+                    data: error?.response?.data,
+                    error: error?.response?.data?.message || 'Error al cargar las órdenes',
+                };
+            }
         },
     },
 });
