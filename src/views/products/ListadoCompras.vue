@@ -54,7 +54,11 @@
                                     >
                                         <!-- IMAGEN -->
                                         <td class="p-3 hidden lg:table-cell">
-                                            <img :src="oProduct.imagen_url || genericProductImg" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
+                                            <img
+                                                :src="oProduct.imagen_url || genericProductImg"
+                                                alt="Imagen del Producto"
+                                                class="w-16 h-16 object-cover rounded-md shadow-sm"
+                                            />
                                         </td>
                                         <!-- NOMBRE PRODUCTO -->
                                         <td class="p-3">
@@ -131,7 +135,11 @@
                             >
                                 <!-- CABECERA DE LA CARD CON IMAGEN Y BOTON DE ELIMINAR -->
                                 <div class="flex justify-between items-center mb-3">
-                                    <img :src="oProduct.imagen_url || genericProductImg" alt="Imagen del Producto" class="w-16 h-16 object-cover rounded-md shadow-sm" />
+                                    <img
+                                        :src="oProduct.imagen_url || genericProductImg"
+                                        alt="Imagen del Producto"
+                                        class="w-16 h-16 object-cover rounded-md shadow-sm"
+                                    />
                                     <div class="ml-4 flex-grow">
                                         <h3 class="font-semibold text-lg text-gray-800 dark:text-white">{{ oProduct?.nombre || 'Nuevo Producto' }}</h3>
                                         <p class="text-primary">{{ oProduct.id_fabricante?.nombre || 'Sin Fabricante' }}</p>
@@ -1292,7 +1300,7 @@
         // DEJAR LIMPIO EL ARRAY ANTES DE INTENTAR ACTUALIZARLO
         oOrden.detalles = [];
 
-        oOrden.orden_especial = modal === 'especiales';
+        oOrden.orden_especial = modal === 'especiales' ? 1 : 0;
 
         switch (modal) {
             case 'remisiones':
@@ -1302,9 +1310,10 @@
                 oOrden.id_tipo_orden = 1;
                 break;
             case 'especiales':
-                oOrden.id_tipo_orden = 3;
+                oOrden.id_tipo_orden = 2;
                 break;
             default:
+                console.error('Ocurrio un error al intentar abrir la modal');
                 break;
         }
 
@@ -1554,20 +1563,22 @@
         oOrden.terminos_pago = '';
         oOrden.terminos_entrega = '';
         oOrden.comentarios = '';
-        oOrden.orden_especial = false;
+        oOrden.orden_especial = 0;
 
         // asignar valores por defecto si aún no tienen valor
-        if (aEmpresas.value.length > 0 && !oOrden.id_empresa) {
-            oOrden.id_empresa = aEmpresas.value[0].id_empresa;
-        }
-        if (aIdiomas.value.length > 0 && !oOrden.id_idioma) {
-            oOrden.id_idioma = aIdiomas.value[0].id_idioma;
-        }
-        if (aPaqueterias.value.length > 0 && !oOrden.id_paqueteria) {
-            oOrden.id_paqueteria = aPaqueterias.value[0].id_paqueteria;
-        }
-        if (aCuentasBancarias.value.length > 0 && !oOrden.id_cuenta_bancaria) {
-            oOrden.id_cuenta_bancaria = aCuentasBancarias.value[0].id_cuenta_bancaria;
+        switch (true) {
+            case aEmpresas.value.length > 0 && !oOrden.id_empresa:
+                oOrden.id_empresa = aEmpresas.value[0].id_empresa;
+                break;
+            case aIdiomas.value.length > 0 && !oOrden.id_idioma:
+                oOrden.id_idioma = aIdiomas.value[0].id_idioma;
+                break;
+            case aPaqueterias.value.length > 0 && !oOrden.id_paqueteria:
+                oOrden.id_paqueteria = aPaqueterias.value[0].id_paqueteria;
+                break;
+            case aCuentasBancarias.value.length > 0 && !oOrden.id_cuenta_bancaria:
+                oOrden.id_cuenta_bancaria = aCuentasBancarias.value[0].id_cuenta_bancaria;
+                break;
         }
     }
 
@@ -1664,6 +1675,6 @@
         oOrden.fecha_entrega = response.data?.fecha_entrega || '';
         oOrden.id_estado_orden = response.data?.id_estado_orden || 1;
         oOrden.id_tipo_orden = response.data?.id_tipo_orden || 0;
-        oOrden.orden_especial = response.data?.orden_especial || false;
+        oOrden.orden_especial = response.data?.orden_especial || 0;
     };
 </script>

@@ -60,11 +60,12 @@ export const useCartStore = defineStore('cart', {
                     url: id ? `api/ordenes/${id}` : 'api/ordenes',
                     data: orden,
                 });
+
                 return {
                     ok: true,
                     status: response.status || 200,
                     data: response,
-                    error: null
+                    error: null,
                 };
             } catch (error: any) {
                 console.error(`Ha ocurrido un error: ${error}`);
