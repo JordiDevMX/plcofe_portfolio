@@ -61,7 +61,7 @@ export interface Order {
 
     // DATOS ESPECIFICOS DE LA ORDEN ESPECIAL
     id_tipo_orden: number;
-    orden_especial: boolean;
+    orden_especial: number;
 }
 
 export interface detalles {
