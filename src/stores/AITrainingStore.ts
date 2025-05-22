@@ -34,6 +34,7 @@ export const useAITrainingStore = defineStore('aitraining', {
                     oHeaders: { key: 'x-api-key', value: this.getChatApiUrl },
                 });
                 this.botsFiles = response;
+
                 return {
                     ok: true,
                     status: response.status || 200,
