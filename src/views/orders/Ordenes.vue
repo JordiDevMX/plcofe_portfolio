@@ -10,7 +10,7 @@
 
     <div class="dark:bg-black p-4 my-5 rounded-md shadow-md">
         <!-- Primera línea: botones y título -->
-        <div class="grid grid-cols-1 sm:grid-cols-6 gap-4 mb-6 text-white">
+        <div class="grid grid-cols-1 2xl:grid-cols-6 gap-4 mb-6 text-white">
             <!-- BUSCAR CON # DE ORDEN -->
             <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
                 <input
@@ -28,7 +28,7 @@
                 </button>
             </div>
             <!-- BUSCAR CON NOMBRE DEL CLIENTE -->
-            <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
+            <div class="relative border border-white-dark/20 rounded-md flex items-center w-full col-span-1 2xl:col-span-2">
                 <input
                     type="text"
                     placeholder="Buscar Cliente"
@@ -43,18 +43,17 @@
                     <IconSearch />
                 </button>
             </div>
-
-            <!-- BUSCAR CON FABRICANTE -->
-            <div class="relative w-full max-w-md">
+            <!-- BUSCAR CON TIPO DE ORDEN -->
+            <div class="relative border border-white-dark/20 rounded-md flex items-center w-full">
                 <select
                     v-model="(ordersStore.getFilters as ordersFilters).id_tipo_orden"
                     @change="handlePageChange({ current_page: ordersStore.getCurrentPage })"
                     class="form-select border-0 rounded-l-md bg-white dark:bg-slate-800 focus:shadow-[0_0_5px_2px_rgb(194_213_255_/_62%)] dark:shadow-blue_plcco/40 placeholder:tracking-wider focus:outline-none py-3 px-4 w-full"
-                    title="Selecciona un fabricante"
+                    title="Selecciona un tipo de orden"
                 >
-                    <option value="">Selecciona un fabricante</option>
-                    <option v-for="manufacturer in manufacturer" :key="manufacturer.id_tipo_orden" :value="manufacturer.id_tipo_orden">
-                        {{ manufacturer.nombre }}
+                    <option value="">Selecciona un tipo de orden</option>
+                    <option v-for="orderType in orderTypes" :key="orderType.id_tipo_orden" :value="orderType.id_tipo_orden">
+                        {{ orderType.nombre }}
                     </option>
                 </select>
             </div>
@@ -68,9 +67,7 @@
                         @change="handlePageChange({ current_page: ordersStore.getCurrentPage })"
                         title="Fecha Inicio"
                     />
-                    <div class="calendar-icon">
-                        <icon-calendar class="text-gray-500" />
-                    </div>
+                    <span class="calendar-icon">📆</span>
                 </div>
             </div>
             <!-- BUSQUEDA POR FECHA FINAL -->
@@ -83,9 +80,7 @@
                         @change="handlePageChange({ current_page: ordersStore.getCurrentPage })"
                         title="Fecha Final"
                     />
-                    <div class="calendar-icon">
-                        <icon-calendar class="text-gray-500" />
-                    </div>
+                    <span class="calendar-icon">📆</span>
                 </div>
             </div>
         </div>
@@ -111,19 +106,19 @@
                     noDataContent="Sin resultados"
                 >
                     <template #fecha="data">
-                        <div>{{ formatDate('ReporteHora', data.value.fecha) }}</div>
+                        <div>{{ formatDate('ReporteHora', data.value.fecha || 'Error') }}</div>
                     </template>
                     <template #id_tipo_moneda="data">
                         <div>{{ data.value.id_tipo_moneda === 1 ? 'Pesos' : 'Dolares' }}</div>
                     </template>
                     <template #total="data">
-                        <div class="text-right text-primary">{{ formatMoney(data.value.total) }}</div>
+                        <div class="text-right text-primary">{{ formatMoney(data.value.total || 'Error') }}</div>
                     </template>
                     <!-- Acciones -->
                     <template #acciones="data">
                         <div class="flex justify-end gap-4 w-full">
                             <button
-                                @click="showAlert('ver', data.value.id)"
+                                @click="showAlert('revisar', data.value.id)"
                                 class="w-fit p-2 rounded-full dark:bg-dark/40 hover:text-hdisable hover:bg-white-light/50 dark:hover:bg-slate-600"
                             >
                                 <IconEye class="border-amarillo text-blues_plcco-light" />
@@ -153,25 +148,20 @@
     // VUE
     import { computed, onMounted, ref } from 'vue';
     import { useRouter } from 'vue-router';
-
     // DATATABLE
     import Vue3Datatable from '@bhplugin/vue3-datatable';
-    import { useMeta } from '@/composables/use-meta';
     import '@bhplugin/vue3-datatable/dist/style.css';
     import '@suadelabs/vue3-multiselect/dist/vue3-multiselect.css';
-
     // ICONS
     import IconEdit from '@/components/icon/icon-edit.vue';
     import IconSearch from '@/components/icon/icon-search.vue';
     import IconEye from '@/components/icon/icon-eye.vue';
     import IconDownload from '@/components/icon/icon-download.vue';
-    import iconCalendar from '@/components/icon/icon-calendar.vue';
-
     // STORES
     import { useOrdersStore } from '@/stores/orderStore';
     import { useConceptStore } from '@/stores/conceptStore';
-
     // OTROS
+    import { useMeta } from '@/composables/use-meta';
     import { customSwal } from '@/mixins/generalfunctions';
     import { ordersFilters } from '@/types/orders';
     import { formatMoney, formatDate } from '@/mixins/generalfunctions';
@@ -179,16 +169,17 @@
 
     //Métodos
     // Computed para obtener categorías desde el store
-    const manufacturer = computed(() => conceptStore.getOrderTypes);
+    const orderTypes = computed(() => conceptStore.getOrderTypes);
     const ordersStore = useOrdersStore();
     const conceptStore = useConceptStore();
     const router = useRouter();
 
     onMounted(async () => {
         openModalLoading();
+
         try {
-            await conceptStore.readAllConcepts(); // get manufacter
             const fetch = await ordersStore.read();
+            console.log(fetch);
             switch (fetch.status) {
                 case 200:
                     break;
@@ -261,20 +252,27 @@
             thenFunction: async (result) => {
                 if (!result.isConfirmed) return;
                 openModalLoading();
-                switch (accion) {
-                    case 'ver':
-                        await ordersStore.view(id || console.error('No se encontro el id de la orden a revisar'));
-                        break;
-                    case 'descargar':
-                        await ordersStore.download(id || console.error('No se encontro el id de la orden a descargar'));
-                        break;
-                    case 'editar':
-                        await router.push({ name: 'EditarOrden', params: { id: id || console.error('No se encontro el id de la orden') } });
-                        break;
-                    default:
-                        break;
+                try {
+                    switch (accion) {
+                        case 'revisar':
+                            await ordersStore.view(id);
+                            break;
+                        case 'descargar':
+                            await ordersStore.download(id);
+                            break;
+                        case 'editar':
+                            await router.push({ name: 'EditarOrden', params: { id: id } });
+                            break;
+                    }
+                } catch (error: any) {
+                    customSwal({
+                        title: error?.error || 'Error inesperado',
+                        message: 'Intente de nuevo más tarde',
+                        icon: 'error',
+                    });
+                } finally {
+                    closeModalLoading();
                 }
-                closeModalLoading();
             },
         });
     };
@@ -313,6 +311,5 @@
         pointer-events: none;
         font-size: 1.2rem;
         color: #888;
-        // padding: 2rem;
     }
 </style>

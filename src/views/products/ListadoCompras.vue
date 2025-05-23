@@ -870,7 +870,7 @@
                     <div class="grid gap-2 sm:gap-3">
                         <!-- Header -->
                         <h2 class="border border-[#0d0f39] p-2 text-[#0d0f39] dark:text-white dark:border-white text-center rounded-xl uppercase mb-2 sm:mb-4">
-                            Órden Especial
+                            Orden Especial
                         </h2>
                         <!-- Row 1 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
