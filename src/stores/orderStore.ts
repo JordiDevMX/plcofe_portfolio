@@ -73,7 +73,6 @@ export const useOrdersStore = defineStore('orders', {
                 });
                 this.orders = response;
                 this.isLoading = false;
-                console.log(`response ordenes especiales: `, response);
 
                 return {
                     ok: true,
