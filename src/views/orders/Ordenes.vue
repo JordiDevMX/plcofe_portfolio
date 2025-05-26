@@ -179,7 +179,7 @@
 
         try {
             const fetch = await ordersStore.read();
-            console.log(fetch);
+
             switch (fetch.status) {
                 case 200:
                     break;

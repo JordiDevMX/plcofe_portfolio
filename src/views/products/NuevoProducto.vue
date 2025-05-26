@@ -191,8 +191,23 @@
                     <div class="grid grid-cols-1">
                         <div>
                             <label class="flex items-center cursor-pointer">
-                                <input type="checkbox" name="custom_radio2" class="form-radio border-2" v-model="oProduct.subir_woocommerce" />
-                                <span class="text-dark">Subir a plcco.com.mx</span>
+                                <input
+                                    type="checkbox"
+                                    name="custom_radio2"
+                                    class="form-radio border-2"
+                                    :disabled="!!oProduct.woocommerce_url"
+                                    :class="{ 'cursor-not-allowed': oProduct.woocommerce_url }"
+                                    v-model="oProduct.subir_woocommerce"
+                                />
+                                <span
+                                    v-if="oProduct.woocommerce_url"
+                                    class="text-dark"
+                                    :disabled="!!oProduct.woocommerce_url"
+                                    :class="{ 'cursor-not-allowed': oProduct.woocommerce_url }"
+                                >
+                                    Subido a Woocommerce
+                                </span>
+                                <span v-else class="text-dark">Subir a plcco.com.mx</span>
                             </label>
                         </div>
                     </div>
@@ -286,6 +301,7 @@
     // OTROS
     import { customSwal, showActionTakenModal } from '@/mixins/generalfunctions';
     import ModalWindow from '@/components/ModalWindow.vue';
+    import type { Product } from '@/types/products';
 
     const conceptStore = useConceptStore();
     const productStore = useProductsStore();
@@ -578,6 +594,7 @@
         fecha_alta: new Date().toISOString().split('T')[0],
         imagenes: [] as ProductImgs[],
         imagen_principal: '',
+        woocommerce_url: null,
     });
 
     // VALIDACION DE DATOS DE LA FORM
@@ -706,6 +723,7 @@
     const handleUpdateProduct = async (id: string) => {
         try {
             const response = await productStore.readDetailedProduct(id);
+
             oProduct.nombre = response?.data?.nombre || '';
             oProduct.numero_parte = response?.data?.numero_parte || '';
             oProduct.id_categoria = response?.data?.id_categoria || null;
@@ -724,10 +742,10 @@
             oProduct.precio_venta = response?.data?.precio_venta || null;
             oProduct.seriales = response?.data?.seriales || '';
             oProduct.subir_ebay = response?.data?.subir_ebay || false;
-            oProduct.subir_woocommerce = response?.data?.subir_woocommerce || false;
             oProduct.fecha_alta = response?.data?.fecha_alta || '';
             oProduct.imagenes = response?.data?.imagenes || [];
             oProduct.imagen_principal = response?.data?.imagen_principal || '';
+            oProduct.woocommerce_url = response?.data?.woocommerce_url || 'simon';
         } catch (error: any) {
             console.error('Error al obtener los datos del producto:', error);
             customSwal({

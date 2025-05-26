@@ -157,8 +157,7 @@
     onMounted(async () => {
         openModalLoading();
         try {
-            const response = await ordersStore.readSpecials();
-            console.log(response);
+            await ordersStore.readSpecials();
         } catch (error: any) {
             console.error(error.error);
         } finally {

@@ -20,30 +20,58 @@ export interface productsFilters {
     perPage: number;
     ordenar_por: string;
 }
-export interface Product {
-    image: string;
-    id_producto: number;
-    numero_parte: string;
-    nombre: string;
-    id_categoria: number;
-    id_subcategoria: number;
-    id_fabricante: number;
-    id_condicion: number;
-    id_serie: number;
-    sku: string;
-    descripcion: string;
-    revision: string;
-    ubicacion: string;
-    comentarios: string;
-    inventario: number;
-    costo: string;
-    precio: number;
-    precio_venta: string;
-    seriales: string;
-    ebay_listing_id: string;
-    fecha_alta: string;
-    created_at: string;
-    updated_at: string;
-    cantidad: number;
+export interface ImagenProducto {
+    file: File;
+    id_imagen: number;
+    id_producto: string;
     imagen_url: string;
+    pivot: {
+        es_principal: string;
+        id_imagen: number;
+        id_producto: number;
+        orden: string;
+    };
+    thumbnail_url?: string;
+    url: string;
+}
+
+export interface Product {
+    activo: number;
+    categoria: string;
+    comentarios: string;
+    condicion: {
+        abreviacion: string;
+        descripcion: string;
+        id_condicion: number;
+        nombre: string;
+    };
+    costo?: number;
+    descripcion: string;
+    ebay_listing_id: number;
+    fabricante: {
+        id_fabricante: number;
+        nombre: string;
+    };
+    fecha_alta: string;
+    id_categoria: number;
+    id_condicion: number;
+    id_fabricante: number;
+    id_producto: number;
+    id_serie: number;
+    id_subcategoria: number;
+    imagen_url: string;
+    imagenes: ImagenProducto[];
+    inventario: number;
+    nombre: string;
+    numero_parte: string;
+    precio: number;
+    precio_venta: number;
+    revision: string;
+    seriales: string;
+    serie: string;
+    sku: string;
+    subcategoria: string;
+    thumbnail_url: string;
+    ubicacion: string;
+    woocommerce_url: string;
 }
