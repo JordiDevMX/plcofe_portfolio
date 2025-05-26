@@ -189,7 +189,7 @@
                     <div class="grid grid-cols-1">
                         <template v-if="oProduct.woocommerce_url">
                             <span>
-                                Subido a Woocommerce:
+                                Subido a WooCommerce:
                                 <a :href="oProduct.woocommerce_url" class="font-bold text-primary" rel="noreferrer noopener" target="_blank">
                                     {{ oProduct.woocommerce_url }}
                                 </a>
