@@ -594,7 +594,7 @@
         fecha_alta: new Date().toISOString().split('T')[0],
         imagenes: [] as ProductImgs[],
         imagen_principal: '',
-        woocommerce_url: null,
+        woocommerce_url: '',
     });
 
     // VALIDACION DE DATOS DE LA FORM
@@ -745,7 +745,7 @@
             oProduct.fecha_alta = response?.data?.fecha_alta || '';
             oProduct.imagenes = response?.data?.imagenes || [];
             oProduct.imagen_principal = response?.data?.imagen_principal || '';
-            oProduct.woocommerce_url = response?.data?.woocommerce_url || 'simon';
+            oProduct.woocommerce_url = response?.data?.woocommerce_url || '';
         } catch (error: any) {
             console.error('Error al obtener los datos del producto:', error);
             customSwal({
