@@ -181,7 +181,7 @@
                     <div class="grid grid-cols-1">
                         <div>
                             <label class="flex items-center cursor-pointer">
-                                <input type="checkbox" name="custom_radio2" class="form-radio border-2" v-model="oProduct.ebay_listing_id" />
+                                <input type="checkbox" name="custom_radio2" class="form-radio border-2" v-model="oProduct.subir_ebay" />
                                 <span class="text-dark">Subir a Ebay</span>
                             </label>
                         </div>
@@ -191,7 +191,7 @@
                     <div class="grid grid-cols-1">
                         <div>
                             <label class="flex items-center cursor-pointer">
-                                <input type="checkbox" name="custom_radio2" class="form-radio border-2" v-model="oProduct.sku" />
+                                <input type="checkbox" name="custom_radio2" class="form-radio border-2" v-model="oProduct.subir_woocommerce" />
                                 <span class="text-dark">Subir a plcco.com.mx</span>
                             </label>
                         </div>
@@ -573,7 +573,8 @@
         precio: 0,
         precio_venta: 0,
         seriales: '',
-        ebay_listing_id: '',
+        subir_ebay: false,
+        subir_woocommerce: false,
         fecha_alta: new Date().toISOString().split('T')[0],
         imagenes: [] as ProductImgs[],
         imagen_principal: '',
@@ -670,8 +671,8 @@
                             formData.append(campo, String(valor));
                         }
                     });
-                    formData.append('subir_woocommerce', '0');
-                    formData.append('subir_ebay', '0');
+                    formData.append('subir_woocommerce', oProduct.subir_woocommerce ? '1' : '0');
+                    formData.append('subir_ebay', oProduct.subir_ebay ? '1' : '0');
 
                     // Agrega las imágenes como 'imagenes[]' (sin índice)
                     oProduct.imagenes.forEach((img) => {
@@ -722,7 +723,8 @@
             oProduct.precio = response?.data?.precio || null;
             oProduct.precio_venta = response?.data?.precio_venta || null;
             oProduct.seriales = response?.data?.seriales || '';
-            oProduct.ebay_listing_id = response?.data?.ebay_listing_id || '';
+            oProduct.subir_ebay = response?.data?.subir_ebay || false;
+            oProduct.subir_woocommerce = response?.data?.subir_woocommerce || false;
             oProduct.fecha_alta = response?.data?.fecha_alta || '';
             oProduct.imagenes = response?.data?.imagenes || [];
             oProduct.imagen_principal = response?.data?.imagen_principal || '';
