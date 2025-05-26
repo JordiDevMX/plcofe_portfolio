@@ -176,40 +176,31 @@
             </div>
 
             <!-- Fila 4 - Subir a Ebay y plcco.com.mx -->
-            <div class="row-span-1 w-40">
+            <div class="row-span-1 w-full">
                 <div class="mb-5">
                     <div class="grid grid-cols-1">
-                        <div>
-                            <label class="flex items-center cursor-pointer">
-                                <input type="checkbox" name="custom_radio2" class="form-radio border-2" v-model="oProduct.subir_ebay" />
-                                <span class="text-dark">Subir a Ebay</span>
-                            </label>
-                        </div>
+                        <label class="flex items-center cursor-pointer w-2/12">
+                            <input type="checkbox" name="custom_radio2" class="form-radio border-2" v-model="oProduct.subir_ebay" />
+                            <span>Subir a Ebay</span>
+                        </label>
                     </div>
                 </div>
                 <div class="mb-5">
                     <div class="grid grid-cols-1">
-                        <div>
-                            <label class="flex items-center cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    name="custom_radio2"
-                                    class="form-radio border-2"
-                                    :disabled="!!oProduct.woocommerce_url"
-                                    :class="{ 'cursor-not-allowed': oProduct.woocommerce_url }"
-                                    v-model="oProduct.subir_woocommerce"
-                                />
-                                <span
-                                    v-if="oProduct.woocommerce_url"
-                                    class="text-dark"
-                                    :disabled="!!oProduct.woocommerce_url"
-                                    :class="{ 'cursor-not-allowed': oProduct.woocommerce_url }"
-                                >
-                                    Subido a Woocommerce
-                                </span>
-                                <span v-else class="text-dark">Subir a plcco.com.mx</span>
+                        <template v-if="oProduct.woocommerce_url">
+                            <span>
+                                Subido a Woocommerce:
+                                <a :href="oProduct.woocommerce_url" class="font-bold text-primary" rel="noreferrer noopener" target="_blank">
+                                    {{ oProduct.woocommerce_url }}
+                                </a>
+                            </span>
+                        </template>
+                        <template v-else>
+                            <label class="flex items-center cursor-pointer w-2/12">
+                                <input type="checkbox" name="custom_radio2" class="form-radio border-2" v-model="oProduct.subir_woocommerce" />
+                                <span>Subir a plcco.com.mx</span>
                             </label>
-                        </div>
+                        </template>
                     </div>
                 </div>
             </div>
@@ -745,7 +736,7 @@
             oProduct.fecha_alta = response?.data?.fecha_alta || '';
             oProduct.imagenes = response?.data?.imagenes || [];
             oProduct.imagen_principal = response?.data?.imagen_principal || '';
-            oProduct.woocommerce_url = response?.data?.woocommerce_url || '';
+            oProduct.woocommerce_url = response?.data?.woocommerce_url || 'https://google.com';
         } catch (error: any) {
             console.error('Error al obtener los datos del producto:', error);
             customSwal({
