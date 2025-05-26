@@ -736,7 +736,7 @@
             oProduct.fecha_alta = response?.data?.fecha_alta || '';
             oProduct.imagenes = response?.data?.imagenes || [];
             oProduct.imagen_principal = response?.data?.imagen_principal || '';
-            oProduct.woocommerce_url = response?.data?.woocommerce_url || 'https://google.com';
+            oProduct.woocommerce_url = response?.data?.woocommerce_url || '';
         } catch (error: any) {
             console.error('Error al obtener los datos del producto:', error);
             customSwal({
