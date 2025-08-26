@@ -179,10 +179,25 @@
             <div class="row-span-1 w-full">
                 <div class="mb-5">
                     <div class="grid grid-cols-1">
-                        <label class="flex items-center cursor-pointer w-2/12">
-                            <input type="checkbox" name="custom_radio2" class="form-radio border-2" v-model="oProduct.subir_ebay" />
-                            <span>Subir a Ebay</span>
-                        </label>
+                        <template v-if="oProduct.ebay_listing_id">
+                            <span>
+                                Subido a Ebay:
+                                <a
+                                    :href="`https://www.ebay.com/itm/${oProduct.ebay_listing_id}`"
+                                    class="font-bold text-primary"
+                                    rel="noreferrer noopener"
+                                    target="_blank"
+                                >
+                                    {{ `https://www.ebay.com/itm/${oProduct.ebay_listing_id}` }}
+                                </a>
+                            </span>
+                        </template>
+                        <template v-else>
+                            <label class="flex items-center cursor-pointer w-2/12">
+                                <input type="checkbox" name="custom_radio2" class="form-radio border-2" v-model="oProduct.subir_ebay" />
+                                <span>Subir a Ebay</span>
+                            </label>
+                        </template>
                     </div>
                 </div>
                 <div class="mb-5">
@@ -586,6 +601,7 @@
         imagenes: [] as ProductImgs[],
         imagen_principal: '',
         woocommerce_url: '',
+        ebay_listing_id: '',
     });
 
     // VALIDACION DE DATOS DE LA FORM
@@ -737,6 +753,7 @@
             oProduct.imagenes = response?.data?.imagenes || [];
             oProduct.imagen_principal = response?.data?.imagen_principal || '';
             oProduct.woocommerce_url = response?.data?.woocommerce_url || '';
+            oProduct.ebay_listing_id = response?.data?.ebay_listing_id || '';
         } catch (error: any) {
             console.error('Error al obtener los datos del producto:', error);
             customSwal({
