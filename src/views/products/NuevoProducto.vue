@@ -388,9 +388,9 @@
 
             const fileArray = Array.from(files);
 
+            uploadImages.value = [];
+
             try {
-                // PARA EVITAR USAR .THEN, DEFINO LOS RESULTADOS DE ACUERDO A LO QUE
-                // REGRESE LA PROMESA
                 const results = await Promise.all(
                     fileArray.map(
                         (file: any) =>
@@ -408,15 +408,16 @@
                 );
 
                 results.forEach((oResult) => {
-                    uploadImages.value.push({ url: oResult.url, file: oResult.file, es_principal: 0 });
+                    uploadImages.value.push({
+                        url: oResult.url,
+                        file: oResult.file,
+                        es_principal: 0,
+                    });
                 });
 
                 const response = await productStore.addImage(sIdProducto as string, uploadImages);
 
-                handleRenderImage(fileArray);
                 if (response) {
-                    // SE VUELVEN A CARGAR LAS IMAGENES DEL PRODUCTO PARA FACILITAR EL MANEJO
-                    // DE IMAGENES
                     await handleUpdateProduct(sIdProducto);
                 }
 
@@ -431,8 +432,6 @@
                     icon: 'error',
                 });
             } finally {
-                // VACIANDO EL CONTENIDO DE uploadImages PARA EVITAR QUE LAS IMAGENES SUBIDAS
-                // ANTES SE GUARDEN CONTINUAMENTE AHI
                 uploadImages.value = [];
                 closeLoadingImgsModal();
             }
