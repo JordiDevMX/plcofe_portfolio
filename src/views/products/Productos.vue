@@ -488,11 +488,11 @@
                     break;
             }
         } catch (error: any) {
-            customSwal({
-                title: error?.error || 'Error inesperado',
-                message: 'Intente de nuevo más tarde',
-                icon: 'error',
-            });
+            // customSwal({
+            //     title: error?.error || 'Error inesperado',
+            //     message: 'Intente de nuevo más tarde',
+            //     icon: 'error',
+            // });
         } finally {
             closeLoadingModal();
         }

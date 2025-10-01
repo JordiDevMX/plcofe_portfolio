@@ -65,11 +65,11 @@ export default function authFunctions() {
                     },
                 });
             } else if (err.code === 'ERR_NETWORK' || err.code === 'ERR_BAD_RESPONSE') {
-                customSwal({
-                    title: 'El servicio no se encuentra disponible. Comuniquese con el administrador del sistema.',
-                    icon: 'warning',
-                    confirmButtonText: 'Aceptar',
-                });
+                // customSwal({
+                //     title: 'El servicio no se encuentra disponible. Comuniquese con el administrador del sistema.',
+                //     icon: 'warning',
+                //     confirmButtonText: 'Aceptar',
+                // });
             } else if (err.response?.status === 422 || err.response?.status === 419) {
                 const responseData = err.response?.data as ErrorResponse;
                 customSwal({

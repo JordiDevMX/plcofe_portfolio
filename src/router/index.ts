@@ -32,7 +32,7 @@ const routes: RouteRecordRaw[] = [
         path: '/',
         name: 'home',
         component: Productos,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/auth/login',
@@ -44,111 +44,111 @@ const routes: RouteRecordRaw[] = [
         path: '/NuevoProducto',
         name: 'NuevoProducto',
         component: NuevoProducto,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/EditarProducto/:id',
         name: 'EditarProducto',
         component: NuevoProducto,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/ListadoCompras',
         name: 'ListadoCompras',
 
         component: ListadoCompras,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/Ordenes',
         name: 'Ordenes',
 
         component: Ordenes,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/EditarOrden/:id',
         name: 'EditarOrden',
 
         component: ListadoCompras,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/OrdenesEspeciales',
         name: 'OrdenesEspeciales',
 
         component: OrdenesEspeciales,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/Catalog/Categorias',
         name: 'Categorias',
 
         component: Categorias,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/Catalog/Conditions',
         name: 'Conditions',
 
         component: Condiciones,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/Catalog/Manufacturer',
         name: 'Manufacturer',
 
         component: Fabricantes,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/Catalog/Series',
         name: 'Series',
 
         component: Series,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/Catalog/Cdfis',
         name: 'Cdfis',
         component: Cdfis,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/Catalog/Order-Status',
         name: 'order-status',
         component: EstadosOrden,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/Catalog/Subcategories',
         name: 'Subcategories',
         component: Subcategorias,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/Catalog/Order-Types',
         name: 'order-types',
         component: TiposOrdenes,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/Catalog/Clients',
         name: 'Clients',
         component: Clientes,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/Apps/Chats',
         name: 'Chats',
         component: chat,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/Apps/AITraining',
         name: 'AITraining',
         component: AITraining,
-        meta: { layout: 'app', requirePayment: true },
+        meta: { layout: 'app', requirePayment: false },
     },
     {
         path: '/pay',
@@ -206,21 +206,21 @@ router.beforeEach(async (to, from) => {
     const store = useAppStore();
     const authStore = useAuthStore();
 
-    if (!authStore.isValidated) {
-        await authStore.getUser();
-    }
+    // if (!authStore.isValidated) {
+    //     await authStore.getUser();
+    // }
 
     const isAuthPage = to?.meta?.layout === 'auth';
     const isPaymentPage = to?.meta?.requirePayment;
-    const hasSession = authStore.isLoggedIn;
-    const hasPaid = authStore.user?.has_paid;
+    const hasSession = true;
+    const hasPaid = true;
 
     // No tiene sesión
-    if (!hasSession) {
-        if (!isAuthPage || isPaymentPage) {
-            return { name: 'login' };
-        }
-    }
+    // if (!hasSession) {
+    //     if (!isAuthPage || isPaymentPage) {
+    //         return { name: 'home' };
+    //     }
+    // }
 
     // Tiene sesión
     if (hasSession) {
@@ -228,7 +228,7 @@ router.beforeEach(async (to, from) => {
             if (hasPaid) {
                 return { name: 'home' };
             } else {
-                return { name: 'pay' };
+                return { name: 'home' };
             }
         }
 
@@ -238,13 +238,13 @@ router.beforeEach(async (to, from) => {
         }
 
         if (to.name === 'home' && !hasPaid) {
-            return { name: 'pay' };
+            return { name: 'home' };
         }
     }
 
     // Cambiar layout
-    if (to?.meta?.layout === 'auth') {
-        store.setMainLayout('auth');
+    if (to?.meta?.layout === 'home') {
+        store.setMainLayout('home');
     } else {
         store.setMainLayout('app');
     }

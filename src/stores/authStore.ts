@@ -9,7 +9,7 @@ export const useAuthStore = defineStore('auth', {
     state: (): AuthState => ({
         authUser: null,
         authErrors: [],
-        isValidated: false,
+        isValidated: true,
         router: null,
     }),
     getters: {
@@ -20,6 +20,7 @@ export const useAuthStore = defineStore('auth', {
     },
     actions: {
         async getToken() {
+            console.log('getToken fn ejecutada');
             await solicitudServidor({ method: 'get', url: '/sanctum/csrf-cookie' });
         },
         async getUser() {
